@@ -7066,7 +7066,10 @@ function abrir(caja,M){
   armar:function(N,H){
     var SJ={x:500,y:330},R=46;
     var SALUD=[929,186],AMBIENTE=[51,495],INDUSTRIA=[929,495],VIVOS=[51,186];
-    var APPS=[['micelio','Crece un micelio','Micelio','git-fork','hongos'],['gram','Tinción de Gram','Gram','pipette','bacterias'],['curva','Curva de crecimiento','Curva','chart-spline','laboratorio']
+    // Las tres de dentro, las de micología; alrededor, las demás
+    var APPS=[['identifica','¿Qué hongo es?','¿Cuál es?','search','hongos'],['micelio','Crece un micelio','Micelio','git-fork','hongos'],['neubauer','Cámara de Neubauer','Neubauer','grid-3x3','hongos'],
+      ['gram','Tinción de Gram','Gram','pipette','bacterias'],['placas','Diluir y contar','Diluir','test-tubes','laboratorio'],['curva','Curva de crecimiento','Curva','chart-spline','laboratorio'],
+      ['antibiograma','Antibiograma','Halos','disc','bacterias'],['seleccion','Quién resiste','Resistir','shield-check','bacterias'],['brote','Un brote','Brote','network','virus']
     ].map(function(a){return N('app-'+a[0],a[1],{app:a[0],corto:a[2],icono:a[3],color:'celula',rot:'tinta',tono:a[4]});});
     function zona(id,nombre,op,color,p,alto,hijos){return N(id,nombre,{figura:'zona',icono:op.icono,color:color,rot:'tinta',tinte:color,x:p[0],y:p[1],vertical:alto,r:R},hijos);}
     var RAIZ=N('microbiologia','Microbiología',{forma:'Escena'},[
@@ -7079,7 +7082,7 @@ function abrir(caja,M){
         N('micologia','Micología',{icono:'umbrella',color:'hongos',rot:'oscuro',tinte:'hongos-hija'},[
           N('cuerpo-del-hongo','El cuerpo del hongo',{icono:'git-fork',herramienta:'micelio'},[
             N('hifas','Hifas y septos',{icono:'git-commit-horizontal'}),N('crecimiento-apical','Crecer por la punta',{icono:'move-right'}),
-            N('levaduras','Levaduras',{icono:'circle-dot'}),N('dimorfismo','Dimorfismo',{icono:'thermometer'}),N('estructuras-de-reposo','Esclerocios y rizomorfos',{icono:'layers'})]),
+            N('levaduras','Levaduras',{icono:'circle-dot',herramienta:'neubauer'}),N('dimorfismo','Dimorfismo',{icono:'thermometer'}),N('estructuras-de-reposo','Esclerocios y rizomorfos',{icono:'layers'})]),
           N('celula-fungica','La célula fúngica',{icono:'hexagon'},[
             N('pared-fungica','Quitina y glucanos',{icono:'brick-wall'}),N('ergosterol','Ergosterol',{icono:'key-round'}),N('comer-por-fuera','Comer por fuera',{icono:'utensils'}),N('dicariota','Dos núcleos',{icono:'users'})]),
           N('reproduccion-fungica','Reproducción',{icono:'sprout'},[
@@ -7129,15 +7132,15 @@ function abrir(caja,M){
       ]),
       N('laboratorio','El laboratorio',{forma:'Perspectiva',icono:'microscope',color:'laboratorio',rot:'claro',tinte:'laboratorio-hija',ang:130},[
         N('microscopia','Mirar',{icono:'eye'}),N('tincion-gram','Tinción de Gram',{icono:'pipette',herramienta:'gram'}),N('cultivo','Cultivar y aislar',{icono:'flask-conical'}),
-        N('contar','Contar',{icono:'hash'}),N('identificar','Identificar',{icono:'fingerprint'},[N('pruebas-bioquimicas','Pruebas bioquímicas',{icono:'test-tubes'}),N('secuenciar','PCR y secuencias',{icono:'dna'}),N('maldi-tof','MALDI-TOF',{icono:'weight'})]),
-        N('estudiar-hongos','Estudiar un hongo',{icono:'search'},[N('microcultivo','Microcultivo',{icono:'layers-2'}),N('azul-de-lactofenol','Azul de lactofenol',{icono:'droplet'}),N('medio-sabouraud','Medio Sabouraud',{icono:'milk'})]),
+        N('contar','Contar',{icono:'hash',herramienta:'placas'}),N('identificar','Identificar',{icono:'fingerprint'},[N('pruebas-bioquimicas','Pruebas bioquímicas',{icono:'test-tubes'}),N('secuenciar','PCR y secuencias',{icono:'dna'}),N('maldi-tof','MALDI-TOF',{icono:'weight'})]),
+        N('estudiar-hongos','Estudiar un hongo',{icono:'search',herramienta:'identifica'},[N('microcultivo','Microcultivo',{icono:'layers-2'}),N('azul-de-lactofenol','Azul de lactofenol',{icono:'droplet'}),N('medio-sabouraud','Medio Sabouraud',{icono:'milk'})]),
         N('bioseguridad','Bioseguridad',{icono:'biohazard'})]),
       N('historia','Historia',{forma:'Perspectiva',icono:'history',color:'historia',rot:'claro',tinte:'historia-hija',ang:-40},[
         N('leeuwenhoek','Leeuwenhoek',{icono:'glasses'}),N('pasteur','Pasteur',{icono:'flask-conical'}),N('koch','Koch',{icono:'list-checks'}),N('petri-y-hesse','La placa y el agar',{icono:'disc'}),
         N('finlay','Finlay',{icono:'bug'}),N('descubrir-los-virus','Descubrir los virus',{icono:'search'}),N('fleming','Fleming',{icono:'sparkles'})]),
       zona('salud','Salud',{icono:'heart-pulse'},'salud',SALUD,[715,-85],[
-        N('infeccion','Infección',{icono:'crosshair'}),N('inmunidad','Defensas',{icono:'shield-half'}),N('vacunas','Vacunas',{icono:'syringe'}),N('antibioticos','Antibióticos',{icono:'pill'}),
-        N('resistencia','Resistencia',{icono:'shield-check'}),N('microbiota','Microbiota',{icono:'users'}),N('epidemias','Epidemias',{icono:'network'})]),
+        N('infeccion','Infección',{icono:'crosshair'}),N('inmunidad','Defensas',{icono:'shield-half'}),N('vacunas','Vacunas',{icono:'syringe'}),N('antibioticos','Antibióticos',{icono:'pill',herramienta:'antibiograma'}),
+        N('resistencia','Resistencia',{icono:'shield-check',herramienta:'seleccion'}),N('microbiota','Microbiota',{icono:'users'}),N('epidemias','Epidemias',{icono:'network',herramienta:'brote'})]),
       zona('ambiente','En el ambiente',{icono:'earth'},'ambiente',AMBIENTE,[285,745],[
         N('suelo','El suelo',{icono:'shovel'}),N('agua','El agua',{icono:'waves'}),N('ciclo-del-nitrogeno','Ciclo del nitrógeno',{icono:'refresh-cw'}),N('ciclo-del-carbono','Ciclo del carbono',{icono:'recycle'}),
         N('extremofilos','Vivir al límite',{icono:'mountain-snow'}),N('biorremediacion','Limpiar con microbios',{icono:'spray-can'})]),
@@ -7150,7 +7153,7 @@ function abrir(caja,M){
     // [ángulo, distancia, radio] en fracciones del campo. Micología, arriba y mayor que las otras tres
     var FLOR={micologia:[-90,.52,.28],virologia:[0,.54,.24],protistas:[90,.54,.24],bacteriologia:[180,.54,.24],
       crecimiento:[-138,1,.145],metabolismo:[142,1,.145],genetica:[-42,1,.145],evolucion:[38,1,.145]};
-    APPS.forEach(function(n,i){FLOR[n.id]=[-90+120*i,.47,.27];});
+    APPS.forEach(function(n,i){FLOR[n.id]=i<3?[-90+120*i,.28,.2]:[-60+60*(i-3),.72,.2];});
     return {raiz:RAIZ,sj:SJ,rPe:28,flor:FLOR,rCentro:.3,centroAbajo:true,nombresFuera:true,enMedio:true,vinculos:[],
       ejes:{sub:{nombre:'Cómo lo sabemos',r:258,estilo:'hilo',en:74},obj:{nombre:'Pruébalo tú',r:318,estilo:'estela',en:-108.4,fuerte:true}},
       sueltas:[{a:9,r:13,txt:'Yo',va:'psicologia',nombre:'Volver al Yo'}],
@@ -7269,6 +7272,112 @@ window.ORBITA_TEMAS["microbiologia"].contenido={"micologia":{"def":"El estudio d
     caso('Un tronco caído se vuelve blanquecino y fibroso, porque ha perdido la lignina.','¿Quién trabaja ahí?',[si(b('descomponedores')),no(b('levaduras'),'Casi ninguna rompe la lignina.'),no(b('microalgas'),'Viven de la luz.')],'Es la pudrición blanca.')]}]
   };
 })();
+/* Antibiograma por difusión en disco: mides el halo y lo comparas con los límites. Los halos y los límites son de ejercicio: se
+   parecen a los de las tablas, pero los oficiales (CLSI, EUCAST) cambian cada año y dependen de la especie.
+   Usa la base de simuladores de Física nuclear (T.simulador). Borrador por revisar */
+(function(){
+'use strict';
+var T=window.ORBITA_TEMAS.microbiologia;
+// Con un halo de d mm: sensible desde s, resistente hasta r, y entre los dos, intermedio
+function juzga(d,x){return d>=x.s?'S':d<=x.r?'R':'I';}
+var FA={AMP:{n:'Ampicilina',s:17,r:13},CTX:{n:'Cefotaxima',s:26,r:22},MEM:{n:'Meropenem',s:23,r:19},CIP:{n:'Ciprofloxacino',s:26,r:21},GEN:{n:'Gentamicina',s:18,r:14},TET:{n:'Tetraciclina',s:15,r:11},
+  FOX:{n:'Cefoxitina',s:22,r:21},ERI:{n:'Eritromicina',s:23,r:13},CLI:{n:'Clindamicina',s:21,r:14},SXT:{n:'Cotrimoxazol',s:16,r:10},
+  FLU:{n:'Fluconazol',s:17,r:13},VOR:{n:'Voriconazol',s:17,r:14},CAS:{n:'Caspofungina',s:17,r:14}};
+// Halos en mm; 6 es el propio disco: no hay halo
+var CE=[
+  {n:'E. coli',d:{AMP:19,CTX:32,MEM:31,CIP:34,GEN:22,TET:21},t:'Sensible a los seis. Una cepa así sirve de control: si sus halos se salen de lo esperado, falla la técnica.'},
+  {n:'E. coli con BLEE',d:{AMP:6,CTX:13,MEM:30,CIP:15,GEN:22,TET:9},t:'Resiste la cefotaxima pero no el meropenem: hace pensar en una betalactamasa de espectro extendido. Se confirma con ácido clavulánico.'},
+  {n:'S. aureus',d:{FOX:28,ERI:27,CLI:26,CIP:27,GEN:23,SXT:27},t:'Sensible a la cefoxitina: no es un SARM.'},
+  {n:'SARM',d:{FOX:11,ERI:10,CLI:9,CIP:12,GEN:22,SXT:26},t:'Resiste la cefoxitina, que delata el gen mecA. Se informa como resistente a casi todos los betalactámicos.'},
+  {n:'Candida albicans',d:{FLU:32,VOR:35,CAS:22},t:'Sensible a los tres. En levaduras, el medio lleva glucosa y azul de metileno para ver mejor el borde.'},
+  {n:'Candida krusei',d:{FLU:9,VOR:23,CAS:20},t:'Resiste el fluconazol por naturaleza: se informa resistente aunque el halo engañe. Hoy se llama Pichia kudriavzevii.'}];
+// El césped cambia el halo: con mucho inóculo sale menor, y con poco, mayor
+function halo(b,ino){return b<=6?6:Math.max(6,Math.round(b*(ino>0?0.86:ino<0?1.14:1)));}
+(T.herramientas=T.herramientas||{}).antibiograma={nombre:'Antibiograma',boton:'Leer un antibiograma',abrir:abrir,idea:'Mides los halos y decides si el microbio es sensible o resistente',
+  mini:'<circle cx="69" cy="33" r="29" fill="var(--frontera)" stroke="var(--tinta-suave)" stroke-width="1.5"/><g fill="var(--papel)"><circle cx="58" cy="24" r="11"/><circle cx="81" cy="28" r="8"/><circle cx="67" cy="48" r="9"/></g><g fill="var(--bacterias)"><circle cx="58" cy="24" r="3"/><circle cx="81" cy="28" r="3"/><circle cx="67" cy="48" r="3"/></g>',fisica:{juzga:juzga,halo:halo,cepas:CE,farmacos:FA}};
+function abrir(caja,M){
+  var F=window.ORBITA_TEMAS['fisica-nuclear'].simulador(caja,M,{dibujar:dibujar,toca:toca,cursor:'pointer'}),C=F.C,ce=0,ino=0,K,sel,med,res,G={x:0,y:0,e:1},NOM={S:'sensible',I:'intermedio',R:'resistente'};
+  var s1=F.sec('Mide el halo'),h=F.titulo(s1),dM=F.deslizador(s1,'Tu medida, de borde a borde',6,45,1,function(v){med[sel]=v;delete res[sel];pon();});F.principal(dM.w);
+  var a1=F.el('div','tu-sug si-sep',s1),B=['S','I','R'].map(function(v){return F.boton('tu-chip',a1,NOM[v][0].toUpperCase()+NOM[v].slice(1),function(){decide(v);});}),ms=F.mensaje(s1);
+  var s2=F.sec('El informe'),tb=F.el('table','si-tabla',s2),mR=F.mensaje(s2);
+  var s3=F.sec('El microbio'),mC=F.elegir(s3,CE.map(function(q,i){return [q.n,i];}),function(i){ce=i;cero();}),mI=F.elegir(s3,[['Inóculo justo',0],['Demasiado',1],['Muy poco',-1]],function(v){ino=v;cero();});
+  F.nota('Los límites son de ejercicio. En el laboratorio se usan las tablas del año, las de CLSI o EUCAST, para cada especie. Los halos de dos fármacos no se comparan entre sí: cada uno difunde a su manera.');
+  F.leer([['antibioticos','Antibióticos'],['resistencia','Resistencia'],['antifungicos','Antifúngicos'],['estafilococos','Estafilococos'],['candida','Candida']]);
+  function cero(){K=Object.keys(CE[ce].d);sel=0;med=K.map(function(){return 6;});res={};pon();}
+  function real(i){return halo(CE[ce].d[K[i]],ino);}
+  function decide(v){var d=real(sel),x=FA[K[sel]],b=juzga(d,x),err=Math.abs(med[sel]-d);res[sel]=err<=1&&v===b?b:null;
+    ms.textContent=err>1?'Ajusta la medida: el círculo tiene que quedar justo en el borde del césped.':v===b?'Bien: con '+d+' mm es '+NOM[b]+'.':'La medida está bien, pero mira los límites: sensible desde '+x.s+' mm, resistente hasta '+x.r+'.';
+    if(res[sel]){var n=K.findIndex(function(k,i){return !res[i];});if(n>=0){sel=n;var t=ms.textContent;pon();ms.textContent=t+' Sigue con '+FA[K[n]].n.toLowerCase()+'.';}else pon(true);}F.di(ms.textContent);F.pedir();}
+  function pon(fin){mC(ce);mI(ino);var x=FA[K[sel]],n=0;h.h.textContent=x.n;h.p.textContent='Sensible desde '+x.s+' mm; resistente hasta '+x.r+' mm';dM.pon(med[sel],med[sel]+' mm','El disco solo ya mide 6 mm.');B.forEach(function(b,i){b.setAttribute('aria-pressed',res[sel]==='SIR'[i]?'true':'false');});
+    ms.textContent=fin?'Ya los tienes todos.':'Mueve la barra hasta que el círculo toque el borde del césped, y decide.';
+    tb.textContent='';K.forEach(function(k,i){var r=F.el('tr',null,tb);F.el('td',null,r,FA[k].n);F.el('td',null,r,res[i]?med[i]+' mm':'—');F.el('td',null,r,res[i]?NOM[res[i]]:'—');r.setAttribute('data-ir',i);r.addEventListener('click',function(){sel=i;pon();});if(res[i])n++;});
+    mR.hidden=n<K.length;mR.textContent=ino?'Con '+(ino>0?'demasiado inóculo los halos salen pequeños':'poco inóculo los halos salen grandes')+', y el informe puede estar mal. Por eso se ajusta a 0,5 de McFarland.':CE[ce].t;
+    F.alt('Placa de '+CE[ce].n+' con '+K.length+' discos. Midiendo '+x.n+'.');F.pedir();}
+  function sitio(i){var a=-Math.PI/2+i*2*Math.PI/K.length,r=K.length>3?47:36;return [Math.cos(a)*r,Math.sin(a)*r];}
+  function toca(x,y,f){if(f==='sube')return;var a=(x-G.x)/G.e,b=(y-G.y)/G.e,i;if(f==='baja'){var me=-1,md=24;K.forEach(function(k,j){var p=sitio(j),d=Math.hypot(p[0]-a,p[1]-b);if(d<md){md=d;me=j;}});if(me>=0&&me!==sel){sel=me;pon();return;}}
+    // Arrastrar desde el disco elegido abre el círculo
+    var s=sitio(sel),l=Math.hypot(s[0]-a,s[1]-b);if(f==='mueve'&&l<28){med[sel]=Math.max(6,Math.min(45,Math.round(l*2)));delete res[sel];pon();}}
+  function dibujar(F,c){var fs=F.fs,R=Math.min(F.W/2-12,(F.H-fs*2.2)/2-8),x0=F.W/2,y0=fs*2.2+(F.H-fs*2.2)/2,e=R/75;G={x:x0,y:y0,e:e};if(R<20)return;var hon=K.length===3;
+    F.txt(CE[ce].n+' en Mueller-Hinton, placa de 150 mm',10,fs+6,{px:F.W<430?fs-1:fs,peso:600});
+    c.beginPath();c.arc(x0,y0,R,0,6.2832);c.fillStyle=hon?'#A9C3C9':'#E6D5A6';c.fill();c.save();c.clip();
+    // El césped: un velo con grano fino, y los halos limpios encima
+    c.fillStyle=hon?'rgba(236,240,238,.80)':'rgba(255,253,243,.78)';c.beginPath();c.arc(x0,y0,R*.96,0,6.2832);c.fill();var z=7;c.fillStyle='rgba(120,105,60,.22)';for(var i=0;i<(ino<0?500:1500);i++){z=(z*16807)%2147483647;var a=z/2147483647*6.2832;z=(z*16807)%2147483647;var r=Math.sqrt(z/2147483647)*R*.95;c.fillRect(x0+Math.cos(a)*r,y0+Math.sin(a)*r,1.6,1.6);}
+    K.forEach(function(k,i){var p=sitio(i),d=real(i);if(d>6){c.beginPath();c.arc(x0+p[0]*e,y0+p[1]*e,d/2*e,0,6.2832);c.fillStyle=hon?'#A9C3C9':'#E6D5A6';c.fill();c.strokeStyle='rgba(110,92,45,.55)';c.lineWidth=1;c.stroke();}});
+    K.forEach(function(k,i){var p=sitio(i),x=x0+p[0]*e,y=y0+p[1]*e;c.beginPath();c.arc(x,y,3*e,0,6.2832);c.fillStyle='#fff';c.fill();c.strokeStyle='#5C5237';c.lineWidth=1;c.stroke();
+      var px=Math.max(10,Math.min(fs,e*4));F.txt(k+(res[i]?' · '+res[i]:''),x,y+3*e+px+1,{al:'center',px:px,peso:700,col:'#2B2616',halo:false});});
+    c.restore();c.beginPath();c.arc(x0,y0,R,0,6.2832);c.strokeStyle=C.contorno;c.lineWidth=3;c.stroke();
+    var s=sitio(sel),X=x0+s[0]*e,Y=y0+s[1]*e,m=med[sel]/2*e;c.beginPath();c.arc(X,Y,m,0,6.2832);c.strokeStyle='#C2410C';c.lineWidth=2.5;c.stroke();c.beginPath();c.moveTo(X-m,Y);c.lineTo(X-3*e,Y);c.moveTo(X+3*e,Y);c.lineTo(X+m,Y);c.lineWidth=1.5;c.stroke();[-1,1].forEach(function(g){F.bola(X+g*m,Y,4,'#C2410C','#fff');});}
+  cero();return F.empezar(dM.r);
+}
+})();
+/* Un brote: el modelo SIR (susceptibles, infectados, recuperados) con vacunas. Todos se mezclan con todos por igual, que no es
+   lo que pasa de verdad. Usa la base de simuladores de Física nuclear (T.simulador). Borrador por revisar */
+(function(){
+'use strict';
+var T=window.ORBITA_TEMAS.microbiologia,I0=1e-4;
+// p: {r0, dias (que contagia cada uno), v: vacunados (0 a 1), e: eficacia contra el contagio}. Devuelve [día, S, I, R] cada cuarto de día; R no cuenta a los inmunes por vacuna
+function corre(p,fin){var g=1/p.dias,b=p.r0*g,S=(1-p.v*p.e)*(1-I0),I=I0,R=0,h=.05,L=[[0,S,I,R]],n=Math.round(fin/h),i;
+  function d(S,I){return [-b*S*I,b*S*I-g*I];}
+  for(i=1;i<=n;i++){var a=d(S,I),m=d(S+a[0]*h/2,I+a[1]*h/2);S+=m[0]*h;I+=m[1]*h;R=(1-p.v*p.e)*(1-I0)+I0-S-I;if(i%5===0)L.push([i*h,S,I,R]);}return L;}
+function umbral(r0){return r0>1?1-1/r0:0;}
+(T.herramientas=T.herramientas||{}).brote={nombre:'Un brote',boton:'Simular un brote',abrir:abrir,idea:'Sueltas un virus en una ciudad y pruebas cuánto frena la vacuna',
+  mini:'<path d="M12 58H126M12 58V10" stroke="var(--tinta-suave)" stroke-width="1.5"/><path d="M14 57C44 57 48 16 64 16C80 16 84 55 124 57" stroke="var(--virus)" stroke-width="2.5"/><path d="M14 57C54 57 66 42 82 42C98 42 104 56 124 57" stroke="var(--protistas)" stroke-width="2.5"/>',fisica:{corre:corre,umbral:umbral}};
+var EN=[['Gripe',1.4,3],['Covid-19 en 2020',2.9,7],['Sarampión',15,8]];
+function abrir(caja,M){
+  var F=window.ORBITA_TEMAS['fisica-nuclear'].simulador(caja,M,{dibujar:dibujar,paso:paso}),C=F.C,fmt=F.fmt,p={r0:2.9,dias:7,v:0,e:.9},L,SV,fin,t=0,anda=true,quien=1,ORD=[];
+  // Un orden al azar pero fijo para las 400 personas del dibujo
+  for(var i=0;i<400;i++)ORD.push(i);for(i=399;i>0;i--){var j=Math.floor(Math.random()*(i+1)),x=ORD[i];ORD[i]=ORD[j];ORD[j]=x;}
+  var s1=F.sec('Las vacunas'),dV=F.deslizador(s1,'Personas vacunadas',0,100,1,function(v){p.v=v/100;cero();}),dE=F.deslizador(s1,'Contagios que evita la vacuna',0,100,5,function(v){p.e=v/100;cero();});F.principal(dV.w);
+  var a1=F.acciones(s1),bP=F.boton('tu-btn',a1,'',function(){if(t>=fin)t=0;else anda=!anda;if(t===0)anda=true;pon();});
+  var s2=F.sec('Qué pasa'),ms=F.mensaje(s2),d=F.datos(s2),q=['Día','Enfermos ese día','Pico','Se contagian en total','Sin vacunas','Umbral de grupo'].map(function(k){return d(k).d;});
+  var s3=F.sec('La enfermedad'),mE=F.elegir(s3,EN.map(function(k,i){return [k[0],i];}),function(i){quien=i;p.r0=EN[i][1];p.dias=EN[i][2];cero();}),dR=F.deslizador(s3,'R₀: a cuántos contagia cada uno',.5,18,.1,function(v){p.r0=v;quien=-1;cero();}),dD=F.deslizador(s3,'Días que contagia',1,15,1,function(v){p.dias=v;quien=-1;cero();});
+  F.nota('Valores orientativos. El modelo supone que todos se encuentran con todos por igual y que quien pasa la enfermedad no la repite. El dengue no entra aquí: necesita al mosquito.');
+  F.leer([['epidemias','Epidemias'],['vacunas','Vacunas'],['gripe','Gripe'],['coronavirus','Coronavirus'],['inmunidad','Defensas']]);
+  ms.style.marginBottom='10px';
+  function pct(v){return fmt(100*v,v<.1?1:0)+' %';}
+  function alto(L){return L.reduce(function(m,a){return a[2]>m[2]?a:m;},L[0]);}
+  function cero(){var q0={r0:p.r0,dias:p.dias,v:0,e:0},l=corre(q0,900),i=l.length-1;while(i>0&&l[i][2]<2e-4)i--;fin=Math.max(40,Math.min(400,Math.ceil((p.r0<=1.05?60:l[i][0])*1.25/10)*10));SV=corre(q0,fin);L=corre(p,fin);t=F.quieto?fin:0;anda=!F.quieto;pon();}
+  function en(l,t){return l[Math.min(l.length-1,Math.round(t*4))];}
+  function pon(){dV.pon(p.v*100,fmt(p.v*100,0)+' %','');dE.pon(p.e*100,fmt(p.e*100,0)+' %','');dR.pon(p.r0,fmt(p.r0,1),'');dD.pon(p.dias,p.dias+(p.dias===1?' día':' días'),'');mE(quien);bP.textContent=t>=fin?'Verlo otra vez':anda?'Parar':'Seguir';bP.hidden=F.quieto;
+    var a=alto(L),re=p.r0*(1-p.v*p.e),u=umbral(p.r0),nec=p.e>0?u/p.e:9;q[2].textContent=re>1?pct(a[2])+', el día '+fmt(a[0],0):'No hay';q[3].textContent=pct(en(L,fin)[3]);q[4].textContent=pct(en(SV,fin)[3]);q[5].textContent=u?pct(u)+' inmunes':'No hace falta';
+    ms.textContent=p.r0<=1?'Cada enfermo contagia a uno o menos: el brote se apaga solo.':re<=1?'Hay bastantes inmunes: cada enfermo contagia de media a '+fmt(re,1)+', y el brote se apaga. También quedan protegidos los que no se vacunaron.':'Cada enfermo contagia al empezar a '+fmt(re,1)+'. '+(nec<=1?'Para frenarlo haría falta vacunar al '+fmt(Math.ceil(100*nec),0)+' %.':'Con esta vacuna no basta ni vacunando a todos.');vivo();
+    F.alt('Curva de un brote con R₀ '+fmt(p.r0,1)+' y '+fmt(p.v*100,0)+' % de vacunados. '+ms.textContent);F.di(ms.textContent);F.pedir();}
+  function vivo(){var a=en(L,t);q[0].textContent=fmt(t,0);q[1].textContent=pct(a[2]);}
+  var ac=0;function paso(dt){if(!anda||t>=fin)return;t=Math.min(fin,t+dt*fin/14);ac+=dt;if(ac>.2||t>=fin){ac=0;vivo();if(t>=fin)bP.textContent='Verlo otra vez';}}
+  function dibujar(F,c){var fs=F.fs,fp=F.fp,ancha=F.W>F.H*1.25,gl=ancha?Math.min(F.W*.36,F.H-fs*7):Math.min(F.W-20,F.H*.42),gx=ancha?F.W-gl-14:(F.W-gl)/2,gy=ancha?Math.max((F.H-gl)/2,Math.min(fs*5.2,F.H-gl-6)):F.H-gl-6,X0=fs*3.6,X1=ancha?gx-fs*2:F.W-14,Y0=fs*3.2,Y1=(ancha?F.H:gy-fs*2.4)-fs*2.4,a=en(L,t),mx=Math.max(.02,alto(SV)[2],alto(L)[2])*1.08,k,i;
+    F.txt('Enfermos cada día, de cada 100 personas',10,fs+6,{px:fs,peso:600});if(Y1-Y0<30)return;function X(d){return X0+d/fin*(X1-X0);}function Y(v){return Y1-v/mx*(Y1-Y0);}
+    var st=[.5,1,2,5,10,20].find(function(s){return mx*100/s<=5;})||20;for(k=0;k*st<=mx*100;k++){F.linea([[X0,Y(k*st/100)],[X1,Y(k*st/100)]],C.hilo,1);F.txt(F.corto(k*st,1),X0-6,Y(k*st/100)+4,{al:'right',px:fp,col:C.suave,halo:false});}
+    var sd=[10,20,30,50,100].find(function(s){return fin/s<=5;})||100;for(k=1;k*sd<=fin;k++)F.txt((k===1?'día ':'')+k*sd,X(k*sd),Y1+fs+5,{al:k*sd>fin*.97?'right':'center',px:fp,col:C.suave,halo:false});
+    if(p.v*p.e>0){F.linea(SV.map(function(q){return [X(q[0]),Y(q[2])];}),C.suave,1.75,[5,5]);var s=alto(SV);F.txt('Sin vacunas',Math.min(X(s[0])+8,X1-F.mide('Sin vacunas',fp)),Y(s[2])-5,{px:fp,col:C.suave});}
+    F.linea(L.filter(function(q){return q[0]<=t;}).map(function(q){return [X(q[0]),Y(q[2])];}),C.rosa,3);F.bola(X(t),Y(a[2]),5,C.rosa,C.papel);
+    // Las 400 personas: cada punto, un cuarto por ciento
+    var g=gl/20,nV=Math.round(400*p.v*p.e),nR=nV+Math.round(400*a[3]),nI=nR+(a[2]>0?Math.max(a[2]>5e-4?1:0,Math.round(400*a[2])):0),CO=[C.verde,C.gris,C.rosa,C.hilo];
+    for(i=0;i<400;i++){var o=ORD[i],e=i<nV?0:i<nR?1:i<nI?2:3;c.beginPath();c.arc(gx+(o%20+.5)*g,gy+(((o/20)|0)+.5)*g,g*(e===2?.42:.34),0,6.2832);c.fillStyle=CO[e];c.fill();if(e===3){c.strokeStyle=C.contorno;c.lineWidth=.75;c.stroke();}}
+    var LE=[['Protegidos',C.verde],['Enfermos',C.rosa],['Ya la pasaron',C.gris]],xx=gx,yy=gy-fs*.8;if(ancha&&gl<F.mide('Protegidos Enfermos Ya la pasaron',fp)+fs*4)LE.forEach(function(l,n){F.bola(gx+5,gy-fs*(.9+1.35*(2-n))-fs*.3,5,l[1]);F.txt(l[0],gx+15,gy-fs*(.9+1.35*(2-n)),{px:fp,halo:false});});
+    else LE.forEach(function(l){F.bola(xx+5,yy-fs*.32,5,l[1]);F.txt(l[0],xx+14,yy,{px:fp,halo:false});xx+=F.mide(l[0],fp)+fs*2;});}
+  cero();return F.empezar(dV.r);
+}
+})();
 /* La curva de crecimiento. Modelo: latencia de Baranyi, freno logístico al llegar al máximo y, tras un rato, muerte exponencial.
    Es un dibujo de la idea, no datos medidos. Usa la base de simuladores de Física nuclear (T.simulador). Borrador por revisar */
 (function(){
@@ -7363,6 +7472,121 @@ function abrir(caja,M){
   siembra();cero();return F.empezar(B[0]);
 }
 })();
+/* ¿Qué hongo es?: ocho hongos dibujados como se ven al microscopio y una clave para llegar al nombre mirando.
+   Los dibujos son esquemas de lo típico, no fotos. Usa la base de simuladores de Física nuclear (T.simulador). Borrador por revisar */
+(function(){
+'use strict';
+var T=window.ORBITA_TEMAS.microbiologia;
+// La clave: cada pregunta, con sus respuestas: [texto, a dónde lleva]. Un destino que no está en CLAVE es un hongo
+var CLAVE={
+  forma:['¿Qué hay en el campo?',[['Solo levaduras','cryptococcus'],['Levaduras y filamentos','candida'],['Solo filamentos','septos']]],
+  septos:['¿Las hifas tienen tabiques?',[['Casi ninguno, y son anchas','rhizopus'],['Sí, a intervalos','conidios']]],
+  conidios:['¿Cómo son los conidios?',[['Pequeños y redondos, en cadenas','cabeza'],['Grandes, con varias células','grandes']]],
+  cabeza:['¿De dónde salen las cadenas?',[['De una cabeza hinchada','aspergillus'],['De un pincel ramificado','penicillium']]],
+  grandes:['¿Qué forma tienen los grandes?',[['Media luna, finos y claros','fusarium'],['Oscuros, tabicados en los dos sentidos','alternaria'],['Huso de pared gruesa','microsporum']]]};
+var H={
+  aspergillus:{n:'Aspergillus',f:'aspergillus',v:['La hifa que sostiene la cabeza acaba en una vesícula hinchada, cubierta de células que sueltan conidios en cadena.','Sale de una célula en forma de pie.']},
+  penicillium:{n:'Penicillium',f:'penicillium',v:['El conidióforo se ramifica como un pincel, sin cabeza hinchada, y cada punta suelta una cadena.','Talaromyces marneffei se le parece, pero a 37 °C crece como levadura.']},
+  rhizopus:{n:'Rhizopus',f:'mucorales',v:['Hifas anchas casi sin tabiques, esporangios redondos con una columela dentro y rizoides justo debajo.','En Mucor no hay rizoides.']},
+  fusarium:{n:'Fusarium',f:'fitopatogenos',v:['Macroconidios en media luna, con varios tabiques. Suele llevar también microconidios pequeños.','Ataca plantas y, a veces, la córnea.']},
+  alternaria:{n:'Alternaria',f:'conidios',v:['Conidios oscuros con pico, en cadena, y tabiques a lo largo y a lo ancho.','Su color viene de la melanina de la pared.']},
+  microsporum:{n:'Microsporum canis',f:'dermatofitos',v:['Macroconidios en huso, de pared gruesa y rugosa, con más de seis células.','Llega casi siempre de gatos y perros.']},
+  candida:{n:'Candida albicans',f:'candida',v:['Pseudohifas con racimos de levaduras en los estrechamientos y clamidosporas redondas en las puntas.','Se ve así en agar de harina de maíz.']},
+  cryptococcus:{n:'Cryptococcus',f:'cryptococcus',v:['Levaduras con un halo claro alrededor: es la cápsula, que la tinta china no atraviesa.','El fondo es negro porque la tinta es negra.']}};
+var ORDEN=Object.keys(H);
+// El camino de respuestas que lleva a un hongo: [[pregunta, número de respuesta], …]
+function camino(id,q){q=q||'forma';var L=CLAVE[q][1],i,r;for(i=0;i<L.length;i++){if(L[i][1]===id)return [[q,i]];if(CLAVE[L[i][1]]){r=camino(id,L[i][1]);if(r)return [[q,i]].concat(r);}}return null;}
+(T.herramientas=T.herramientas||{}).identifica={nombre:'¿Qué hongo es?',boton:'Identificar un hongo',abrir:abrir,idea:'Miras por el microscopio y sigues una clave hasta el nombre',
+  mini:'<g stroke="var(--hongos)" stroke-width="2.5" fill="none"><path d="M69 66V38"/><circle cx="69" cy="27" r="9"/></g><g fill="var(--hongos)"><circle cx="69" cy="12" r="3"/><circle cx="69" cy="5" r="2.6"/><circle cx="56" cy="17" r="3"/><circle cx="51" cy="12" r="2.6"/><circle cx="82" cy="17" r="3"/><circle cx="87" cy="12" r="2.6"/><circle cx="53" cy="29" r="3"/><circle cx="46" cy="30" r="2.6"/><circle cx="85" cy="29" r="3"/><circle cx="92" cy="30" r="2.6"/></g>',fisica:{camino:camino,clave:CLAVE,hongos:H}};
+function abrir(caja,M){
+  var F=window.ORBITA_TEMAS['fisica-nuclear'].simulador(caja,M,{dibujar:dibujar}),C=F.C,modo='clave',cual,q,fallos,hecho=false,seg=0,bien=0,sem=1,cola=[];
+  var s0=F.sec(''),mM=F.elegir(s0,[['Identificar','clave'],['Mirarlos','mirar']],function(v){modo=v;if(v==='clave')otro();else pon();});
+  var s1=F.sec('La clave'),pQ=F.titulo(s1),cR=F.el('div','tu-sug si-sep',s1),ms=aire(F.mensaje(s1)),a1=F.acciones(s1),bO=F.boton('tu-btn',a1,'Otro hongo',otro),bP=F.boton('tu-btn',a1,'Dame una pista',pista);
+  var s2=F.sec('Elige uno'),mH=F.elegir(s2,ORDEN.map(function(k){return [H[k].n,k];}),function(k){cual=k;pon();}),mD=F.mensaje(s2);
+  F.principal(cR);
+  F.nota('Son esquemas de lo más típico. En una preparación real hay hongos que no enseñan todo, y muchos piden secuenciar.');
+  F.leer([['estudiar-hongos','Estudiar un hongo'],['azul-de-lactofenol','Azul de lactofenol'],['conidios','Esporas asexuales'],['grupos-de-hongos','Grandes grupos']]);
+  function aire(p){p.style.marginBottom='12px';return p;}
+  function otro(){if(!cola.length){cola=ORDEN.slice();for(var i=cola.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=cola[i];cola[i]=cola[j];cola[j]=t;}if(cola[cola.length-1]===cual)cola.unshift(cola.pop());}
+    cual=cola.pop();sem=1+Math.floor(Math.random()*1e6);q='forma';fallos=0;hecho=false;ms.textContent='Mira el campo y contesta con lo que ves.';pon();}
+  function buena(){return camino(cual).filter(function(p){return p[0]===q;})[0][1];}
+  function responde(i){var b=buena(),L=CLAVE[q][1];if(i!==b){fallos++;ms.textContent='No es eso lo que se ve. '+PISTA[cual][q];F.di(ms.textContent);return;}
+    if(CLAVE[L[i][1]]){q=L[i][1];ms.textContent='Bien. Sigue con lo siguiente.';}else{hecho=true;seg++;if(!fallos)bien++;ms.textContent=H[cual].v.join(' ')+(fallos?'':' A la primera.');}pon();}
+  function pista(){fallos++;ms.textContent=PISTA[cual][q];F.di(ms.textContent);}
+  function pon(){mM(modo);var cl=modo==='clave';s1.hidden=!cl;s2.hidden=cl;
+    if(cl){pQ.h.textContent=hecho?H[cual].n:CLAVE[q][0];pQ.p.textContent=hecho?'Identificados: '+seg+', '+bien+' sin fallos ni pistas':'Paso '+(camino(cual).map(function(p){return p[0];}).indexOf(q)+1);
+      cR.textContent='';if(!hecho)CLAVE[q][1].forEach(function(r,i){F.boton('tu-chip',cR,r[0],function(){responde(i);});});else F.boton('tu-chip',cR,'Leer su ficha',function(){if(M.ficha)M.ficha(H[cual].f);else M.ir(H[cual].f);});bP.hidden=hecho;}
+    else{mH(cual);mD.textContent=H[cual].v.join(' ');}
+    F.alt(cl&&!hecho?'Un hongo al microscopio, por identificar.':H[cual].n+' al microscopio. '+H[cual].v[0]);F.di(cl?(hecho?'Es '+H[cual].n+'. ':'')+ms.textContent:mD.textContent);F.pedir();}
+  /* ---- Los dibujos, en unidades del radio del campo ---- */
+  function dibujar(F,c){var R=Math.min(F.W,F.H)/2-F.fs*1.7,x0=F.W/2,y0=F.H/2+F.fs*0.5,tinta=cual==='cryptococcus',sabe=modo==='mirar'||hecho,z=azar(sem),ET=[];
+    if(R<20)return;
+    var PA='#2F5F9E',RE='#C3DAF1',FO='#E9F0F6',OS='#5A4632',OR='#A98B63';
+    function X(x){return x0+x*R;}function Y(y){return y0+y*R;}
+    // La curva suave que pasa por los puntos, ya en trocitos: así los tabiques caen encima de ella
+    function suave(P){if(P.length<3)return P;var S=[P[0]],a=P[0],i,j;for(i=1;i<P.length-1;i++){var m=P[i],b=[(m[0]+P[i+1][0])/2,(m[1]+P[i+1][1])/2];for(j=1;j<=14;j++){var t=j/14,u=1-t;S.push([u*u*a[0]+2*u*t*m[0]+t*t*b[0],u*u*a[1]+2*u*t*m[1]+t*t*b[1]]);}a=b;}S.push(P[P.length-1]);return S;}
+    function hilo(P,w,t,col,rel){P=suave(P);col=col||PA;function pinta(cl,an){c.strokeStyle=cl;c.lineWidth=an;c.beginPath();c.moveTo(X(P[0][0]),Y(P[0][1]));for(var i=1;i<P.length;i++)c.lineTo(X(P[i][0]),Y(P[i][1]));c.stroke();}
+      c.lineCap='round';c.lineJoin='round';pinta(col,w*R);pinta(rel||RE,Math.max(1,w*R-Math.max(2,R*0.012)));
+      if(t){c.lineCap='butt';for(var i=1,ac=0;i<P.length;i++){var dx=P[i][0]-P[i-1][0],dy=P[i][1]-P[i-1][1],l=Math.hypot(dx,dy);while(ac+t<=l){ac+=t;var a=P[i-1][0]+dx*ac/l,b=P[i-1][1]+dy*ac/l,nx=-dy/l*w/2,ny=dx/l*w/2;raya(a-nx,b-ny,a+nx,b+ny,col);}ac-=l;}c.lineCap='round';}}
+    function raya(a,b,d,e,col,g){c.strokeStyle=col||PA;c.lineWidth=g||Math.max(1.2,R*0.007);c.beginPath();c.moveTo(X(a),Y(b));c.lineTo(X(d),Y(e));c.stroke();}
+    function ov(x,y,a,b,g,f,s,w){c.beginPath();c.ellipse(X(x),Y(y),a*R,b*R,g||0,0,6.2832);c.fillStyle=f||RE;c.fill();if(s!==0){c.strokeStyle=s||PA;c.lineWidth=w||Math.max(1.2,R*0.008);c.stroke();}}
+    function et(t,x,y,a,b){ET.push([t,x,y,a,b]);}
+    // Un conidio grande: forma de huso o de media luna, de largo l y ancho w, con n tabiques
+    function grande(x,y,g,l,w,n,curva,f,s,gr,mu,pico){c.save();c.translate(X(x),Y(y));c.rotate(g);c.scale(R,R);var k=curva||0,p=pico||0;
+      function ancho(t){return w/2*Math.pow(Math.sin(Math.PI*Math.min(1,Math.max(0,t))),mu?0.55:0.75)*(p&&t>0.7?1-(t-0.7)*2.4:1);}function eje(t){return -k*4*t*(1-t);}
+      c.beginPath();var i,t;for(i=0;i<=30;i++){t=i/30;c.lineTo((t-0.5)*l,eje(t)-ancho(t));}for(i=30;i>=0;i--){t=i/30;c.lineTo((t-0.5)*l,eje(t)+ancho(t));}c.closePath();c.fillStyle=f;c.fill();c.strokeStyle=s;c.lineWidth=gr/R;c.stroke();c.lineWidth=Math.max(1.1,R*0.006)/R;
+      for(i=1;i<=n;i++){t=i/(n+1);if(p)t*=0.78;c.beginPath();c.moveTo((t-0.5)*l,eje(t)-ancho(t));c.lineTo((t-0.5)*l,eje(t)+ancho(t));c.stroke();}
+      if(mu)for(i=0;i<n;i++){var a=(i+0.02)/(n+1)*(p?0.78:1),b=(i+0.98)/(n+1)*(p?0.78:1);if(i%2===0||i===1){c.beginPath();c.moveTo((Math.max(a,0.08)-0.5)*l,0);c.lineTo((b-0.5)*l,0);c.stroke();}}
+      c.restore();}
+    c.save();c.beginPath();c.arc(x0,y0,R,0,6.2832);c.fillStyle=tinta?'#2B2724':FO;c.fill();c.clip();
+    ({aspergillus:function(){
+      hilo([[-1.1,.74],[-.4,.8],[.3,.72],[1.1,.8]],.07,.3);hilo([[-1.1,-.5],[-.8,-.1],[-.75,.4],[-.5,.8]],.06,.28);hilo([[0,.78],[.02,.4],[0,.05]],.075);ov(0,.78,.1,.05);
+      [[0,-.12,1],[.66,-.42,.55]].forEach(function(k,n){var s=k[2];if(n)hilo([[.45,.76],[.62,.3],[.66,-.3]],.045);var i,j;for(i=-6;i<=6;i++){var a=-1.5708+i*0.29,x=k[0],y=k[1],u=Math.cos(a),w=Math.sin(a);hilo([[x+u*.15*s,y+w*.15*s],[x+u*.25*s,y+w*.25*s]],.05*s);
+        for(j=0;j<7;j++){var d=(.29+j*.056)*s,v=(z()-.5)*.02*j*s;ov(x+u*d-w*v,y+w*d+u*v,.027*s,.027*s,0,'#9CC3B0');}}ov(k[0],k[1],.17*s,.17*s);});
+      et('Vesícula',0,-.12,-.72,-.02);et('Conidios en cadena',-.2,-.58,-.62,-.62);et('Célula pie',0,.8,-.36,.56);},
+    penicillium:function(){hilo([[-1.1,.8],[-.3,.72],[.4,.82],[1.1,.7]],.06,.26);hilo([[.8,-1.1],[.9,-.2],[.7,.3],[.8,.8]],.05,.26);
+      function pincel(x,y,s,g){hilo([[x+g*.1,.76],[x,y+.4*s],[x,y]],.05*s,.22);[-1,0,1].forEach(function(r){var a=-1.5708+r*.42,u=Math.cos(a),w=Math.sin(a),x1=x+u*.2*s,y1=y+w*.2*s;hilo([[x,y],[x1,y1]],.045*s);
+        [-1,0,1].forEach(function(t){var b=a*.75-1.5708*.25+t*.2,m=Math.cos(b),n=Math.sin(b),x2=x1+m*.13*s,y2=y1+n*.13*s;hilo([[x1,y1],[x2,y2]],.035*s);for(var j=0;j<8;j++)ov(x2+m*(.035+j*.045)*s+(z()-.5)*.012,y2+n*(.035+j*.045)*s,.022*s,.022*s,0,'#A9CDB4');});});}
+      pincel(-.12,.05,1.15,1);pincel(.5,.25,.65,-1);et('Pincel',-.12,-.12,-.68,.1);et('Cadenas de conidios',-.32,-.52,-.5,-.78);et('Tabique',-.09,.38,-.6,.45);},
+    rhizopus:function(){hilo([[-1.1,.5],[-.5,.42],[0,.5],[.6,.4],[1.1,.5]],.11);[[0,.5]].forEach(function(p){for(var i=-3;i<=3;i++)hilo([[p[0],p[1]+.03],[p[0]+i*.07,p[1]+.18],[p[0]+i*.13,p[1]+.34-Math.abs(i)*.03]],.024);});
+      [[-.42,-.42,.2],[.08,-.62,.22],[.5,-.3,.17]].forEach(function(k){hilo([[k[0]*.12,.46],[k[0]*.7,k[1]*.3],[k[0],k[1]+k[2]*.6]],.06);ov(k[0],k[1],k[2],k[2],0,'#8E98A8');ov(k[0],k[1]+k[2]*.42,k[2]*.55,k[2]*.5,0,RE);for(var i=0;i<70;i++){var a=z()*6.28,d=Math.sqrt(z())*k[2]*.92,x=k[0]+Math.cos(a)*d,y=k[1]+Math.sin(a)*d;if(Math.hypot((x-k[0])/.6,(y-k[1]-k[2]*.42)/.55)>k[2])ov(x,y,.013,.011,0,'#4C5668',0);}});
+      et('Esporangio',.08,-.72,.6,-.72);et('Columela',-.42,-.33,-.7,-.02);et('Rizoides',.1,.72,.56,.76);},
+    fusarium:function(){hilo([[-1.1,.3],[-.4,.5],[.2,.35],[1.1,.55]],.05,.24);hilo([[-.5,-1.1],[-.3,-.3],[-.5,.45]],.045,.24);hilo([[.2,.36],[.25,.12],[.2,-.02]],.04,.12);
+      [[-.05,-.22,-.5],[.42,-.45,.4],[-.6,-.42,1.1],[.55,.05,-.2],[-.3,.78,.2],[.42,.78,-.5],[-.72,.02,-.6]].forEach(function(k){grande(k[0],k[1],k[2],.46,.085,4,.075,RE,PA,Math.max(1.4,R*.008));});for(var i=0;i<16;i++)ov(z()*1.5-.75,z()*1.5-.75,.032,.016,z()*3);
+      ov(.68,.36,.034,.017,.4);et('Macroconidio',-.05,-.26,.1,-.72);et('Microconidios',.68,.36,.5,.62);},
+    alternaria:function(){hilo([[-1.1,.62],[-.3,.72],[.4,.6],[1.1,.7]],.055,.24,OS,'#D9C6A4');hilo([[-.35,.7],[-.4,.45],[-.36,.28]],.05,.12,OS,'#D9C6A4');hilo([[.42,.62],[.5,.4],[.46,.24]],.05,.12,OS,'#D9C6A4');
+      [[-.34,.1,-1.5],[-.27,-.29,-1.35],[-.14,-.67,-1.2],[.47,.05,-1.65],[.41,-.34,-1.75],[.75,-.55,.6],[-.75,-.2,.9]].forEach(function(k){grande(k[0],k[1],k[2],.4,.19,4,0,OR,OS,Math.max(1.6,R*.01),true,true);});
+      et('Pico',-.21,-.49,-.66,-.62);et('Tabiques en los dos sentidos',-.31,.08,.02,.86);},
+    microsporum:function(){hilo([[-1.1,-.3],[-.4,-.1],[.3,-.25],[1.1,-.05]],.045,.22);hilo([[-.6,1.1],[-.4,.5],[-.5,-.1]],.045,.22);hilo([[.5,1.1],[.45,.4],[.6,-.15]],.045,.22);
+      [[-.05,.3,-.5],[.2,-.6,.3],[-.55,-.62,-.9],[.72,.42,1.2]].forEach(function(k){grande(k[0],k[1],k[2],.62,.2,7,0,RE,PA,Math.max(3,R*.022));for(var i=0;i<26;i++){var t=(i%13)/13*.8+.1,s=i<13?-1:1,h=(.1*Math.pow(Math.sin(Math.PI*t),.75)+.014)*s,l=(t-.5)*.62,u=Math.cos(k[2]),w=Math.sin(k[2]);ov(k[0]+u*l-w*h,k[1]+w*l+u*h,.011,.011,0,PA,0);}});var W=suave([[-.6,1.1],[-.4,.5],[-.5,-.1]]);for(var j=2;j<13;j++){var g=j%2?1:-1;ov(W[j][0]+g*.045,W[j][1],.032,.02,g*.3);}
+      et('Pared gruesa y rugosa',.03,.2,.05,-.02);et('Microconidios',W[7][0]-.05,W[7][1],-.66,.62);},
+    candida:function(){[[[-1,.55],[-.55,.3],[-.1,.12],[.35,-.05],[.8,-.3]],[[-.1,.12],[.05,-.25],[.1,-.6],[.02,-.85]],[[.35,-.05],[.6,.25],[.72,.62]]].forEach(function(P,n){for(var i=1;i<P.length;i++){var a=P[i-1],b=P[i],g=Math.atan2(b[1]-a[1],b[0]-a[0]),l=Math.hypot(b[0]-a[0],b[1]-a[1]);ov((a[0]+b[0])/2,(a[1]+b[1])/2,l/2,.035,g);}
+        for(i=1;i<P.length-(n?1:0);i++)for(var j=0;j<9;j++){var an=z()*6.28,d=.05+z()*.1;ov(P[i][0]+Math.cos(an)*d,P[i][1]+Math.sin(an)*d,.042,.034,z()*3);}});
+      [[.02,-.88],[.74,.68],[-1,.55]].forEach(function(p){ov(p[0],p[1],.085,.085,0,'#D9E8F6',PA,Math.max(2.6,R*.02));});
+      for(var i=0;i<6;i++)ov(-.7+z()*.4,-.6+z()*.4,.045,.036,z()*3);et('Pseudohifa',-.33,.21,-.62,-.02);ov(-.52,-.34,.045,.036,.4);et('Levaduras',-.52,-.34,-.62,-.62);et('Clamidospora',.02,-.88,-.4,-.72);},
+    cryptococcus:function(){var L=[];for(var t=0;t<500&&L.length<11;t++){var x=z()*1.5-.75,y=z()*1.5-.75,r=.055+z()*.04;if(Math.hypot(x,y)<.82&&L.every(function(q){return Math.hypot(q[0]-x,q[1]-y)>(q[2]+r)*2.5;}))L.push([x,y,r]);}
+      L.sort(function(a,b){return b[2]-a[2];});L.forEach(function(k,i){var ye=i%3===1;ov(k[0],k[1],k[2]*2.2,k[2]*2.2,0,'#F0EADF',0);if(ye)ov(k[0]+k[2]*1.35,k[1]-k[2]*.4,k[2]*1.4,k[2]*1.4,0,'#F0EADF',0);ov(k[0],k[1],k[2],k[2],0,'#C9BFAE','#5C5346');if(ye)ov(k[0]+k[2]*1.35,k[1]-k[2]*.4,k[2]*.5,k[2]*.5,0,'#C9BFAE','#5C5346');});
+      if(L[0]){var k=L[0],s=k[0]>0?-1:1;et('Cápsula',k[0],k[1]+(k[1]>0?-1:1)*k[2]*1.6,k[0]+s*.1,k[1]+(k[1]>0?-1:1)*(k[2]*2.2+.14));}}
+    })[cual]();
+    c.restore();c.beginPath();c.arc(x0,y0,R,0,6.2832);c.strokeStyle=C.contorno;c.lineWidth=2;c.stroke();
+    F.txt(tinta?'Tinta china, objetivo de 40':cual==='candida'?'Agar de harina de maíz, objetivo de 40':'Azul de lactofenol, objetivo de 40',10,F.fs+6,{px:F.fs,peso:600});
+    // Los nombres de las partes, cuando ya se sabe cuál es
+    if(sabe&&R>110)ET.forEach(function(e){var x=X(e[3]),y=Y(e[4]),w=F.mide(e[0],F.fs,600)/2+8;x=Math.max(w+4,Math.min(F.W-w-4,x));c.strokeStyle=tinta?'#8A7F6C':'#1D2733';c.lineWidth=1.5;c.beginPath();c.moveTo(x,y-F.fs*.35);c.lineTo(X(e[1]),Y(e[2]));c.stroke();F.bola(X(e[1]),Y(e[2]),3,'#1D2733','#fff');
+      F.caja(x-w,y-F.fs*1.25,2*w,F.fs*1.8,6);c.fillStyle='#1D2733';c.fill();F.txt(e[0],x,y,{al:'center',px:F.fs,peso:600,col:'#fff',halo:false});});}
+  function azar(n){var x=n%2147483646+1;return function(){x=(x*16807)%2147483647;return x/2147483647;};}
+  cual='aspergillus';otro();return F.empezar(mM.B[0]);
+}
+var sFil='No hay células sueltas con yemas: todo son hifas y lo que sale de ellas.',sSep='Busca las rayitas que cruzan la hifa de lado a lado.';
+var PISTA={
+  aspergillus:{forma:sFil,septos:sSep,conidios:'Fíjate en las bolitas: son de una sola célula y van en fila.',cabeza:'Sigue las cadenas hasta su base: nacen alrededor de una bola.'},
+  penicillium:{forma:sFil,septos:sSep,conidios:'Fíjate en las bolitas: son de una sola célula y van en fila.',cabeza:'En la base de las cadenas no hay ninguna bola, sino ramas que se dividen.'},
+  rhizopus:{forma:sFil,septos:'Recorre la hifa ancha de lado a lado: no la cruza ninguna raya.'},
+  fusarium:{forma:sFil,septos:sSep,conidios:'Hay esporas largas cruzadas por varias rayas.',grandes:'Mira la silueta: curvada y con las puntas finas.'},
+  alternaria:{forma:sFil,septos:sSep,conidios:'Hay esporas grandes cruzadas por varias rayas.',grandes:'Mira el color y las rayas: van a lo largo y a lo ancho.'},
+  microsporum:{forma:sFil,septos:sSep,conidios:'Hay esporas grandes cruzadas por varias rayas.',grandes:'Mira el borde: es grueso y tiene granitos.'},
+  candida:{forma:'Hay racimos de células ovaladas pegados a filamentos con estrechamientos.'},
+  cryptococcus:{forma:'Son células redondas sueltas, alguna con una yema. No hay ningún filamento.'}};
+})();
 /* Crece un micelio: cada punta avanza, gasta lo que hay a su paso, se ramifica si queda comida y se funde si toca otra hifa.
    Es un modelo sencillo para ver la forma, no está ajustado a una especie. 1 unidad = 10 µm. Lo que se dibuja va a un lienzo
    aparte y solo se añade lo nuevo. Usa la base de simuladores de Física nuclear (T.simulador). Borrador por revisar */
@@ -7413,6 +7637,139 @@ function abrir(caja,M){
     if(P.length<1500)P.forEach(function(p){F.bola(X(p.x),Y(p.y),2,C.tinta);});ori.forEach(function(o){F.bola(X(o[0]),Y(o[1]),5,C.naranja,C.tinta);});
     F.txt('Verde: la comida que queda',q.x+8,q.y+F.fs+4,{px:F.fp,col:C.suave});var u=q.m/6;F.linea([[q.x+q.m-u-12,q.y+q.m-14],[q.x+q.m-12,q.y+q.m-14]],C.tinta,2);F.txt('1 mm',q.x+q.m-u/2-12,q.y+q.m-20,{al:'center',px:F.fp});}
   cero();F.aviso('Toca el dibujo para sembrar otra espora.','orbita-micro-micelio');return F.empezar(dR.r);
+}
+})();
+/* La cámara de Neubauer mejorada: el cuadro central (1 mm × 1 mm × 0,1 mm) tiene 25 cuadros de 0,2 mm, y se cuentan cinco.
+   Cada cuadro son 0,004 mm³, o 4 × 10⁻⁶ mL. Usa la base de simuladores de Física nuclear (T.simulador). Borrador por revisar */
+(function(){
+'use strict';
+var T=window.ORBITA_TEMAS.microbiologia,VOL=4e-6;
+// Células por mL de la muestra: total contado en n cuadros, con la dilución d (10 si es 1:10)
+function porMl(total,n,d){return total/n/VOL*d;}
+// La regla de los bordes: valen las que tocan la línea de arriba o la de la izquierda; las de abajo y la derecha, no. x, y y r en lados del cuadro
+function cuenta(x,y,r){return x>=-r&&x<1-r&&y>=-r&&y<1-r;}
+(T.herramientas=T.herramientas||{}).neubauer={nombre:'Cámara de Neubauer',boton:'Contar en la cámara',abrir:abrir,idea:'Cuentas levaduras o conidios y calculas cuántos hay por mililitro',
+  mini:'<g stroke="var(--tinta-suave)" stroke-width="1.2"><path d="M37 8H101M37 24H101M37 40H101M37 56H101M41 4V60M57 4V60M73 4V60M89 4V60"/></g><g fill="var(--hongos)"><circle cx="50" cy="17" r="4"/><circle cx="66" cy="31" r="4"/><circle cx="80" cy="15" r="4"/><circle cx="82" cy="48" r="4"/><circle cx="48" cy="47" r="4"/></g><circle cx="66" cy="50" r="4" fill="var(--bacterias)"/>',fisica:{porMl:porMl,cuenta:cuenta}};
+var SITIO=[['Arriba izq.',0,0],['Arriba der.',4,0],['Centro',2,2],['Abajo izq.',0,4],['Abajo der.',4,4]];
+var MU={lev:{n:'Levaduras',r:.0165,log:7.4},con:{n:'Conidios',r:.012,log:7}};
+function abrir(caja,M){
+  var FN=window.ORBITA_TEMAS['fisica-nuclear'],F=FN.simulador(caja,M,{dibujar:dibujar,toca:toca,cursor:'pointer'}),C=F.C,fmt=F.fmt,que='lev',logc,dil=10,viv=.9,Q,cu=0,G={x:0,y:0,l:1};
+  function num(v){if(!(v>0))return '0';var e=Math.floor(Math.log10(v)+1e-9);return fmt(v/Math.pow(10,e),2)+' × 10'+F.sup(e);}
+  var s1=F.sec('El cuadro que miras'),mC=F.elegir(s1,SITIO.map(function(s,i){return [s[0],i];}),function(i){cu=i;pon();});F.principal(mC.d);
+  var ms=F.mensaje(s1),a1=F.acciones(s1);F.boton('tu-btn',a1,'Comprobar este cuadro',comprueba);F.boton('tu-btn',a1,'Contar los cinco por mí',function(){Q.forEach(function(L){L.forEach(function(p){p.m=cuenta(p.x,p.y,p.r);});L.ok=null;});pon();ms.textContent='Contados los cinco, con la regla de los bordes.';});
+  var s2=F.sec('La cuenta'),d=F.datos(s2),q=['Contadas en los cinco','Media por cuadro','En la cámara, por mL','En tu muestra, por mL','Error de contar pocas','Vivas'].map(function(t){return d(t).d;});
+  var s3=F.sec('La muestra'),mQ=F.elegir(s3,[['Levaduras','lev'],['Conidios','con']],function(v){que=v;nueva();}),mD=F.elegir(s3,[['Sin diluir',1],['1:10',10],['1:100',100]],function(v){dil=v;siembra();}),a3=F.acciones(s3);
+  F.boton('tu-btn',a3,'Otra muestra',nueva);
+  F.nota('Azul de metileno: las muertas se quedan azules, porque no pueden echar ni reducir el colorante. Cada cuadro mide 0,2 mm de lado y 0,1 mm de fondo.');
+  F.leer([['contar','Contar'],['levaduras','Levaduras'],['conidios','Esporas asexuales'],['control-biologico','Control biológico']]);
+  ms.style.marginBottom='12px';
+  function nueva(){logc=MU[que].log+(Math.random()-.5)*.7;viv=.75+Math.random()*.23;siembra();}
+  function siembra(){var m=Math.pow(10,logc)/dil*VOL,r=MU[que].r;Q=SITIO.map(function(){var L=[],n=FN.azarPoisson(m*1.21),i,x,y,t;n=Math.min(n,900);for(i=0;i<n;i++){t=0;do{x=Math.random()*1.1-.05;y=Math.random()*1.1-.05;}while(++t<12&&L.some(function(p){return Math.hypot(p.x-x,p.y-y)<2.1*r;}));L.push({x:x,y:y,r:r,v:Math.random()<viv,a:Math.random()*3,ye:que==='lev'&&Math.random()<.2,m:false});}return L;});pon();}
+  function comprueba(){var L=Q[cu],f=0,s=0;L.forEach(function(p){var c=cuenta(p.x,p.y,p.r);if(c&&!p.m)f++;if(!c&&p.m)s++;});L.ok=true;pon();ms.textContent=!f&&!s?'Perfecto: contaste las que tocaba.':[f?'Te '+(f===1?'falta 1':'faltan '+f)+'.':'',s?'Te '+(s===1?'sobra 1':'sobran '+s)+': tocan la línea de abajo o la de la derecha, o están fuera.':''].join(' ').trim()+' Van con un aro discontinuo.';F.di(ms.textContent);}
+  function pon(){mC(cu);mQ(que);mD(dil);var n=0,v=0,hay=0;Q.forEach(function(L,i){var k=0;L.forEach(function(p){if(p.m){k++;if(p.v)v++;}});n+=k;if(k)hay++;mC.B[i].textContent=SITIO[i][0]+(k?': '+k:'');});
+    var lleno=Q[cu].length>120;q[0].textContent=fmt(n,0);q[1].textContent=hay?fmt(n/hay,1)+(hay<5?' (de '+hay+')':''):'—';var c=hay?porMl(n,hay,1):0;q[2].textContent=hay?num(c):'—';q[3].textContent=hay?num(c*dil):'—';q[4].textContent=n?'± '+fmt(100/Math.sqrt(n),0)+' %':'—';q[5].textContent=n?fmt(100*v/n,0)+' %':'—';
+    if(!Q[cu].ok)ms.textContent=lleno?'Son demasiadas para contarlas sin equivocarse. Diluye más.':Q[cu].length<4&&dil>1?'Hay muy pocas y el error será grande. Diluye menos.':'Toca cada célula para contarla. Las que tocan la línea de arriba o la izquierda valen; las de abajo y la derecha, no.';
+    F.alt('Cuadro '+SITIO[cu][0]+' de la cámara, con '+Q[cu].length+' células a la vista. Llevas '+n+'.');F.pedir();}
+  function toca(x,y,f){if(f!=='baja')return;var a=(x-G.x)/G.l,b=(y-G.y)/G.l,me=null,md=Math.max(.035,14/G.l);Q[cu].forEach(function(p){var e=Math.hypot(p.x-a,p.y-b);if(e<md){md=e;me=p;}});if(me){me.m=!me.m;Q[cu].ok=null;pon();}}
+  function dibujar(F,c){var fs=F.fs,l=Math.min(F.W-fs*2,F.H-fs*4.2)/1.12,x0=(F.W-l)/2,y0=(F.H-l)/2+fs*.8,i,k;G={x:x0,y:y0,l:l};if(l<30)return;
+    F.txt(MU[que].n+' con azul de metileno, objetivo de 40',10,fs+6,{px:fs,peso:600});
+    c.save();c.beginPath();c.rect(x0-l*.055,y0-l*.055,l*1.11,l*1.11);c.fillStyle='#EEF1EA';c.fill();c.clip();
+    c.strokeStyle='#8FA0A8';c.lineWidth=1;c.beginPath();for(i=1;i<4;i++){k=i/4*l;c.moveTo(x0+k,y0-l);c.lineTo(x0+k,y0+2*l);c.moveTo(x0-l,y0+k);c.lineTo(x0+2*l,y0+k);}c.stroke();
+    c.strokeStyle='#5D6E78';c.lineWidth=1.25;c.beginPath();[-.012,0,.012].forEach(function(o){[0,1].forEach(function(j){k=(j+o)*l;c.moveTo(x0+k,y0-l);c.lineTo(x0+k,y0+2*l);c.moveTo(x0-l,y0+k);c.lineTo(x0+2*l,y0+k);});});c.stroke();
+    // Las dos líneas que valen, en verde; las otras dos, en rojo
+    c.lineWidth=3;c.strokeStyle='#23875C';c.beginPath();c.moveTo(x0,y0+l);c.lineTo(x0,y0);c.lineTo(x0+l,y0);c.stroke();c.strokeStyle='#B5384C';c.beginPath();c.moveTo(x0,y0+l);c.lineTo(x0+l,y0+l);c.lineTo(x0+l,y0);c.stroke();
+    Q[cu].forEach(function(p){var x=x0+p.x*l,y=y0+p.y*l,r=p.r*l;c.fillStyle=p.v?'#FBFBF4':'#2F62B5';c.strokeStyle=p.v?'#4B5A52':'#17396F';c.lineWidth=Math.max(1,r*.18);c.beginPath();c.ellipse(x,y,r,r*(que==='lev'?.86:1),p.a,0,6.2832);c.fill();c.stroke();if(p.ye){c.beginPath();c.arc(x+Math.cos(p.a)*r*1.3,y+Math.sin(p.a)*r*1.3,r*.45,0,6.2832);c.fill();c.stroke();}
+      var mal=Q[cu].ok&&cuenta(p.x,p.y,p.r)!==p.m;if(p.m||mal){c.strokeStyle=mal?'#B5384C':'#D9661A';c.lineWidth=2.25;c.setLineDash(mal?[4,4]:[]);c.beginPath();c.arc(x,y,r*1.55+2,0,6.2832);c.stroke();c.setLineDash([]);}});
+    c.restore();
+    // Dónde cae este cuadro dentro de la cámara
+    var g=Math.max(5,Math.round(fs*.55)),mx=F.W-5*g-10,my=8;for(i=0;i<25;i++){var a=i%5,b=(i/5)|0,s=SITIO.findIndex(function(t){return t[1]===a&&t[2]===b;});c.fillStyle=s===cu?C.naranja:s>=0?C.suave:C.papel;c.fillRect(mx+a*g,my+b*g,g-1,g-1);c.strokeStyle=C.hilo;c.lineWidth=1;c.strokeRect(mx+a*g,my+b*g,g-1,g-1);}}
+  nueva();return F.empezar(mC.B[0]);
+}
+})();
+/* Diluir y contar: una serie de diluciones 1:10, se siembra 0,1 mL de una de ellas y se cuentan las colonias.
+   Usa la base de simuladores de Física nuclear (T.simulador). Borrador por revisar */
+(function(){
+'use strict';
+var T=window.ORBITA_TEMAS.microbiologia,INO=0.1,ARR=1.2;
+// UFC por mL de la muestra: colonias en la placa de la dilución 10⁻ᵏ
+function ufc(col,k){return col/INO*Math.pow(10,k);}
+// Colonias que se esperan; sin cambiar la punta, cada paso arrastra de más (aquí, un 20 %)
+function espera(n,k,arr){return n*INO*Math.pow(10,-k)*(arr?Math.pow(ARR,k):1);}
+(T.herramientas=T.herramientas||{}).placas={nombre:'Diluir y contar',boton:'Diluir, sembrar y contar',abrir:abrir,idea:'Eliges qué dilución sembrar y calculas las UFC por mililitro',
+  mini:'<g stroke="var(--laboratorio)" stroke-width="2" fill="none"><path d="M18 10V46A6 6 0 0 0 30 46V10M40 10V46A6 6 0 0 0 52 46V10"/><circle cx="98" cy="34" r="25"/></g><g fill="var(--hongos)"><rect x="20" y="26" width="8" height="24" rx="4"/><circle cx="88" cy="24" r="3.5"/><circle cx="104" cy="20" r="3.5"/><circle cx="110" cy="38" r="3.5"/><circle cx="94" cy="42" r="3.5"/><circle cx="100" cy="31" r="3.5"/></g>',fisica:{ufc:ufc,espera:espera}};
+function abrir(caja,M){
+  var FN=window.ORBITA_TEMAS['fisica-nuclear'],F=FN.simulador(caja,M,{dibujar:dibujar,toca:toca,cursor:'pointer'}),C=F.C,fmt=F.fmt,real,k=1,arr=false,P=[],visto=false,TU=[];
+  function num(v){if(!(v>0))return '0';var e=Math.floor(Math.log10(v)+1e-9);return fmt(v/Math.pow(10,e),1)+' × 10'+F.sup(e);}
+  var s1=F.sec('Qué tubo siembras'),mK=F.elegir(s1,[1,2,3,4,5,6,7].map(function(i){return ['10'+F.sup(-i),i];}),function(v){k=v;pon();});F.principal(mK.d);
+  var ms=F.mensaje(s1),s2=F.sec('La cuenta'),d=F.datos(s2),q=['Colonias en la placa','Volumen sembrado','UFC por mL, según esta placa','Lo que había de verdad'].map(function(t){return d(t).d;}),a1=F.acciones(s2);
+  F.boton('tu-btn',a1,'Ver lo que había',function(){visto=true;pon();});F.boton('tu-btn',a1,'Repetir la siembra',siembra);F.boton('tu-btn',a1,'Otra muestra',nueva);
+  var s3=F.sec('Entre tubo y tubo'),mA=F.elegir(s3,[['Cambio la punta',false],['Uso la misma punta',true]],function(v){arr=v;siembra();});
+  F.nota('Se da por buena una placa con 30 a 300 colonias; en algunos métodos, de 25 a 250. Lo que arrastra una punta usada es aquí un 20 % por paso, solo para ver el efecto.');
+  F.leer([['contar','Contar'],['cultivo','Cultivar y aislar'],['crecimiento','Crecimiento'],['agua','El agua']]);
+  a1.style.marginTop='12px';
+  function nueva(){real=Math.pow(10,4.2+Math.random()*4);visto=false;siembra();}
+  function siembra(){P=[];for(var i=1;i<=7;i++){var n=FN.azarPoisson(espera(real,i,arr)),L=[];for(var j=0;j<Math.min(n,2600);j++){var a=Math.random()*6.2832,r=Math.sqrt(Math.random())*.93;L.push([r*Math.cos(a),r*Math.sin(a),.7+Math.random()*.6]);}P[i]={n:n,L:L};}pon();}
+  function pon(){mK(k);mA(arr);var n=P[k].n,mucho=n>300,poco=n<30;q[0].textContent=mucho?'Más de 300':fmt(n,0);q[1].textContent='0,1 mL de 10'+F.sup(-k);q[2].textContent=mucho?'No se puede contar':n?num(ufc(n,k)):'Menos de '+num(ufc(1,k));q[3].textContent=visto?num(real):'Pide verlo';
+    ms.textContent=mucho?(n>2000?'Un césped: las colonias se tocan y no se distinguen.':'Demasiadas: se juntan y se cuentan de menos.')+' Siembra un tubo más diluido.':poco?(n?'Muy pocas: con tan pocas manda el azar.':'No ha salido ninguna.')+' Siembra un tubo menos diluido.':'Buena placa. '+fmt(n,0)+' ÷ 0,1 mL × 10'+F.sup(k)+' = '+num(ufc(n,k))+' UFC/mL.'+(arr?' Ojo: con la misma punta sale de más.':'');
+    F.alt('Placa sembrada con la dilución 10'+F.sup(-k)+'. '+ms.textContent);F.di(ms.textContent);F.pedir();}
+  function toca(x,y,f){if(f!=='baja')return;TU.forEach(function(t){if(Math.abs(x-t[0])<t[2]&&y<t[1])k=t[3];});pon();}
+  function dibujar(F,c){var fs=F.fs,alto=Math.min(F.H*.3,150),y0=fs*2.4,h=alto-fs*2.6,paso=F.W/8,w=Math.min(paso*.42,h*.4),i;TU=[];
+    F.txt('Cada tubo: 1 mL del anterior y 9 mL de diluyente',10,fs+4,{px:F.W<430?fs-1:fs,peso:600});
+    for(i=0;i<8;i++){var x=paso*(i+.5),yo=i===k,tur=Math.max(0,Math.min(.9,(Math.log10(real)-i-4)/5+.1));function tubo(){c.beginPath();c.moveTo(x-w/2,y0);c.lineTo(x-w/2,y0+h-w/2);c.arc(x,y0+h-w/2,w/2,Math.PI,0,true);c.lineTo(x+w/2,y0);}
+      tubo();c.save();c.clip();c.fillStyle=F.oscuro?'rgba(111,163,240,.16)':'rgba(46,107,198,.10)';c.fillRect(x-w/2,y0+h*.25,w,h);c.globalAlpha=tur;c.fillStyle=C.tierra;c.fillRect(x-w/2,y0+h*.25,w,h);c.restore();
+      tubo();c.strokeStyle=yo?C.naranja:C.contorno;c.lineWidth=yo?3:1.5;c.stroke();F.txt(i?'10'+F.sup(-i):'Muestra',x,y0+h+fs*1.3,{al:'center',px:i?fs:Math.min(fs,paso/4.2),peso:yo?700:400,col:yo?C.tinta:C.suave,halo:false});if(i)TU.push([x,y0+h+fs*2,paso/2,i]);}
+    var ya=alto+fs*1.2,R=Math.min((F.H-ya)/2-8,F.W/2-14),cx=F.W/2,cy=ya+(F.H-ya)/2;if(R<20)return;
+    c.beginPath();c.arc(cx,cy,R,0,6.2832);c.fillStyle='#EBD9AE';c.fill();c.strokeStyle=C.contorno;c.lineWidth=3;c.stroke();c.beginPath();c.arc(cx,cy,R*.965,0,6.2832);c.strokeStyle='rgba(90,70,30,.35)';c.lineWidth=1.25;c.stroke();
+    var n=P[k].n,r=n>1000?.014:n>300?.018:.024;if(n>2600){c.beginPath();c.arc(cx,cy,R*.94,0,6.2832);c.fillStyle='rgba(255,252,240,.85)';c.fill();}
+    P[k].L.forEach(function(p){c.beginPath();c.arc(cx+p[0]*R,cy+p[1]*R,Math.max(1.4,r*p[2]*R),0,6.2832);c.fillStyle='#FFFCF0';c.fill();if(n<=1000){c.strokeStyle='#8E7A4E';c.lineWidth=1;c.stroke();}});}
+  nueva();return F.empezar(mK.B[0]);
+}
+})();
+/* Resistencia: una población con unas pocas resistentes y un antibiótico. El efecto de la dosis sigue la curva de Regoes y otros
+   (2004), que da crecimiento cero justo en la CMI. Es un modelo de la idea, no una pauta de tratamiento.
+   Usa la base de simuladores de Física nuclear (T.simulador). Borrador por revisar */
+(function(){
+'use strict';
+var T=window.ORBITA_TEMAS.microbiologia,MAX=1,MIN=-4,KA=1.5,TOPE=9;
+// Crecimiento neto (log10 por cada 3 horas, más o menos) con c veces la CMI
+function neto(c,max){if(c<=0)return max;var x=Math.pow(c,KA);return max-(max-MIN)*x/(x-MIN/max);}
+// p: {c: dosis en CMI de la sensible, rr: CMI de la resistente entre la de la sensible, coste: 0 a 1, de, a: horas con antibiótico, r0: log10 de resistentes al empezar, def: lo que matan las defensas}. Devuelve [hora, log10 S, log10 R]; null si no queda ninguna
+function corre(p,fin){var S=1e8,R=p.r0==null?0:Math.pow(10,p.r0),h=.1,L=[],i,n=Math.round(fin/h),k=Math.LN10/3;
+  for(i=0;i<=n;i++){var t=i*h;if(i%5===0)L.push([t,S>=1?Math.log10(S):null,R>=1?Math.log10(R):null]);var c=t>=p.de&&t<p.a?p.c:0,f=Math.max(0,1-(S+R)/Math.pow(10,TOPE)),gs=neto(c,MAX),gr=neto(c/p.rr,MAX*(1-p.coste));
+    // El tope solo frena el crecer, no el morir
+    S*=Math.exp(((gs>0?gs*f:gs)-p.def)*k*h);R*=Math.exp(((gr>0?gr*f:gr)-p.def)*k*h);if(S<1)S=0;if(R<1)R=0;}return L;}
+(T.herramientas=T.herramientas||{}).seleccion={nombre:'Quién resiste',boton:'Poner a prueba un antibiótico',abrir:abrir,idea:'Eliges la dosis y ves quién sobrevive en la población',
+  mini:'<path d="M12 58H126M12 58V10" stroke="var(--tinta-suave)" stroke-width="1.5"/><path d="M14 16H40L70 57" stroke="var(--bacterias)" stroke-width="2.5"/><path d="M14 54H40L86 18H124" stroke="var(--hongos)" stroke-width="2.5"/>',fisica:{neto:neto,corre:corre}};
+function abrir(caja,M){
+  var F=window.ORBITA_TEMAS['fisica-nuclear'].simulador(caja,M,{dibujar:dibujar,toca:toca}),C=F.C,fmt=F.fmt,FIN=168,p={c:4,rr:16,coste:.1,de:12,a:132,r0:2,def:.1},L,t=FIN,Q=[],X0=0,X1=1,ORD=[];
+  for(var i=0;i<300;i++){var a=i*2.39996,r=Math.sqrt((i+.5)/300);ORD.push([r*Math.cos(a),r*Math.sin(a),Math.random()]);}ORD.sort(function(a,b){return a[2]-b[2];});
+  var s1=F.sec('El antibiótico'),dC=F.deslizador(s1,'Dosis',Math.log(.25),Math.log(64),.01,function(v){p.c=Math.exp(v);cero();}),dA=F.deslizador(s1,'Días con antibiótico',0,6.5,.5,function(v){p.a=p.de+v*24;cero();});F.principal(dC.w);
+  var s2=F.sec('Qué pasa'),ms=F.mensaje(s2),d=F.datos(s2),q=['Momento','Sensibles','Resistentes','Parte resistente'].map(function(k){return d(k).d;});
+  var s3=F.sec('Las bacterias'),mR=F.elegir(s3,[['Ninguna resistente',null],['100 entre cien millones',2],['Una de cada mil',5]],function(v){p.r0=v;cero();}),dX=F.deslizador(s3,'Cuánto más aguantan las resistentes',2,64,1,function(v){p.rr=v;cero();}),dK=F.deslizador(s3,'Lo que les cuesta resistir',0,60,5,function(v){p.coste=v/100;cero();}),mD=F.elegir(s3,[['Sin defensas',0],['Defensas débiles',.1],['Defensas fuertes',.45]],function(v){p.def=v;cero();});
+  F.nota('CMI: la concentración más baja que frena el crecimiento. Es un modelo para entender la selección, con la dosis siempre igual. No sirve para decidir un tratamiento.');
+  F.leer([['resistencia','Resistencia'],['antibioticos','Antibióticos'],['mutacion','Mutación'],['conjugacion','Conjugación'],['evolucion','Evolución']]);
+  ms.style.marginBottom='10px';
+  function num(v){return v==null?'Ninguna':v<3?fmt(Math.pow(10,v),0):fmt(Math.pow(10,v%1),1)+' × 10'+F.sup(Math.floor(v));}
+  function cero(){L=corre(p,FIN);t=FIN;pon();}
+  function parte(a){var s=a[1]==null?0:Math.pow(10,a[1]),r=a[2]==null?0:Math.pow(10,a[2]);return s+r?r/(s+r):null;}
+  function pon(){dC.pon(Math.log(p.c),fmt(p.c,p.c<1?2:p.c<10?1:0)+' × CMI',p.c<=1?'Por debajo de la CMI de las sensibles.':p.c<p.rr?'Entre las dos CMI: frena a las sensibles y no a las resistentes.':'Por encima de las dos CMI.');dA.pon((p.a-p.de)/24,fmt((p.a-p.de)/24,1).replace(',0','')+' días','');mR(p.r0);dX.pon(p.rr,p.rr+' veces','');dK.pon(p.coste*100,fmt(p.coste*100,0)+' % más lentas','');mD(p.def);
+    var f=L[L.length-1],y=parte(f),nada=f[1]==null&&f[2]==null;
+    ms.textContent=p.a<=p.de?'Sin antibiótico ganan las que crecen más deprisa'+(p.coste>0&&p.r0!=null?', y resistir tiene un coste.':'.'):nada?'No queda ninguna. '+(p.r0==null?'No había resistentes que seleccionar.':'La dosis o las defensas pudieron también con las resistentes.'):y>.5?'El antibiótico quitó a las sensibles y dejó sitio a las resistentes. No las creó: ya estaban.':p.c<=1?'La dosis no llega a frenar a las sensibles.':'Quedaron sensibles, y al quitar el antibiótico volvieron a crecer.';
+    var a=L[Math.round(t*2)],z=parte(a);q[0].textContent='Día '+fmt(t/24,1);q[1].textContent=num(a[1]);q[2].textContent=num(a[2]);q[3].textContent=z==null?'—':z>0&&z<.001?'Menos del 0,1 %':fmt(z*100,1)+' %';
+    F.alt('Sensibles y resistentes durante una semana. '+ms.textContent);F.di(ms.textContent);F.pedir();}
+  function toca(x,y,f){if(f==='sube')return;t=Math.round(Math.max(0,Math.min(1,(x-X0)/(X1-X0)))*FIN*2)/2;pon();}
+  function dibujar(F,c){var fs=F.fs,fp=F.fp,ancha=F.W>F.H*1.25,D=ancha?Math.min(F.W*.32,F.H-fs*7):Math.min(F.W-40,F.H*.36),cx=ancha?F.W-D/2-16:F.W/2,cy=ancha?F.H/2:F.H-D/2-8,Y0=fs*3.2,Y1=(ancha?F.H:cy-D/2-fs*2)-fs*2.4,k,i;X0=fs*3.4;X1=ancha?cx-D/2-fs*2:F.W-14;
+    F.txt('Bacterias vivas, en escala logarítmica',10,fs+6,{px:fs,peso:600});if(Y1-Y0<30)return;function X(h){return X0+h/FIN*(X1-X0);}function Y(v){return Y1-v/9.6*(Y1-Y0);}
+    if(p.a>p.de){c.fillStyle=F.oscuro?'rgba(180,139,240,.16)':'rgba(122,79,196,.10)';c.fillRect(X(p.de),Y0,X(p.a)-X(p.de),Y1-Y0);if(X(p.a)-X(p.de)>F.mide('Con antibiótico',fp)+8)F.txt('Con antibiótico',(X(p.de)+X(p.a))/2,Y0-5,{al:'center',px:fp,col:C.suave,halo:false});}
+    for(k=0;k<=9;k+=3){F.linea([[X0,Y(k)],[X1,Y(k)]],C.hilo,1);F.txt(k?'10'+F.sup(k):'1',X0-6,Y(k)+4,{al:'right',px:fp,col:C.suave,halo:false});}
+    for(k=1;k<=7;k+=2)F.txt((k===1?'día ':'')+k,X(k*24),Y1+fs+5,{al:k===7?'right':'center',px:fp,col:C.suave,halo:false});
+    [[1,C.beta,'Sensibles'],[2,C.naranja,'Resistentes']].forEach(function(s){F.linea(L.map(function(a){return a[s[0]]==null?null:[X(a[0]),Y(a[s[0]])];}),s[1],3);var u=null;L.forEach(function(a,i){if(a[s[0]]==null&&i&&L[i-1][s[0]]!=null)u=a;});if(u){F.txt('0',X(u[0]),Y(0)-5,{al:'center',px:fs,peso:700,col:s[1]});}});
+    var a=L[Math.round(t*2)];F.linea([[X(t),Y0],[X(t),Y1]],C.contorno,1.25,[3,4]);[[1,C.beta],[2,C.naranja]].forEach(function(s){if(a[s[0]]!=null)F.bola(X(t),Y(a[s[0]]),5,s[1],C.papel);});
+    // La muestra de ese momento: cada punto, una parte de las que hay
+    var R=D/2,z=parte(a),tot=z==null?null:Math.log10((a[1]==null?0:Math.pow(10,a[1]))+(a[2]==null?0:Math.pow(10,a[2]))),n=z==null?0:Math.max(1,Math.round(300*Math.pow(tot/9,1.5))),nr=z==null?0:Math.round(n*z);if(z>1e-3&&nr<1)nr=1;
+    c.beginPath();c.arc(cx,cy,R,0,6.2832);c.fillStyle=C.alto;c.fill();c.strokeStyle=C.contorno;c.lineWidth=2;c.stroke();for(i=0;i<n;i++)F.bola(cx+ORD[i][0]*R*.9,cy+ORD[i][1]*R*.9,Math.max(2,R*.032),i<nr?C.naranja:C.beta);if(!n)F.txt('No queda ninguna',cx,cy+4,{al:'center',px:fs,col:C.suave,halo:false});
+    var xx=cx-R,yy=cy-R-fs*.7,le=[['Sensibles',C.beta],['Resistentes',C.naranja]];le.forEach(function(l){F.bola(xx+5,yy-fs*.32,5,l[1]);F.txt(l[0],xx+14,yy,{px:fp,halo:false});xx+=F.mide(l[0],fp)+fs*2;});}
+  cero();return F.empezar(dC.r);
 }
 })();
 /* ===== Tema: psicologia ===== */
