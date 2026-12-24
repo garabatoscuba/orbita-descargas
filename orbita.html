@@ -388,6 +388,21 @@ svg:focus:not(:focus-visible){outline:none}
 .herr-mira b{font-weight:600}
 .herr-cuerpo{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
 @media (max-width:519px){.herr-volver{padding:0;width:36px;justify-content:center}.herr-volver span{display:none}.herr-cab{padding:8px var(--espacio-3)}}
+/* Los botones de la derecha: sacar su ficha, recogerla en una ventana y dejarla arriba. En la ventana, además, el pin y cerrar */
+.herr-btns{flex:none;display:flex;align-items:center;gap:2px}
+.herr-extra:empty{display:none}
+.herr-extra:empty+.herr-btns{margin-left:auto}
+.herr:not(.ventana)>.h-borde,.herr:not(.ventana) .solo-v,.ventana .solo-g{display:none}
+/* Recogida: una ventana suelta encima del mapa, del mismo aire que las fichas. Su barra la mueve; los bordes, el tamaño.
+   Con .chica, el tema enseña solo el dibujo y el mando principal (ver T.piezasSim.principal en Física nuclear) */
+.ventana{inset:auto;z-index:auto;box-sizing:border-box;border:1px solid var(--hilo);border-radius:var(--radio-ficha);background:var(--papel)}
+.ventana .herr-cab{position:relative;min-height:40px;height:40px;padding:0 var(--espacio-2) 0 var(--espacio-4);gap:var(--espacio-2);border-radius:calc(var(--radio-ficha) - 1px) calc(var(--radio-ficha) - 1px) 0 0;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.ventana .herr-cab:hover{border-bottom-color:var(--contorno)}
+.ventana .herr-volver,.ventana .herr-extra{display:none}
+.ventana .herr-btns{margin-left:auto}
+.ventana .herr-tit{font-size:15px;line-height:20px}
+.ventana .herr-mira{padding:6px var(--espacio-4);font-size:13px;line-height:18px}
+.ventana .herr-cuerpo{border-radius:0 0 calc(var(--radio-ficha) - 1px) calc(var(--radio-ficha) - 1px)}
 /* El botón de la ficha que abre la herramienta de su bola */
 .h-herr{display:flex;align-items:center;gap:var(--espacio-3);width:100%;box-sizing:border-box;margin:0 0 var(--espacio-4);padding:10px 12px;border:1px solid var(--contorno);border-radius:var(--radio-control);background:var(--papel-alto);color:var(--tinta);font:inherit;font-size:15px;line-height:20px;font-weight:600;text-align:left;cursor:pointer}
 .h-herr[hidden]{display:none}
@@ -418,7 +433,7 @@ svg:focus:not(:focus-visible){outline:none}
 .h-borde[data-borde="esq-izq"]{left:-7px;bottom:-7px;width:22px;height:22px;cursor:nesw-resize}
 .h-borde[data-borde="esq-der"]{right:-7px;bottom:-7px;width:22px;height:22px;cursor:nwse-resize}
 .h-agarre{position:absolute;right:10px;bottom:10px;fill:none;stroke:var(--hilo);stroke-width:1.25;stroke-linecap:round;pointer-events:none}
-.h-borde[data-borde="esq-der"]:hover .h-agarre,.hoja.redim .h-agarre{stroke:var(--contorno)}
+.h-borde[data-borde="esq-der"]:hover .h-agarre,.hoja.redim .h-agarre,.ventana.redim .h-agarre{stroke:var(--contorno)}
 .hoja.redim{border-color:var(--contorno)}
 html.redimensionando,html.redimensionando *{cursor:var(--cursor-tam,nwse-resize)!important;user-select:none!important;-webkit-user-select:none!important}
 @media (pointer:coarse){
@@ -589,12 +604,14 @@ html.redimensionando,html.redimensionando *{cursor:var(--cursor-tam,nwse-resize)
 .fichas{position:absolute;inset:0;z-index:3;pointer-events:none}
 .fichas>.hoja{pointer-events:auto}
 .fichas>.hoja:not(.ver){pointer-events:none}
+.fichas>.ventana{pointer-events:auto}
+.fichas>.ventana:not(.ver){display:none}
 /* Con una herramienta abierta, la capa de las fichas pasa encima de ella: solo se ven las que se abren desde la herramienta
    (M.ficha). Esas no llevan la lupa, el pin ni el dejar arriba, que son cosas del mapa */
-.herr .fichas>.hoja:not(.en-herr){visibility:hidden!important;pointer-events:none!important}
+.herr .fichas>.hoja:not(.en-herr),.herr .fichas>.ventana{visibility:hidden!important;pointer-events:none!important}
 .hoja.en-herr [data-h="entrar"],.hoja.en-herr [data-h="aparcar"],.hoja.en-herr [data-h="pin"]{display:none!important}
-.hoja.arrastra{border-color:var(--contorno)}
-.hoja.a-dique{opacity:.7}
+.hoja.arrastra,.ventana.arrastra,.ventana.redim{border-color:var(--contorno)}
+.hoja.a-dique,.ventana.a-dique{opacity:.7}
 html.arrastrando,html.arrastrando *{cursor:grabbing!important;user-select:none!important;-webkit-user-select:none!important}
 /* Franja de arriba: solo se ve mientras arrastras una ficha. Lo que sueltas ahí se queda como una bola de su color */
 .dique-cont{position:absolute;inset:0;z-index:4;pointer-events:none}
@@ -660,7 +677,7 @@ html.arrastrando,html.arrastrando *{cursor:grabbing!important;user-select:none!i
 .indice{position:absolute;inset:0;z-index:2;overflow:auto;overscroll-behavior:contain;box-sizing:border-box;padding:72px 16px 48px;background:var(--papel);color:var(--tinta);font-family:var(--font-mapa)}
 .indice[hidden]{display:none}
 .mapa.ix-on .lienzo,.mapa.ix-on .zoom,.mapa.ix-on .chip-nombre,.mapa.ix-on .aviso-mapa{visibility:hidden}
-.mapa.ix-on .fichas>.hoja:not(#hoja):not(.en-herr){display:none}   /* las que se abren encima de una aplicación, sí */
+.mapa.ix-on .fichas>.hoja:not(#hoja):not(.en-herr),.mapa.ix-on .fichas>.ventana{display:none}   /* las que se abren encima de una aplicación, sí */
 .mapa.ix-on #hoja .h-borde,.mapa.ix-on #h-pin,.mapa.ix-on #h-aparcar,.mapa.ix-on #h-entrar{display:none}
 .mapa.ix-on #h-barra{cursor:default}
 .ix-col{max-width:640px;margin:0 auto}
@@ -4370,9 +4387,10 @@ function estilos(){if(document.getElementById('si-estilo'))return;var s=document
 
 /* o: {alt: función que describe el dibujo, dibujar(F), paso(dt) (opcional: si está, hay movimiento), toca(x,y,fase) (opcional:
    dedo o ratón sobre el dibujo; fase 'baja', 'mueve' o 'sube'), cursor} */
+var nDes=0;   // para todos: puede haber varios abiertos a la vez, y cada mando lleva su id
 T.simulador=function(caja,M,o){
   var G=T.piezasSim,el=G.el,boton=G.boton;G.estilos();estilos();
-  var F={G:G,M:M,el:el,boton:boton,fmt:G.fmt,sup:G.sup,oscuro:M.modo==='dark',quieto:!!M.reducir,W:0,H:0,C:{}},nDes=0,tV=0,tA=0,raf=0,tP=0,viva=true;
+  var F={G:G,M:M,el:el,boton:boton,fmt:G.fmt,sup:G.sup,oscuro:M.modo==='dark',quieto:!!M.reducir,W:0,H:0,C:{}},tV=0,tA=0,raf=0,tP=0,viva=true;
   F.corto=function(v,d){return G.fmt(v,d).replace(/(,\d*?)0+$/,'$1').replace(/,$/,'');};
   var raiz=el('div','tu',caja),esc=el('div','tu-escena',raiz),cv=el('canvas',null,esc),c=cv.getContext('2d');cv.setAttribute('role','img');F.c=c;F.esc=esc;F.raiz=raiz;
   var av=el('p','tu-aviso',esc);av.hidden=true;av.setAttribute('role','status');
@@ -4387,6 +4405,7 @@ T.simulador=function(caja,M,o){
     var w=el('div','tu-des',s),cab=el('div','tu-des-cab',w),lab=el('label',null,cab,eti),val=el('output',null,cab),r=el('input',null,w);
     r.type='range';r.min=min;r.max=max;r.step=paso;r.id='si-d'+(++nDes);lab.htmlFor=r.id;val.htmlFor=r.id;r.addEventListener('input',function(){fn(+r.value);});
     return {w:w,r:r,val:val,lab:lab,nota:el('p','tu-des-nota',w),pon:function(v,t,n){r.value=v;val.textContent=t;r.setAttribute('aria-valuetext',t);if(n!=null)this.nota.textContent=n;}};};
+  F.principal=G.principal;
   F.acciones=function(s){return el('div','tu-acc',s);};
   F.datos=function(s){var d=el('dl','tu-dl si-dl',s);return function(t){return {t:el('dt',null,d,t),d:el('dd',null,d)};};};
   F.meta=function(s,t){var d=el('div','si-meta',s),a=el('span',null,d,t||''),b=el('b',null,d);return function(v,bien,t2){b.textContent=v;d.classList.toggle('bien',!!bien);if(t2!=null)a.textContent=t2;};};
@@ -4414,7 +4433,7 @@ T.simulador=function(caja,M,o){
   F.pintar=function(){if(!F.W||!viva)return;c.setTransform(dpr,0,0,dpr,0,0);c.globalAlpha=1;c.setLineDash([]);c.clearRect(0,0,F.W,F.H);c.lineCap='round';c.lineJoin='round';
     F.fs=Math.max(11,Math.min(16,Math.round(F.W/80)));F.fp=F.fs-1;o.dibujar(F,c);};
   F.pedir=function(){if(raf||pend)return;pend=requestAnimationFrame(function(){pend=0;F.pintar();});};
-  function medir(){var r=esc.getBoundingClientRect();F.W=Math.round(r.width);F.H=Math.round(r.height);dpr=window.devicePixelRatio||1;
+  function medir(){F.W=esc.clientWidth;F.H=esc.clientHeight;dpr=window.devicePixelRatio||1;
     cv.width=Math.max(1,Math.round(F.W*dpr));cv.height=Math.max(1,Math.round(F.H*dpr));if(o.mide)o.mide(F);F.pintar();}
   function bucle(t){raf=requestAnimationFrame(bucle);if(document.hidden){tP=0;return;}var dt=tP?Math.min(0.05,(t-tP)/1000):0;tP=t;if(F.W)o.paso(dt);F.pintar();}
   if(o.toca){var ab=false;cv.style.touchAction='none';cv.style.cursor=o.cursor||'crosshair';
@@ -4545,6 +4564,7 @@ function abrir(caja,M){
   // Desde un problema: una sola capa, de ese material (y, si lo pide, ese grosor), y la fuente de su enunciado
   var K=M.caso;if(K){var mk=MAT.filter(function(m){return m.n.toLowerCase()===(K.m==='metacrilato'?'plástico':K.m);})[0];if(mk)S.L=[{m:mk,x:K.x||mk.g[2]}];if(K.g!=null)S.g=K.g;if(K.b)FU.b.forEach(function(f,i){if(f.n.indexOf(T.nucleos.buscar(K.b).nombre)===0)S.b=i;});}
   capas();F.aviso('La misma pared para las tres. Añade capas y muévelas hasta parar cada una.','orbita-blindaje-vista');
+  F.principal(LL);
   return F.empezar(LL.querySelector('input'));
 }
 })();
@@ -4668,6 +4688,7 @@ function abrir(caja,M){
   el('p','tu-nota',lado,'100 % es la dosis que se receta: el máximo con protones; el centro del tumor con rayos X. Es un esquema para ver la física, no un plan de tratamiento: '+
     'el cuerpo se toma como agua, el haz no se abre y las profundidades son de ejemplo. En el hospital se cruzan varios haces y se deja margen, porque el alcance dentro del cuerpo se conoce con un error de un 3 %, más o menos. '+
     'La curva de los protones es la de Bortfeld (1997); la de los rayos X, una aproximación.');
+  T.piezasSim.principal(dE.w);
   var leer=el('p','tu-leer',lado);leer.appendChild(document.createTextNode('Leer: '));
   [['pico-de-bragg','Pico de Bragg'],['fotones','Fotones'],['dosis','Dosis'],['medicina','Usos en medicina']]
     .forEach(function(l,i){if(i)leer.appendChild(document.createTextNode(' · '));boton('tu-ir',leer,l[1],function(){if(M.ficha)M.ficha(l[0]);else M.ir(l[0]);});});
@@ -4796,7 +4817,7 @@ function abrir(caja,M){
   cv.addEventListener('pointerup',function(){arr=false;});cv.addEventListener('pointercancel',function(){arr=false;});
 
   /* ---- Tamaño y movimiento ---- */
-  function medir(){var r=esc.getBoundingClientRect();W=Math.round(r.width);H1=Math.round(r.height);dpr=window.devicePixelRatio||1;
+  function medir(){W=esc.clientWidth;H1=esc.clientHeight;dpr=window.devicePixelRatio||1;
     cv.width=Math.max(1,Math.round(W*dpr));cv.height=Math.max(1,Math.round(H1*dpr));dibujar();}
   var raf=0,tPrev=0,tAviso=0;
   function bucle(now){raf=requestAnimationFrame(bucle);if(document.hidden){tPrev=0;return;}
@@ -4957,6 +4978,7 @@ function abrir(caja,M){
   var P=M.caso;if(P){S.c=CASOS.filter(function(c){return c.L[0]===P.par[0]&&c.L[1]===P.par[1];})[0]||CASOS[CASOS.length-1];if(S.c.id==='yo'){S.t1=P.t1;S.t2=P.t2;}
     if(P.a0){var c0=S.c;S.c={};Object.keys(c0).forEach(function(k){S.c[k]=c0[k];});S.c.a0=P.a0;}}
   nueva();if(P){S.corre=false;irA(P.t?P.t*H:0);}F.aviso('El tiempo corre solo. Arrastra sobre la gráfica para ir a cualquier momento.','orbita-cadena-vista');
+  F.principal(dt.w);
   return F.empezar(mC.B[0]);
 }
 })();
@@ -5046,6 +5068,7 @@ function abrir(caja,M){
   // Desde un problema: ese núcleo, con el modelo completo
   if(M.caso){var ok=T.nucleos.buscar(M.caso);if(ok){S.Z=ok.Z;S.N=ok.N;}S.ls=S.l2=1;}
   pon();F.aviso('Toca un nivel para llenarlo. Luego cambia el modelo hasta que los huecos caigan en los números mágicos, en verde.','orbita-capas-vista',7000);
+  F.principal(dZ.w,dN.w);
   return F.empezar(mM.B[0]);
 }
 })();
@@ -5059,7 +5082,7 @@ function abrir(caja,M){
 (function(){
 'use strict';
 var T=window.ORBITA_TEMAS['fisica-nuclear'];
-(T.herramientas=T.herramientas||{}).carta={nombre:'Carta de núclidos',boton:'Abrir la carta de núclidos',abrir:abrir,
+(T.herramientas=T.herramientas||{}).carta={nombre:'Carta de núclidos',boton:'Abrir la carta de núclidos',abrir:abrir,grande:true,
   idea:'Todos los núclidos conocidos, con su semivida, su cadena y un reto',
   mini:'<rect x="19" y="54" width="6" height="6" fill="#E5677A"/><rect x="26" y="54" width="6" height="6" fill="var(--tinta)"/><rect x="33" y="54" width="6" height="6" fill="var(--beta)"/><rect x="26" y="47" width="6" height="6" fill="#E5677A"/><rect x="33" y="47" width="6" height="6" fill="var(--tinta)"/><rect x="40" y="47" width="6" height="6" fill="var(--beta)"/><rect x="33" y="47" width="6" height="6" fill="#E5677A"/><rect x="40" y="47" width="6" height="6" fill="var(--tinta)"/><rect x="47" y="47" width="6" height="6" fill="var(--beta)"/><rect x="40" y="40" width="6" height="6" fill="#E5677A"/><rect x="47" y="40" width="6" height="6" fill="var(--beta)"/><rect x="54" y="40" width="6" height="6" fill="var(--beta)"/><rect x="47" y="40" width="6" height="6" fill="#E5677A"/><rect x="54" y="40" width="6" height="6" fill="var(--tinta)"/><rect x="61" y="40" width="6" height="6" fill="var(--beta)"/><rect x="54" y="47" width="6" height="6" fill="var(--beta)"/><rect x="54" y="33" width="6" height="6" fill="#E5677A"/><rect x="61" y="33" width="6" height="6" fill="var(--tinta)"/><rect x="68" y="33" width="6" height="6" fill="var(--beta)"/><rect x="61" y="40" width="6" height="6" fill="var(--beta)"/><rect x="61" y="26" width="6" height="6" fill="#E5677A"/><rect x="68" y="26" width="6" height="6" fill="var(--tinta)"/><rect x="75" y="26" width="6" height="6" fill="var(--beta)"/><rect x="68" y="33" width="6" height="6" fill="var(--beta)"/><rect x="61" y="19" width="6" height="6" fill="#E5677A"/><rect x="68" y="26" width="6" height="6" fill="#E5677A"/><rect x="75" y="26" width="6" height="6" fill="var(--beta)"/><rect x="82" y="26" width="6" height="6" fill="var(--beta)"/><rect x="75" y="33" width="6" height="6" fill="var(--beta)"/><rect x="68" y="19" width="6" height="6" fill="#E5677A"/><rect x="75" y="19" width="6" height="6" fill="#E5677A"/><rect x="82" y="19" width="6" height="6" fill="var(--tinta)"/><rect x="89" y="19" width="6" height="6" fill="var(--beta)"/><rect x="82" y="26" width="6" height="6" fill="var(--beta)"/><rect x="75" y="12" width="6" height="6" fill="#E5677A"/><rect x="82" y="12" width="6" height="6" fill="#E5677A"/><rect x="89" y="12" width="6" height="6" fill="var(--tinta)"/><rect x="96" y="12" width="6" height="6" fill="var(--beta)"/><rect x="89" y="19" width="6" height="6" fill="var(--beta)"/><rect x="82" y="5" width="6" height="6" fill="var(--alfa)"/><rect x="89" y="12" width="6" height="6" fill="var(--alfa)"/><rect x="96" y="12" width="6" height="6" fill="var(--alfa)"/><rect x="103" y="12" width="6" height="6" fill="var(--beta)"/><rect x="96" y="19" width="6" height="6" fill="var(--beta)"/><rect x="89" y="5" width="6" height="6" fill="var(--alfa)"/><rect x="96" y="5" width="6" height="6" fill="var(--alfa)"/><rect x="103" y="5" width="6" height="6" fill="var(--alfa)"/><rect x="110" y="5" width="6" height="6" fill="var(--beta)"/><rect x="103" y="12" width="6" height="6" fill="var(--beta)"/><rect x="96" y="-2" width="6" height="6" fill="var(--alfa)"/><rect x="103" y="5" width="6" height="6" fill="var(--alfa)"/><rect x="110" y="5" width="6" height="6" fill="var(--alfa)"/><rect x="117" y="5" width="6" height="6" fill="var(--beta)"/><rect x="110" y="12" width="6" height="6" fill="var(--beta)"/><rect x="103" y="-2" width="6" height="6" fill="var(--alfa)"/>'};
 
@@ -5748,6 +5771,7 @@ function abrir(caja,M){
   // Desde un problema: esa fuente, con lo de diez minutos ya contado y el cursor donde pide
   var K=M.caso;if(K){S.f=FUENTES.filter(function(f){return nom(f)===K.f;})[0]||S.f;}
   nueva();if(K){sumar(600);S.cur=K.cur;pon();}F.aviso('Cada fotón que cae entero suma en el pico; el que se escapa, a su izquierda. Arrastra sobre el espectro para leer energías.','orbita-espectro-vista',7000);
+  F.principal(mF.d);
   return F.empezar(mD.B[0]);
 }
 })();
@@ -5849,12 +5873,13 @@ function abrir(caja,M){
       // El nombre: a la derecha de su línea o, el de la cadena pp, encima y sin pisarla
       var M=L.filter(Boolean),z=M[Math.floor(M.length*(q[0]==='cno'?0.62:0.3))],o={px:fp,peso:600,col:q[1]};if(!z)return;
       if(q[0]==='pp'){var x0=M[0][0]+3,xf=x0+F.mide('cadena pp',fp,600),u=M.filter(function(m){return m[0]>=xf;})[0]||M[M.length-1];F.txt('cadena pp',x0,u[1]-7,o);}else F.txt(q[0]==='cno'?'ciclo CNO':'helio',z[0]+9,z[1],o);});
-    var xc=xT(S.T,g),en=energia(S.T,S.ro).total;c.strokeStyle=C.tinta;c.lineWidth=1.5;c.beginPath();c.moveTo(xc,g.Y0-4);c.lineTo(xc,g.Y1);c.stroke();if(en>1e-8&&en<1e8){F.bola(xc,YW(en),5.5,C.tinta,C.papel);var der=xc>g.X1-150;F.txt(wkg(en),xc+(der?-10:10),YW(en)-9<g.Y0+fs?YW(en)+fs+6:YW(en)+fs+6,{al:der?'right':'left',px:fs+1,peso:700});}
+    var xc=xT(S.T,g),en=energia(S.T,S.ro).total;c.strokeStyle=C.tinta;c.lineWidth=1.5;c.beginPath();c.moveTo(xc,g.Y0-4);c.lineTo(xc,g.Y1);c.stroke();if(en>1e-8&&en<1e8){F.bola(xc,YW(en),5.5,C.tinta,C.papel);var der=xc>g.X1-150;F.txt(wkg(en),xc+(der?-10:10),Math.min(YW(en)+fs+6,Math.max(YW(en),g.Y1-4)),{al:der?'right':'left',px:fs+1,peso:700});}
     F.txt('Energía que da cada kilo de gas, en vatios',12,g.ht+fs+7,{px:fs,peso:600});
   }
   // Desde un problema: ese choque, a esa temperatura
   var K=M.caso;if(K){S.T=K.T;S.r=REA.filter(function(r){return r.a===K.par[0]&&r.b===K.par[1]||r.a===K.par[1]&&r.b===K.par[0];})[0]||S.r;}
   pon();F.aviso('Arrastra la temperatura en la gráfica de abajo y mira qué se va encendiendo.','orbita-estrellas-vista');
+  F.principal(dT.w);
   return F.empezar(dT.r);
 }
 })();
@@ -5953,6 +5978,7 @@ function abrir(caja,M){
   // Desde un problema: los cinco términos, con los coeficientes del libro, y ese núcleo
   if(M.caso){var ok=T.nucleos.buscar(M.caso);S.on=[true,true,true,true,true];S.o=D.filter(function(d){return ok&&d.Z===ok.Z&&d.A===ok.A;})[0]||S.o;}
   pon();F.aviso('Empieza con el volumen y ve poniendo términos. Toca un punto para ver sus cuentas.','orbita-gota-vista');
+  F.principal(a1);
   return F.empezar(DS[0].r);
 }
 })();
@@ -6097,6 +6123,7 @@ function abrir(caja,M){
   // Desde un problema: ese choque
   var K=M.caso;if(K){S.A=K.A;S.a=K.a;S.b=K.b;if(K.E!=null)S.E=Math.min(EM,K.E);if(K.th!=null)S.th=K.th*Math.PI/180;var oA=T.nucleos.buscar(K.A);if(oA)iA.value=oA.nombre;var r0=reaccion(S.A,S.a,S.b);if(K.E==null&&r0)S.E=Math.min(EM,redE(Math.max(1,r0.umbral*1.5)));}
   pon();F.aviso('Cambia lo que llega o lo que sale, o arrastra el producto azul para mirar otro ángulo.','orbita-reacciones-vista');
+  F.principal(dE.w);
   return F.empezar(mC.B[0]);
 }
 })();
@@ -6202,6 +6229,7 @@ function abrir(caja,M){
     F.txt('Potencia',10,g.ht+fs+7,{px:fs,peso:600});F.txt('Franja verde: donde hay que quedarse',g.x1,g.ht+fs+7,{al:'right',px:fp,col:C.verde});
   }
   nuevo();F.aviso('Saca un poco las barras, espera a que responda y vuelve a corregir. Despacio: los neutrones retardados te dan el tiempo.','orbita-reactor-vista',7500);
+  F.principal(dB.w);
   return F.empezar(dB.r);
 }
 })();
@@ -6316,6 +6344,7 @@ function abrir(caja,M){
   el('p','tu-nota',lado,'La fórmula es la de la ficha: núcleo fijo, con toda la carga en el centro. Con el oro, tomarlo fijo cambia un 2 %; con el aluminio, más de un 10 %. '+
     'Las alfas que tocan el núcleo se dejan de contar de golpe; de verdad, la cuenta cae poco a poco. La lámina es de 0,4 µm, y cada detector abarca lo mismo (0,01 sr). '+
     'Los puntos de 1913 son los del artículo de Geiger y Marsden para el oro, puestos a la altura de la curva: solo se compara la forma.');
+  T.piezasSim.principal(dE.w);
   var leer=el('p','tu-leer',lado);leer.appendChild(document.createTextNode('Leer: '));
   [['rutherford','Dispersión de Rutherford'],['radio-nuclear','Radio nuclear'],['barrera-de-coulomb','Barrera de Coulomb'],['seccion-eficaz','Sección eficaz']]
     .forEach(function(l,i){if(i)leer.appendChild(document.createTextNode(' · '));boton('tu-ir',leer,l[1],function(){if(M.ficha)M.ficha(l[0]);else M.ir(l[0]);});});
@@ -6466,6 +6495,8 @@ function abrir(caja,M){
     var LE=[['p','estos detectores, con '+grande(lanzadas)+(lanzadas<1e6?' alfas':' de alfas')],['g','Geiger y Marsden, 1913 (oro)'],['c',S.thomson?'con núcleo sería así':'la fórmula, 1/sen⁴(θ/2)']];
     if(W<600)LE=[['p',grande(lanzadas)+' lanzadas'],['g','Geiger y Marsden, 1913'],['c',S.thomson?'con núcleo':'la fórmula']];
     var ancho=Math.max.apply(null,LE.map(function(q){return mide(q[1],fp);})),lx=g.gx1-ancho-6,ly=g.gy0+fs;
+    // En pequeño, a la altura del título si queda sitio a su lado: así no baja hasta los puntos
+    if(W<600&&lx-30>10+mide('Cuentas por cada mil millones',fs)*1.1)ly=g.ht+fs+6;
     LE.forEach(function(q,i){var y=ly+i*(fp+6),x=lx-12;txt(q[1],lx,y,{px:fp,col:C.suave});y-=fp*0.35;
       if(q[0]==='c'){c.strokeStyle=C.tinta;c.lineWidth=1.5;if(S.thomson)c.setLineDash([4,4]);c.beginPath();c.moveTo(x-7,y);c.lineTo(x+7,y);c.stroke();c.setLineDash([]);return;}
       c.beginPath();c.arc(x,y,q[0]==='g'?5:3.5,0,2*Math.PI);if(q[0]==='g'){c.strokeStyle=C.medidas;c.lineWidth=2;}else{c.fillStyle=C.alfa;c.fill();c.strokeStyle=C.onda;c.lineWidth=1.5;}c.stroke();});
@@ -6480,7 +6511,7 @@ function abrir(caja,M){
   cv.addEventListener('pointercancel',function(){apunta=false;});
 
   /* ---- Tamaño y movimiento ---- */
-  function medir(){var r=esc.getBoundingClientRect();W=Math.round(r.width);H=Math.round(r.height);dpr=window.devicePixelRatio||1;
+  function medir(){W=esc.clientWidth;H=esc.clientHeight;dpr=window.devicePixelRatio||1;
     cv.width=Math.max(1,Math.round(W*dpr));cv.height=Math.max(1,Math.round(H*dpr));escalaAtomo();
     if(quieto&&m){hechas=[];abanico();}dibujar();}
   var raf=0,tPrev=0,tAviso=0;
@@ -6623,7 +6654,13 @@ var CSS=[
 '.tu-solo{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}',
 '@media (max-width:520px){.tu-buscar{flex-basis:150px}}',
 '@media (max-width:899px){.tu{flex-direction:column}.tu-escena{flex:0 0 auto;height:48%}',
-'  .tu-lado{flex:1 1 auto;border-left:0;border-top:1px solid var(--hilo)}}'
+'  .tu-lado{flex:1 1 auto;border-left:0;border-top:1px solid var(--hilo)}}',
+// Recogida en su ventana (.chica, ver «Herramientas» en motor.html): el dibujo y, debajo, solo lo marcado con principal()
+'.chica .tu{flex-direction:column}.chica .tu-escena{flex:1 1 auto;height:auto}.chica .tu-aviso{display:none}',
+'.chica .tu-lado{flex:none;max-height:46%;padding:9px 16px 10px;border-left:0;border-top:1px solid var(--hilo);scrollbar-width:thin}',
+'.chica .tu-lado>*:not(.tu-conp),.chica .tu-conp>*:not(.tu-princ),.chica .tu-princ .tu-des-nota,.chica .tu-des .tu-sug,.chica .tu-des .tu-ir{display:none!important}',
+'.chica .tu-conp{padding:0;border:0}.chica .tu-princ,.chica .tu-princ .tu-des{margin:0 0 6px}.chica .tu-princ:last-child,.chica .tu-princ .tu-des:last-child{margin-bottom:0}',
+'.chica .tu-sug.tu-princ{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.chica .tu-sug.tu-princ .tu-chip{flex:none}'
 ].join('\n');
 function estilos(){if(document.getElementById('tu-estilo'))return;var s=document.createElement('style');s.id='tu-estilo';s.textContent=CSS;document.head.appendChild(s);}
 function el(tag,cls,par,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;if(par)par.appendChild(e);return e;}
@@ -6631,7 +6668,9 @@ function boton(cls,par,txt,fn){var b=el('button',cls,par,txt);b.type='button';if
 var LUPA='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>';
 
 // Lo que comparten los simuladores del tema (rutherford.js y bragg.js lo leen al abrirse): sus estilos (.tu-…), las piezas y los números
-T.piezasSim={estilos:estilos,el:el,boton:boton,sup:sup,fmt:fmt,cifras:cifras,potencia:potencia};
+// principal(…): los mandos que se quedan a la vista con el simulador recogido en su ventana (uno, o dos que van juntos)
+function principal(){[].forEach.call(arguments,function(e){e.classList.add('tu-princ');e.parentNode.classList.add('tu-conp');});}
+T.piezasSim={principal:principal,estilos:estilos,el:el,boton:boton,sup:sup,fmt:fmt,cifras:cifras,potencia:potencia};
 
 /* =========================================================
    Abrir: el simulador dentro de la caja que da el motor
@@ -6830,7 +6869,7 @@ function abrir(caja,M){
     var real=potencia(Math.log10(m.f))+' por segundo';
     if(quieto)txt(c,'Choques: de verdad, '+real,10,fs+4,{px:fs,peso:600});
     else{txt(c,'Choques: '+golpes.toLocaleString('es'),10,fs+4,{px:fs,peso:600});
-      txt(c,'a cámara lenta: de verdad, '+real,10,2*fs+9,{px:fp,col:C.suave});}
+      if(W>=560)txt(c,'a cámara lenta: de verdad, '+real,10,2*fs+9,{px:fp,col:C.suave});}
 
     /* Abajo: el pozo, la barrera a los dos lados y la onda */
     c.save();c.beginPath();c.rect(0,g.gy0-4,W,g.gy1-g.gy0+4);c.clip();
@@ -6946,7 +6985,7 @@ function abrir(caja,M){
     inp.value='';ponerBase(f,true);}
 
   /* ---- Tamaño y movimiento ---- */
-  function medir(){var r=esc.getBoundingClientRect();W=Math.round(r.width);H=Math.round(r.height);dpr=window.devicePixelRatio||1;
+  function medir(){W=esc.clientWidth;H=esc.clientHeight;dpr=window.devicePixelRatio||1;
     cv.width=Math.max(1,Math.round(W*dpr));cv.height=Math.max(1,Math.round(H*dpr));dibujar();medirGN();}
   var raf=0,tPrev=0;
   function bucle(now){raf=requestAnimationFrame(bucle);if(document.hidden){tPrev=0;return;}
@@ -6962,7 +7001,7 @@ function abrir(caja,M){
   if(!quieto)raf=requestAnimationFrame(bucle);
   if(!M.caso&&!M.leer('orbita-tunel-vista')){M.guardar('orbita-tunel-vista','1');
     avisar('Mueve Q, Z o R y mira cómo cambian la barrera y la semivida. La alfa choca sin parar, pero casi nunca cruza.');}
-  dQ.r.setAttribute('data-foco','');
+  dQ.r.setAttribute('data-foco','');principal(dQ.r.parentNode);
 
   return {
     atras:function(){return false;},
@@ -10129,7 +10168,7 @@ function colocarHoja(Lv){
    queda la de menos peso, contando una franja de margen alrededor. Entre dos igual de despejadas, la más cercana a
    su bola y a su sitio de partida. Si no hay aire, tapa lo menos posible.
    Con el lado ya elegido, se centra en el hueco libre que hay ahí (ver centrarEnHueco) */
-var AIRE={paso:8,bola:1,nombre:1,ficha:1.2,eje:0.7,persona:1,campo:0.02,zona:0.02,abierta:0.05,zoom:0.3,propia:300,familia:4,pisar:12000,borde:60,margen:3,pesoMargen:0.4,lejos:1,partida:0.25,perder:0.08,texto:0.6,textoMovil:0.5,cabecera:120};
+var AIRE={paso:8,bola:1,nombre:1,ficha:1.2,ventana:8,eje:0.7,persona:1,campo:0.02,zona:0.02,abierta:0.05,zoom:0.3,propia:300,familia:4,pisar:12000,borde:60,margen:3,pesoMargen:0.4,lejos:1,partida:0.25,perder:0.08,texto:0.6,textoMovil:0.5,cabecera:120};
 // Lo que pesa cada cuadrito, en sumas acumuladas (el peso de un rectángulo sale de cuatro). Durante un viaje de la cámara (DEST),
 // con el mapa como quedará al llegar
 function pesosAire(n,L){
@@ -10164,7 +10203,7 @@ function pesosAire(n,L){
     var M=lienzo.getBoundingClientRect();[].forEach.call(lienzo.querySelectorAll('text'),function(t){
       if(t.style.display==='none'||(t._a!=null&&t._a<0.3))return;var b=t.getBoundingClientRect();if(!(b.width>0))return;
       pon(b.left-M.left,b.top-M.top,b.right-M.left,b.bottom-M.top,t.querySelector('textPath')?AIRE.eje:AIRE.nombre);});}
-  (FICHAS||[]).forEach(function(f){if(f.modo==='libre'&&f.n!==n)pon(f.x,f.y,f.x+f.w,f.y+Math.min(f.h0||0,f.mhv||1e9),AIRE.ficha);});
+  (FICHAS||[]).concat(VENTANAS||[]).forEach(function(f){if(f.modo==='libre'&&(f.vent||f.n!==n))pon(f.x,f.y,f.x+f.w,f.y+Math.min(f.h0||0,f.mhv||1e9),f.vent?AIRE.ventana:AIRE.ficha);});
   pon(ancho-16-42,alto-16-114,ancho-16,alto-16,AIRE.zoom);
   // Lo que no se puede pisar al centrarla: bolas, nombres y fichas (Q) y además la vuelta entera que dan las bolitas de la bola
   // abierta, o las hermanas de esta si no lleva nada dentro (QV)
@@ -10187,6 +10226,8 @@ function pesosAire(n,L){
 // B: su sitio de partida (l, t, h), hasta dónde puede crecer (maxH), su ancho (pw), el tamaño que le diste (T) y los topes.
 // Devuelve el sitio respecto a su bola (dx, dy), su ancho y su alto, y de qué lado de ella queda
 function buscarAire(n,L,B){
+  // Con una aplicación en su ventana, la ficha también se encoge para no taparla, aunque roce una bola
+  var conV=(VENTANAS||[]).some(function(f){return f.modo==='libre';});
   var peso=pesosAire(n,L),c=AIRE.paso,mg=AIRE.margen*c,W=ancho,mejor=null,R=L.D/2,anchos=[B.pw],suya=n===actual&&n!==RAIZ,libre=!B.T,baja=libre&&!hoja.classList.contains('practicando'),Aref=0,alta=0,m,i,j;
   if(libre&&L.horiz)(suya?[(B.pw*3+ANCHO_MIN)/4,(B.pw+ANCHO_MIN)/2,ANCHO_MIN]:[(B.pw+ANCHO_MIN)/2,ANCHO_MIN,B.pw*1.3,B.pw*1.6,B.pw*1.8]).forEach(function(w){w=Math.round(Math.min(w,ANCHO_MAX,W-2*B.m));if(w>=ANCHO_MIN&&anchos.indexOf(w)<0)anchos.push(w);});
   function limpio(a,b,c1,d){var v=peso.vuelta,r;peso.vuelta=false;r=peso.libre(a,b,c1,d);peso.vuelta=v;return r;}
@@ -10198,7 +10239,7 @@ function buscarAire(n,L,B){
     if(mejor&&p>=mejor.p)return;
     p+=peso(x,y,x+w,y+h);if(mejor&&p>=mejor.p)return;
     // Un hueco limpio, aunque sea sobre el campo o algo más estrecho, antes que pisar una bola, un nombre u otra ficha
-    var li=limpio(x,y,x+w,y+h);if(!li&&suya&&pierde>0)return;
+    var li=limpio(x,y,x+w,y+h);if(!li&&suya&&pierde>0&&!conV)return;
     // Si de todos modos va a pisar algo, que al menos se lea bien (aspecto.fichaAncha): la más estrecha es solo para un hueco limpio
     if(!li&&ASP.fichaAncha&&libre&&L.horiz&&w<(B.pw+ANCHO_MIN)/2-1)return;if(!li)p+=AIRE.pisar;if(mejor&&p>=mejor.p)return;
     p+=AIRE.pesoMargen*(peso(x-mg,y-mg,x+w+mg,y+h+mg,true)-peso(x,y,x+w,y+h,true));
@@ -10718,7 +10759,7 @@ function cuentaRev(){var c=$('op-rev-cuenta');if(!c||!revisando())return;var T=t
   c.textContent=v.length?'Llevas '+v.length+' de '+T.length+' (fichas y problemas)'+(m?', '+m+' con correcciones.':'.'):'Abre una ficha: al final te pregunta si está bien.';
   $('op-rev-copiar').disabled=!v.length;$('op-rev-mandar').hidden=!navigator.share||!v.length;}
 function ponerRevision(si){RVON=si;guardar('orbita-revisando',si?'1':'0');$('op-revisar').setAttribute('aria-checked',si?'true':'false');$('op-rev').hidden=!si;$('op-rev-nombre').value=leer('orbita-revisa')||'';cuentaRev();cuentaHoy();
-  construir();if(IX&&IX.hecho)pintarPracIndice();if(hojaVisible){pintarRevision(hoja,hojaN);remedirFicha(hoja);}(FICHAS||[]).forEach(function(f){pintarRevision(f.el,f.n);remedirFicha(f.el);});dibujar();}
+  construir();if(IX&&IX.hecho)pintarPracIndice();if(hojaVisible){pintarRevision(hoja,hojaN);remedirFicha(hoja);}(FICHAS||[]).forEach(function(f){if(f.app)return;pintarRevision(f.el,f.n);remedirFicha(f.el);});dibujar();}
 // Una ficha que ha cambiado de alto: la pegada se vuelve a medir y a colocar junto a su bola; la suelta se queda donde está
 function remedirFicha(a){
   if(a===hoja){if(hojaVisible&&hoja._L){hoja._h0=null;colocarHoja(hoja._L);}}
@@ -10807,7 +10848,7 @@ function ponerPlegado(r,n,dl,d){
 function mostrarHoja(n,quieta){if(window.ORBITA_AL_ELEGIR)window.ORBITA_AL_ELEGIR(n);
   // Si esta bola ya tiene una ficha suelta (o arriba), es esa la que vuelve
   var fl=fichaLibre(n);if(fl&&!(IX&&IX.on)){traerFicha(fl);return;}
-  var fa=null;aparcadas().forEach(function(q){if(q.n===n)fa=q;});var T=fa&&fa.tam?fa.tam:TAM;
+  var fa=null;aparcadas().forEach(function(q){if(q.n===n&&!q.app)fa=q;});var T=fa&&fa.tam?fa.tam:TAM;
   // La de una bolita de una bola con simulación se queda donde estaba la que había: si buscara otro sitio, podría taparla
   var Lq=alLado(n)!==n&&hoja._Ln===actual&&hoja._Lw===ancho+'x'+alto&&hoja._quieta&&HL&&HL.z===LIB.z&&HL.x===LIB.x&&HL.y===LIB.y&&!(IX&&IX.on)?hoja._L:null,ldq=hoja._lado;
   abrirPorHoy(n);llenarFicha(hoja,n);hojaN=n;marcarEntrar();hoja._h0=null;hoja._pos=null;hoja._lado=null;hoja._maxW=null;hoja._vert=null;hoja._off=null;hoja._tam=T?{w:T.w,h:T.h}:null;
@@ -10838,7 +10879,7 @@ function plantilla(){
   return PLANT.cloneNode(true);
 }
 function marcarScroll(el){var tm=0;el.addEventListener('scroll',function(){el.setAttribute('data-mueve','');clearTimeout(tm);tm=setTimeout(function(){el.removeAttribute('data-mueve');},900);},{passive:true});}
-function fichaDe(n){for(var i=0;i<FICHAS.length;i++)if(FICHAS[i].n===n)return FICHAS[i];return null;}
+function fichaDe(n){for(var i=0;i<FICHAS.length;i++)if(FICHAS[i].n===n&&!FICHAS[i].app)return FICHAS[i];return null;}
 function fichaLibre(n){for(var i=0;i<FICHAS.length;i++)if(FICHAS[i].n===n&&FICHAS[i].modo==='libre')return FICHAS[i];return null;}
 function fichaArriba(el){if(+el.style.zIndex!==FZ)el.style.zIndex=++FZ;}
 function anchoLibre(){return ancho>=700?anchoFicha():ancho-24;}
@@ -10849,7 +10890,7 @@ function nuevaFicha(n){
   var f={n:n,el:el,x:0,y:0,w:0,h0:0,mhv:0,modo:'libre',fija:false,bola:null,px:0,bx:0,by:0};el._f=f;FICHAS.push(f);marcarEntrar();return f;
 }
 // Una ficha libre se queda dentro del mapa, con su barra a la vista; su alto llega hasta el borde de abajo
-function ponerFicha(f,x,y){var y0=heAbierta?56:4;
+function ponerFicha(f,x,y){if(f.vent){ponerVentana(f,x,y);return;}var y0=heAbierta?56:4;
   x=Math.min(Math.max(x,8),Math.max(8,ancho-8-f.w));y=Math.min(Math.max(y,y0),Math.max(y0,alto-48));
   f.x=Math.round(x);f.y=Math.round(y);f.el.style.left=f.x+'px';f.el.style.top=f.y+'px';
   var mh=Math.max(120,Math.min(f.tam?f.tam.h:altoLibre(),alto-f.y-12));if(mh!==f.mhv){f.mhv=mh;f.el.style.maxHeight=mh+'px';}
@@ -10878,13 +10919,13 @@ function soltarPin(f){f.fija=false;marcarPin(f);
   try{$('h-pin').focus({preventScroll:true});}catch(x){}
 }
 // Al tocar otra bola se cierran las que no están fijadas
-function cerrarSueltas(){(FICHAS||[]).slice().forEach(function(f){if(f.modo==='libre'&&!f.fija)cerrarFicha(f);});}
+function cerrarSueltas(){(FICHAS||[]).concat(VENTANAS||[]).forEach(function(f){if(f.modo!=='libre'||f.fija)return;if(f.vent&&arribaDe(f.app)){f.modo='oculta';f.el.classList.remove('ver');}else cerrarFicha(f);});}
 // Mover la de la bola en la que estás: se queda donde la dejes (desplazada respecto a su sitio)
 function moverPegada(l,tp){if(!hojaVisible||!hoja._auto||!hoja._L)return;var pw=hoja._w||hoja.offsetWidth;
   l=Math.min(Math.max(l,8),Math.max(8,ancho-8-pw));tp=Math.min(Math.max(tp,4),Math.max(4,alto-48));
   hoja._off={x:l-hoja._auto.l,y:tp-hoja._auto.t};colocarHoja(hoja._L);pedir();}
 function cerrarFicha(f){
-  if(!f)return;var i=FICHAS.indexOf(f);if(i>=0)FICHAS.splice(i,1);
+  if(!f)return;if(f.vent){cerrarVentana(f);return;}var i=FICHAS.indexOf(f);if(i>=0)FICHAS.splice(i,1);
   if(f.bola){f.bola.remove();f.bola=null;}
   var el=f.el;if(reducir||!el.animate)el.remove();else el.animate([{opacity:1},{opacity:0}],{duration:120,easing:'ease-out'}).onfinish=function(){el.remove();};
   ordenarDique();zoomUI();
@@ -10901,11 +10942,12 @@ function zoomTapado(){
   var zl=ancho-16-42,zt=alto-16-114,zr=ancho-16,zb=alto-16;
   function tapa(l,tp,w,h){return l<zr&&l+w>zl&&tp<zb&&tp+h>zt;}
   if(hojaVisible&&hoja._pos&&tapa(hoja._pos.l,hoja._pos.t,hoja._w||0,Math.min(hoja._h0||0,hoja._pos.m)))return true;
-  var L=FICHAS||[];for(var i=0;i<L.length;i++){var f=L[i];if(f.modo==='libre'&&tapa(f.x,f.y,f.w,Math.min(f.h0||0,f.mhv||1e9)))return true;}
+  var L=(FICHAS||[]).concat(VENTANAS||[]);for(var i=0;i<L.length;i++){var f=L[i];if(f.modo==='libre'&&tapa(f.x,f.y,f.w,Math.min(f.h0||0,f.mhv||1e9)))return true;}
   return false;
 }
 function ajustarFichas(){
-  (FICHAS||[]).forEach(function(f){var pw=f.tam?Math.max(200,Math.min(f.tam.w,ancho-16)):anchoLibre();f.el.style.width=pw+'px';f.el.style.maxHeight='none';f.h0=f.el.offsetHeight;f.w=f.el.offsetWidth;f.mhv=0;
+  ajustarVentanas();
+  (FICHAS||[]).forEach(function(f){if(f.app)return;var pw=f.tam?Math.max(200,Math.min(f.tam.w,ancho-16)):anchoLibre();f.el.style.width=pw+'px';f.el.style.maxHeight='none';f.h0=f.el.offsetHeight;f.w=f.el.offsetWidth;f.mhv=0;
     if(f.modo==='libre')ponerFicha(f,f.x,f.y);else f.el.style.maxHeight=altoLibre()+'px';});
   ordenarDique();
 }
@@ -10925,8 +10967,10 @@ function aparcadas(){return (FICHAS||[]).filter(function(f){return f.modo==='arr
 // Las bolas van en la fila de las migas, a su derecha, seguidas de izquierda a derecha y sin huecos; si no caben, en una
 // fila debajo (y en más filas si hacen falta). k: cuántas tienen que caber
 function geoDique(k){
-  var bt=barra.offsetTop,bh=barra.offsetHeight,p=D_B+G_B,x0=barra.offsetLeft+barra.offsetWidth+12+D_B/2,x1=ancho-16-D_B/2,y=bt+bh/2,dos=x1-x0<Math.max(0,k-1)*p;
-  if(dos){x0=16+D_B/2;y=bt+bh+8+D_B/2;}
+  var bt=barra.offsetTop,bh=barra.offsetHeight,p=D_B+G_B,x0=barra.offsetLeft+barra.offsetWidth+12+D_B/2,x1=ancho-16-D_B/2,y=bt+bh/2,
+    // Si Mapa e Índice van a la misma altura, solo hasta ellos; si no caben ahí todas, bajan a su propia fila
+    vt=$('vistas'),xv=vt&&vt.offsetWidth&&vt.offsetTop<bt+bh&&vt.offsetTop+vt.offsetHeight>bt?Math.min(x1,vt.offsetLeft-12-D_B/2):x1,dos=xv-x0<Math.max(0,k-1)*p;
+  if(dos){x0=16+D_B/2;y=bt+bh+8+D_B/2;}else x1=xv;
   var cap=Math.max(1,Math.floor((x1-x0)/p)+1),filas=Math.max(1,Math.ceil(k/cap));
   return {x0:x0,x1:x1,y:y,p:p,cap:cap,fondo:(dos?y+D_B/2+8:bt+bh+8)+(filas-1)*p};
 }
@@ -10949,22 +10993,22 @@ function ordenarDique(hueco){
   if(!hueco){var bt=barra.offsetTop+barra.offsetHeight;DQBAJO=k&&G.y>bt?G.y+Math.floor((k-1)/G.cap)*G.p+D_B/2+2:0;}
 }
 // La bola de arriba de la bola en la que estás lleva un aro
-function marcarDique(){aparcadas().forEach(function(g){if(!g.bola)return;var a=g.n===actual;if(g.bola._aqui===a)return;g.bola._aqui=a;
+function marcarDique(){aparcadas().forEach(function(g){if(!g.bola)return;var a=g.app?ventanaVisible(g.app):g.n===actual;if(g.bola._aqui===a)return;g.bola._aqui=a;
   g.bola.classList.toggle('aqui',a);if(a)g.bola.setAttribute('aria-current','location');else g.bola.removeAttribute('aria-current');});}
 // Mientras arrastras una bola de arriba o una ficha, las de arriba se corren para dejarle sitio
 function huecoDique(A,x,y,enc){
-  var g=A.bola?A.f:null;if(!g){var nn=A.f?A.f.n:hojaN;aparcadas().forEach(function(q){if(q.n===nn)g=q;});}
+  var g=A.bola?A.f:null;if(!g){var nn=A.f?A.f.n:hojaN,ap=A.f&&A.f.app;aparcadas().forEach(function(q){if(ap?q.app===ap:q.n===nn&&!q.app)g=q;});}
   var k=aparcadas().length+(g?0:1),i=enc?indiceDique(geoDique(k),x,y,k):-1,cl=i+(g?'g':'');
   if(cl===A.hk)return;A.hk=cl;
   ordenarDique(i<0&&!A.bola?null:{f:g,i:i});
 }
 function hacerBola(f){
-  var n=f.n,b=hx('button','aparcada',DQ);b.type='button';b.setAttribute('aria-label','Ir a '+n.nombre+' y abrir su ficha');
+  var n=f.n,b=hx('button','aparcada',DQ);b.type='button';b.setAttribute('aria-label',f.app?'Abrir '+f.app.nombre:'Ir a '+n.nombre+' y abrir su ficha');
   pintarDisco(b,n,n.color);
   var ico=n.icono?icono(n.icono,16):null;
   if(ico){ico.setAttribute('class','o-ico'+(n.rot==='tinta'?'':' '+n.rot));b.appendChild(ico);}
   else if(n.simbolo){var sy=hx('span','titulo-escena',b,n.simbolo==='ci'?'C':n.simbolo);sy.style.cssText='font-size:15px;line-height:1;font-weight:400;color:var(--'+rotTok(n)+')';}
-  hx('span','aparcada-nombre miga',b,n.nombre);
+  hx('span','aparcada-nombre miga',b,f.app?f.app.nombre:n.nombre);
   b._f=f;f.bola=b;
   b.addEventListener('pointerdown',function(e){if(e.pointerType==='mouse'&&e.button!==0)return;e.preventDefault();
     if(IX&&IX.on){irDique(f);return;}
@@ -10979,7 +11023,7 @@ function hacerBola(f){
 }
 // Tocar una bola de arriba lleva a su bola, como tocarla en el mapa, y abre allí su ficha, pegada a ella: desde ahí se sigue
 // navegando. La bola se queda arriba. Si ya estás en ella, su ficha pasa delante (o se abre)
-function irDique(f){var n=f.n;
+function irDique(f){var n=f.n;if(f.app){abrirDeArriba(f);return;}
   if(n===actual){if(hojaVisible&&hojaN===n){fichaArriba(hoja);destacar(hoja);}else if(!anim)mostrarHoja(n);return;}
   ir(n,esDesc(actual,n)?'salir':'entrar',null,false);
 }
@@ -10995,9 +11039,9 @@ function encoger(el,r,g,fin){
 // pos: dónde la soltaste, en la franja (sin pos, al final de la fila). Si esa ficha ya está arriba, se recoge en su bola, que se
 // corre a donde la soltaste: nunca hay dos bolas de la misma ficha
 function aparcar(f,pos,tecla){
-  if(!f||f.modo==='arriba')return;
+  if(!f||f.modo==='arriba')return;if(f.vent){subirVentana(f,pos,tecla);return;}
   var r={l:f.x,t:f.y,w:f.w,h:Math.min(f.h0||0,f.mhv||1e9)},el=f.el,g=null;
-  aparcadas().forEach(function(q){if(q.n===f.n)g=q;});
+  aparcadas().forEach(function(q){if(q.n===f.n&&!q.app)g=q;});
   var k=aparcadas().length+(g?0:1),i=pos?indiceDique(geoDique(k),pos.x,pos.y,k):(g?g.px:k-1);
   if(g){var j=FICHAS.indexOf(f);if(j>=0)FICHAS.splice(j,1);if(f.tam)g.tam=f.tam;ponerEnDique(g,i);ordenarDique();zoomUI();
     encoger(el,r,g,function(){el.remove();});latir(g.bola);if(tecla&&g.bola)g.bola.focus();return;}
@@ -11008,13 +11052,13 @@ function aparcar(f,pos,tecla){
   if(tecla)b.focus();
 }
 // Cerrar una bola de arriba: se encoge y se va, y su ficha se cierra con ella
-function quitarBola(f){var b=f.bola;
+function quitarBola(f){var b=f.bola,v=f.app&&ventanaDe(f.app);if(v&&v.modo==='oculta')cerrarVentana(v);
   if(b){f.bola=null;b.style.pointerEvents='none';
     if(reducir||!b.animate)b.remove();else b.animate([{transform:'scale(.8)',opacity:.55},{transform:'scale(.2)',opacity:0}],{duration:180,easing:'ease-in'}).onfinish=function(){b.remove();};}
   cerrarFicha(f);
 }
 function desaparcar(f,pos,tecla){
-  if(!f||f.modo!=='arriba')return;
+  if(!f||f.modo!=='arriba')return;if(f.app){bajarVentana(f,pos);return;}
   // Arrastrada fuera de la franja, su ficha vuelve fijada donde la sueltas (sin pos, colgando de su bola, bajo la franja).
   // Si esa ficha ya estaba abierta (pegada o fijada), se cierra: nunca hay dos de la misma bola
   if(hojaVisible&&hojaN===f.n){ocultarHoja();dibujar();}
@@ -11030,13 +11074,13 @@ function desaparcar(f,pos,tecla){
 /* ---- Arrastrar (una ficha por su barra, o una bola de arriba) ---- */
 function escucharArr(on){var fn=on?'addEventListener':'removeEventListener';window[fn]('pointermove',moverArr);window[fn]('pointerup',soltarArr);window[fn]('pointercancel',soltarArr);}
 CONT.addEventListener('pointerdown',function(e){
-  var a=e.target.closest&&e.target.closest('.hoja');if(!a)return;fichaArriba(a);if(IX&&IX.on)return;
+  var a=e.target.closest&&e.target.closest('.hoja,.ventana');if(!a)return;fichaArriba(a);if(IX&&IX.on)return;
   var hb=e.target.closest('.h-borde');
   if(hb){if(e.pointerType==='mouse'&&e.button!==0)return;if(a===hoja&&!hojaN)return;e.preventDefault();
     ARR={tam:hb.getAttribute('data-borde'),cur:getComputedStyle(hb).cursor,el:a,f:a===hoja?null:a._f,id:e.pointerId,x0:e.clientX,y0:e.clientY,
       r0:{l:a.offsetLeft,t:a.offsetTop,w:a.offsetWidth,h:a.offsetHeight},mov:false};
     try{hb.setPointerCapture(e.pointerId);}catch(x){}escucharArr(true);return;}
-  if(!e.target.closest('.h-barra')||e.target.closest('button'))return;
+  if(!e.target.closest('.h-barra,.herr-cab')||e.target.closest('button'))return;
   if(e.pointerType==='mouse'&&e.button!==0)return;
   if(a===hoja&&!hojaN)return;
   e.preventDefault();
@@ -11048,14 +11092,16 @@ CONT.addEventListener('pointerdown',function(e){
 /* Cambiar el tamaño: el borde que tomas sigue al dedo y el de enfrente se queda. El alto es hasta dónde puede crecer: si el
    texto es más corto, la ficha no pasa de él. Lo que eliges vale también para las siguientes (TAM) */
 function moverTam(A,e){
-  var dx=e.clientX-A.x0,dy=e.clientY-A.y0,b=A.tam,r=A.r0,l=r.l,w=r.w,h=r.h,minW=ancho>=700?260:200;
+  var dx=e.clientX-A.x0,dy=e.clientY-A.y0,b=A.tam,r=A.r0,l=r.l,w=r.w,h=r.h,vt=A.f&&A.f.vent,minW=vt?VMIN.w:ancho>=700?260:200;
   if(!A.mov){if(Math.hypot(dx,dy)<(e.pointerType==='touch'?4:2))return;A.mov=true;A.el.classList.add('redim');
     var de=document.documentElement;de.style.setProperty('--cursor-tam',A.cur);de.classList.add('redimensionando');}
   if(b==='der'||b==='esq-der')w=r.w+dx;else if(b==='izq'||b==='esq-izq')w=r.w-dx;
   w=Math.round(Math.max(minW,Math.min(w,ancho-16)));
   if(b==='izq'||b==='esq-izq')l=r.l+r.w-w;
   if(b==='abajo'||b==='esq-izq'||b==='esq-der')h=r.h+dy;
-  h=Math.round(Math.max(120,Math.min(h,alto-r.t-12)));l=Math.max(8,Math.min(l,ancho-8-w));
+  h=Math.round(Math.max(vt?VMIN.h:120,Math.min(h,alto-r.t-12)));l=Math.max(8,Math.min(l,ancho-8-w));
+  // El tamaño de una ventana vale para las siguientes ventanas, no para las fichas
+  if(vt){VTAM={w:w,h:h};A.f.tam={w:w,h:h};ponerVentana(A.f,l,r.t);zoomUI();return;}
   TAM={w:w,h:h};
   if(A.f)tamLibre(A.f,l,r.t,TAM);else tamPegada(l,r.t,TAM);
   zoomUI();
@@ -11073,7 +11119,7 @@ function moverArr(e){
     if(A.bola){A.bola._arr=true;A.bola.classList.add('arrastra');}
     else A.el.classList.add('arrastra');
     A.mov=true;document.documentElement.classList.add('arrastrando');
-    DQT.textContent=A.bola?'Suéltala en el mapa y se abre su ficha':'Suéltala aquí y queda arriba como una bola';
+    DQT.textContent=A.bola?(A.f.app?'Suéltala en el mapa y se abre ahí':'Suéltala en el mapa y se abre su ficha'):'Suéltala aquí y queda arriba como una bola';
     A.G=geoDique(aparcadas().length+(A.bola?0:1));A.G.fondo+=24;DQB.style.height=A.G.fondo+'px';DQB.classList.add('ver');
     if(A.bola)PAP.classList.add('ver');}
   var enc=!heAbierta&&y<A.G.fondo,pap=!!A.bola&&!enc&&sobrePapelera(e);
@@ -11093,7 +11139,7 @@ function soltarArr(e){
     // Soltada en la papelera, se quita sin abrir su ficha
     if(A.pap){b.classList.add('fuera');quitarBola(A.f);return;}
     // Soltada en el mapa, su ficha vuelve fijada donde la sueltas
-    A.f.bx=x;A.f.by=y;desaparcar(A.f,{x:x-Math.min(A.f.w/2,48),y:y-20});return;}
+    A.f.bx=x;A.f.by=y;desaparcar(A.f,{x:x-Math.min((A.f.app?tamVentana().w:A.f.w)/2,48),y:y-20});return;}
   if(!A.mov)return;
   A.el.classList.remove('arrastra','a-dique');
   if(!corta&&!heAbierta&&y<A.G.fondo)aparcar(A.f||soltarPegada(),{x:x,y:y});else{ordenarDique();zoomUI();}
@@ -11111,7 +11157,7 @@ CONT.addEventListener('click',function(e){
   else if(k==='pin'){if(a===hoja)fijarPegada();else if(a._f.fija)soltarPin(a._f);else{a._f.fija=true;marcarPin(a._f);}}
 });
 // Practicar: sus pestañas y botones, en cualquier ficha. Intro en la respuesta comprueba; las flechas cambian de pestaña
-function nodoDeFicha(a){return a===hoja?hojaN:a._f&&a._f.n;}
+function nodoDeFicha(a){return a===hoja?hojaN:a._f&&!a._f.vent?a._f.n:null;}
 CONT.addEventListener('click',function(e){
   var b=e.target.closest&&e.target.closest('[data-pest],[data-p]');if(!b)return;var a=b.closest('.hoja'),n=a&&nodoDeFicha(a);if(!n)return;
   accionPractica(a,n,b.getAttribute('data-pest')||b.getAttribute('data-p'),b.getAttribute('data-id'),null);
@@ -11616,7 +11662,7 @@ lienzo.addEventListener('keydown',function(e){
 });
 $('atras').addEventListener('click',subir);
 document.addEventListener('keydown',function(e){
-  var tg=e.target.tagName;if(heAbierta||tg==='INPUT'||tg==='TEXTAREA'||tg==='SELECT')return;
+  var tg=e.target.tagName;if(heAbierta||tg==='INPUT'||tg==='TEXTAREA'||tg==='SELECT'||(e.target.closest&&e.target.closest('.ventana')))return;
   if(e.key==='Escape'){if(insp.classList.contains('ver')){cerrarInsp();return;}if(acomodando&&!hojaVisible){ponerAcomodo(false);return;}if(IX&&IX.on){if(hojaVisible){cerrarHoja();focoIndice();}return;}if(hojaVisible){cerrarHoja();return;}var fa=document.activeElement&&document.activeElement.closest&&document.activeElement.closest('.hoja');if(fa&&fa._f){cerrarFicha(fa._f);return;}if(MIO_ON&&actual===RAIZ){quitarHoy();return;}subir();}
   // + y − acercan y alejan desde el centro; 0 vuelve al encuadre de la escena
   if(e.ctrlKey||e.metaKey||e.altKey||(IX&&IX.on))return;
@@ -11870,6 +11916,7 @@ function construirFichas(cont){
   hx('p','cam-intro',body,'La ficha se abre hacia fuera, para no tapar el centro: a la izquierda si la bola está a la izquierda del centro de la escena (la bola en la que estás, o el Yo), a la derecha si está a la derecha. Si por ese lado no cabe, se estrecha un poco; si la bola está pegada al borde, sale encima o debajo de ella, arrimada a ese borde.');
   hx('p','cam-intro',body,'La ficha se queda quieta aunque las bolas se muevan; solo va con el mapa cuando lo acercas, lo alejas o lo arrastras tú, y cambia a la de otra bola al tocarla. Arrástrala por su barra para ponerla donde quieras. Cámbiale el tamaño por los lados, por abajo o por las esquinas de abajo: las siguientes se abren de ese tamaño. El título se ajusta en Tipografía (titulo-ficha).');
   hx('p','cam-intro',body,'Con el pin se queda fija donde está y abierta aunque vayas a otras bolas: así puedes tener varias. Quítale el pin y se cerrará al tocar otra bola (si es la de la bola en la que estás, vuelve a ir con el mapa). Con la flecha, o soltándola en la franja de arriba del mapa, se queda allí como una bola de su color, en fila de izquierda a derecha; arrástrala por la franja para cambiarla de orden. Tócala y vas a su bola, con su ficha abierta, para seguir navegando desde ahí (la bola se queda arriba). Arrastrada al mapa, su ficha vuelve fijada donde la sueltes. Mientras la arrastras sale abajo una papelera: suéltala allí y se quita sin abrir su ficha (con el teclado, Supr).');
+  hx('p','cam-intro',body,'Las aplicaciones se abren a toda pantalla y se pueden recoger en una ventana, que se trata como una ficha: se arrastra, cambia de tamaño por los bordes, lleva pin y se puede dejar arriba como una bola. Tocar esa bola abre la aplicación tal como estaba. En pequeño se ven el dibujo y el mando principal; los demás salen al agrandarla. El botón del libro saca su ficha al lado. En el teléfono, y la carta de núclidos siempre, van a toda pantalla.');
 }
 function construirPanel(){
   var cont=$('secciones');
@@ -12037,7 +12084,7 @@ function deshacer(c){
 function ponerTema(t){
   tema=t;document.documentElement.setAttribute('data-theme',t);guardar('orbita-modo',t);marcarModo();
   $('t-dia').setAttribute('aria-pressed',t==='light'?'true':'false');$('t-noche').setAttribute('aria-pressed',t==='dark'?'true':'false');
-  aplicarVars();refrescarFilas();revisar();if(fijado)rellenarExtra(fijado);
+  aplicarVars();refrescarFilas();revisar();if(fijado)rellenarExtra(fijado);rehacerVentanas();
 }
 $('t-dia').addEventListener('click',function(){ponerTema('light');});
 $('t-noche').addEventListener('click',function(){ponerTema('dark');});
@@ -12452,7 +12499,11 @@ function filasMenu(n){
       if(el)pon(ic('x',18),'Cerrar su ficha',function(){if(el===hoja)cerrarHoja();else cerrarFicha(fl);});
       else pon(ic('book-open',18),'Leer',function(){abrirEn(n,'leer');});
       if(pg)pon(ic('pen-line',18),'Practicar',function(){abrirEn(n,'practicar');},pg.bien+' de '+pg.total);}
-    if(H)pon(dibujoDe('h-herr'),H.boton||'Abrir '+H.nombre,function(){abrirHerramienta(n);});
+    if(H){pon(dibujoDe('h-herr'),H.boton||'Abrir '+H.nombre,function(){abrirHerramienta(n);});
+      if(!ix&&cabeVentana(H))pon(dibujoV('recoger',18),'Abrirla en una ventana',function(){abrirEnVentana(n);});
+      var ga=arribaDe(H);
+      if(ga)pon(ic('trash-2',18),'Quitarla de arriba',function(){quitarBola(ga);});
+      else pon(ic('arrow-up-to-line',18),'Dejarla arriba',function(){dejarArriba(n);});}
     if(n.va&&TEMAS[n.va])pon(ic('map',18),'Profundizar',function(){viajarA(n.va);});
     var bo=n.app?bolaDe(n):null;if(bo&&conTexto(bo))pon(ic('book-open',18),'Leer «'+bo.nombre+'»',function(){llevarA(bo);});
     G.push(g=[]);
@@ -12601,7 +12652,7 @@ window.orbitaAtras=function(){
   if(insp.classList.contains('ver')){cerrarInsp();return 'ok';}
   if(acomodando){ponerAcomodo(false);return 'ok';}
   if(hojaVisible){cerrarHoja();return 'ok';}
-  var fa=document.activeElement&&document.activeElement.closest&&document.activeElement.closest('.hoja');if(fa&&fa._f){cerrarFicha(fa._f);return 'ok';}
+  var fa=document.activeElement&&document.activeElement.closest&&document.activeElement.closest('.hoja,.ventana');if(fa&&fa._f){if(fa._f.vent)atrasVentana(fa._f);else cerrarFicha(fa._f);return 'ok';}
   if($('atras').disabled)return 'salir';
   subir();return 'ok';};
 
@@ -13009,34 +13060,172 @@ function empezarPortada(){var q=null;try{q=new URLSearchParams(location.search).
    Practicar, lo que hay que poner al empezar (su app.caso; si no, undefined).
    Las fichas de encima son fichas sueltas del mapa (ver «Varias fichas»): con la herramienta abierta, su capa pasa dentro de
    ella; las del mapa no se ven hasta volver. Esc y atrás cierran primero la de delante, y se cierran todas con la herramienta */
-var HEC=hx('section','herr',mapa),HE=null,HEH=null,heAbierta=false,heVuelta=null,CONT_SIG=null;HEC.id='herr';HEC.hidden=true;
-HEC.setAttribute('role','dialog');HEC.setAttribute('aria-modal','true');HEC.setAttribute('aria-labelledby','herr-t');
+/* Cada aplicación abierta es una de VENTANAS: {n, app, el, HE, modo}. modo: 'grande' (a toda pantalla; solo una, VG), 'libre'
+   (recogida, una ventana encima del mapa) u 'oculta' (arriba, como una bola: sigue como la dejaste). La bola de arriba es
+   otra cosa, una de FICHAS con app: se queda aunque la ventana se cierre, y tocarla la vuelve a abrir.
+   La ventana hace lo que una ficha: se arrastra por su barra, cambia de tamaño por los bordes, el pin la deja aunque vayas a
+   otra bola, y la flecha (o soltarla en la franja) la sube. Al recogerla sale con el pin puesto: es para seguir por el mapa.
+   Solo donde cabe (ver cabeVentana); en el teléfono, siempre a toda pantalla. Una herramienta con grande:true no se recoge */
+var VENTANAS=[],VG=null,VTAM=null,VMIN={w:300,h:240},HEC=null,HE=null,HEH=null,heAbierta=false,CONT_SIG=null;
+var DIB_V={recoger:'<path d="m14 10 7-7"/><path d="M20 10h-6V4"/><path d="m3 21 7-7"/><path d="M4 14h6v6"/>',agrandar:'<path d="M15 3h6v6"/><path d="m21 3-7 7"/><path d="m3 21 7-7"/><path d="M9 21H3v-6"/>'};
+function dibujoV(k,px){var d=document.createElement('div');d.innerHTML='<svg viewBox="0 0 24 24" width="'+px+'" height="'+px+'" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+DIB_V[k]+'</svg>';return d.firstChild;}
 function herramientaDe(n){var id=n&&(n.herramienta||n.app),L=DT&&DT.herramientas;return id&&L&&L[id]?L[id]:null;}
 // La bola de una aplicación del eje: la que explica su física y lleva su botón (la primera, si son varias)
 function bolaDe(n){return n&&n.app?bolaApp(n.app):n;}
 function bolaApp(id){return DT&&DT.herramientas&&DT.herramientas[id]?LISTA.filter(function(m){return m.herramienta===id;})[0]||null:null;}
-// des: si se abre desde un problema, su app ({id, caso, mira}): el caso que se pone y lo que hay que mirar, en una línea debajo de la barra
-function abrirHerramienta(n,des){var H=herramientaDe(n);if(!H||heAbierta)return;var vol=des?['Volver al problema','Problema']:IX.on?['Volver al índice','Índice']:['Volver al mapa','Mapa'];
-  cerrarOpciones(false);heAbierta=true;heVuelta=document.activeElement;
-  HEC.innerHTML='<header class="herr-cab"><button type="button" class="herr-volver" aria-label="'+vol[0]+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg><span>'+vol[1]+'</span></button>'+
-    '<h2 class="herr-tit" id="herr-t"></h2><div class="herr-extra"></div></header>'+(des&&des.mira?'<p class="herr-mira"><b>Compruébalo:</b> <span></span></p>':'')+'<div class="herr-cuerpo"></div>';
-  if(des&&des.mira)HEC.querySelector('.herr-mira span').textContent=des.mira;
-  HEC.querySelector('.herr-tit').textContent=H.nombre;HEC.querySelector('.herr-volver').addEventListener('click',cerrarHerramienta);
-  // La capa de las fichas entra en la herramienta, encima de lo suyo
-  HEH=H;CONT_SIG=CONT.nextSibling;HEC.appendChild(CONT);
-  HEC.hidden=false;
-  var M={cab:HEC.querySelector('.herr-extra'),cerrar:cerrarHerramienta,modo:tema,reducir:reducir,guardar:guardar,leer:leer,caso:des&&des.caso,
-    ir:function(id){var m=NODOS[id];cerrarHerramienta();if(!m)return;if(m===actual){if(!hojaVisible)mostrarHoja(m);}else ir(m,esDesc(actual,m)?'salir':'entrar',null,false);},
-    ficha:function(id){fichaEncima(NODOS[id]);}};
-  try{HE=H.abrir(HEC.querySelector('.herr-cuerpo'),M)||{};}catch(err){HE={};if(window.console)console.error(err);}
-  var f=HEC.querySelector('[data-foco]')||HEC.querySelector('.herr-volver');try{f.focus();}catch(e){}
+function ventanaDe(H){for(var i=0;i<VENTANAS.length;i++)if(VENTANAS[i].app===H)return VENTANAS[i];return null;}
+function ventanaVisible(H){var f=ventanaDe(H);return !!f&&f.modo==='libre';}
+function arribaDe(H){return aparcadas().filter(function(q){return q.app===H;})[0]||null;}
+// La bola que la representa arriba: la suya del eje, con su ícono; si no la hay, la que explica su física
+function nodoVentana(n,H){if(n.app)return n;return LISTA.filter(function(m){return m.app&&herramientaDe(m)===H;})[0]||n;}
+function cabeVentana(H){return !(H&&H.grande)&&ancho>=700&&alto>=500;}
+function tamVentana(){return VTAM||{w:Math.round(Math.max(400,Math.min(520,ancho*0.353))),h:Math.round(Math.max(330,Math.min(420,alto*0.45)))};}
+function nuevaVentana(n,H){
+  var el=document.createElement('section'),f={n:nodoVentana(n,H),app:H,vent:true,el:el,HE:null,modo:'nueva',fija:false,x:null,y:null,w:0,h0:0,mhv:0,tam:null,des:null,vuelta:null};
+  function b(k,cl,ico,t){return '<button type="button" class="h-btn'+(cl?' '+cl:'')+'" data-v="'+k+'" aria-label="'+t+'" title="'+t+'">'+(DIB_V[ico]?dibujoV(ico,16):ic(ico,16)).outerHTML+'</button>';}
+  el.className='herr';el.setAttribute('role','dialog');el.setAttribute('aria-label',H.nombre);
+  el.innerHTML='<header class="herr-cab"><button type="button" class="herr-volver" data-v="volver"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg><span></span></button>'+
+    '<h2 class="herr-tit"></h2><div class="herr-extra"></div><div class="herr-btns">'+b('ficha','','book-open','Sacar su ficha')+b('recoger','solo-g','recoger','Recogerla en una ventana')+b('agrandar','solo-v','agrandar','Agrandarla')+
+    b('pin','h-pin solo-v','pin','Fijarla')+b('arriba','','arrow-up-to-line','Dejarla arriba, como una bola')+b('cerrar','solo-v','x','Cerrarla')+'</div></header>'+
+    '<p class="herr-mira" hidden><b>Compruébalo:</b> <span></span></p><div class="herr-cuerpo"></div>';
+  el.querySelector('.herr-tit').textContent=H.nombre;
+  [].forEach.call(hoja.querySelectorAll('.h-borde'),function(q){el.appendChild(q.cloneNode(true));});
+  el.addEventListener('click',function(e){var q=e.target.closest&&e.target.closest('[data-v]'),k=q&&q.getAttribute('data-v');if(!k)return;
+    if(k==='volver'||k==='cerrar')cerrarVentana(f);
+    else if(k==='ficha')sacarFicha(f,q);
+    else if(k==='recoger')recogerVentana(f);
+    else if(k==='agrandar')ponerGrande(f);
+    else if(k==='pin'){f.fija=!f.fija;marcarVentana(f);}
+    else if(k==='arriba')subirVentana(f,null,e.detail===0);});
+  el._f=f;VENTANAS.push(f);return f;
 }
-function cerrarHerramienta(){if(!heAbierta)return;
-  // Las fichas de encima se van con ella, y su capa vuelve al mapa
-  fichasEncima().forEach(function(f){var i=FICHAS.indexOf(f);if(i>=0)FICHAS.splice(i,1);f.el.remove();});
-  if(CONT.parentNode===HEC)mapa.insertBefore(CONT,CONT_SIG&&CONT_SIG.parentNode===mapa?CONT_SIG:null);
-  heAbierta=false;HEH=null;var h=HE;HE=null;try{if(h&&h.cerrar)h.cerrar();}catch(e){}
-  HEC.hidden=true;HEC.textContent='';try{if(heVuelta&&document.contains(heVuelta))heVuelta.focus();}catch(e){}heVuelta=null;}
+function botonV(f,k){return f.el.querySelector('[data-v="'+k+'"]');}
+function marcarVentana(f){var p=botonV(f,'pin'),v=f.des?['Volver al problema','Problema']:IX&&IX.on?['Volver al índice','Índice']:['Volver al mapa','Mapa'],q=botonV(f,'volver');
+  p.setAttribute('aria-pressed',f.fija?'true':'false');p.title=f.fija?'Fijada: tócalo y se cerrará al ir a otra bola':'Fijarla: se queda aquí aunque vayas a otra bola';
+  q.setAttribute('aria-label',v[0]);q.querySelector('span').textContent=v[1];
+  var b=bolaApp(f.n.app||f.n.herramienta);botonV(f,'ficha').hidden=!(b&&conTexto(b));
+  botonV(f,'recoger').hidden=!cabeVentana(f.app)||!!(IX&&IX.on);}
+/* Llenarla: lo hace el tema (H.abrir). Tiene que estar ya en la página y a la vista, porque mide su sitio.
+   des: si se abre desde un problema, su app ({id, caso, mira}): el caso que se pone y lo que hay que mirar, en una línea debajo de la barra */
+function llenarVentana(f,des){
+  vaciarVentana(f);f.des=des||null;var el=f.el,mi=el.querySelector('.herr-mira');mi.hidden=!(des&&des.mira);mi.querySelector('span').textContent=des&&des.mira||'';
+  var M={cab:el.querySelector('.herr-extra'),cerrar:function(){cerrarVentana(f);},modo:tema,reducir:reducir,guardar:guardar,leer:leer,caso:des&&des.caso,
+    ir:function(id){var m=NODOS[id];if(f===VG)cerrarVentana(f);if(!m)return;if(m===actual){if(!hojaVisible)mostrarHoja(m);}else ir(m,esDesc(actual,m)?'salir':'entrar',null,false);},
+    ficha:function(id){if(f===VG)fichaEncima(NODOS[id]);else fichaJunto(f,NODOS[id]);}};
+  try{f.HE=f.app.abrir(el.querySelector('.herr-cuerpo'),M)||{};}catch(err){f.HE={};if(window.console)console.error(err);}
+  if(f===VG)HE=f.HE;
+}
+function vaciarVentana(f){var h=f.HE;f.HE=null;if(h&&h.cerrar)try{h.cerrar();}catch(e){}f.el.querySelector('.herr-cuerpo').textContent='';f.el.querySelector('.herr-extra').textContent='';}
+
+/* ---- A toda pantalla ---- */
+function abrirHerramienta(n,des){var H=herramientaDe(n);if(!H||heAbierta)return;var f=ventanaDe(H);
+  // Ya está abierta en su ventana: pasa delante, con el caso del problema si viene de uno
+  if(f&&f.modo==='libre'&&cabeVentana(H)&&!(IX&&IX.on)){if(des){llenarVentana(f,des);marcarVentana(f);}traerVentana(f);return;}
+  if(f&&des)vaciarVentana(f);
+  ponerGrande(f||nuevaVentana(n,H),des);}
+function ponerGrande(f,des){if(heAbierta)return;
+  cerrarOpciones(false);var el=f.el;f.vuelta=document.activeElement&&!el.contains(document.activeElement)?document.activeElement:f.vuelta;
+  f.modo='grande';heAbierta=true;VG=f;HEC=el;HEH=f.app;HE=f.HE;
+  el.className='herr';el.id='herr';el.querySelector('.herr-tit').id='herr-t';el.setAttribute('aria-modal','true');['left','top','width','height','zIndex','display'].forEach(function(k){el.style[k]='';});
+  mapa.appendChild(el);
+  // La capa de las fichas entra en la herramienta, encima de lo suyo
+  CONT_SIG=CONT.nextSibling;el.appendChild(CONT);
+  if(!f.HE||des)llenarVentana(f,des);
+  marcarVentana(f);marcarDique();
+  var q=el.querySelector('[data-foco]')||el.querySelector('.herr-volver');try{q.focus();}catch(e){}
+}
+// La capa de las fichas vuelve al mapa. quedan: las que se abrieron encima se quedan sueltas al lado; si no, se van con la herramienta
+function dejarGrande(quedan){var f=VG,E=fichasEncima();if(!f)return;
+  if(!quedan)E.forEach(function(q){var i=FICHAS.indexOf(q);if(i>=0)FICHAS.splice(i,1);q.el.remove();});
+  if(CONT.parentNode===f.el)mapa.insertBefore(CONT,CONT_SIG&&CONT_SIG.parentNode===mapa?CONT_SIG:null);
+  heAbierta=false;VG=HEC=HEH=HE=null;f.el.removeAttribute('id');f.el.querySelector('.herr-tit').removeAttribute('id');f.el.removeAttribute('aria-modal');
+  if(quedan)E.forEach(function(q){q.enHerr=false;q.el.classList.remove('en-herr');hq(q.el,'herr').hidden=!herramientaDe(q.n);
+    var o=FICHAS.filter(function(g){return g!==q&&g.n===q.n&&!g.app&&g.modo==='libre';})[0];if(o||(hojaVisible&&hojaN===q.n)){cerrarFicha(q);return;}
+    q.fija=true;marcarPin(q);ponerFicha(q,q.x,q.y);});
+}
+
+/* ---- Recogida, en su ventana ---- */
+function ponerVentana(f,x,y){var t=f.tam||(f.tam=tamVentana()),w=Math.min(t.w,ancho-16),h=Math.min(t.h,alto-20),st=f.el.style;
+  f.x=Math.round(Math.min(Math.max(x,8),Math.max(8,ancho-8-w)));f.y=Math.round(Math.min(Math.max(y,4),Math.max(4,alto-8-h)));
+  st.left=f.x+'px';st.top=f.y+'px';if(f.w!==w)st.width=(f.w=w)+'px';if(f.h0!==h)st.height=(f.h0=f.mhv=h)+'px';
+  f.el.classList.toggle('chica',w<760||h<430);}
+// Dónde sale la primera vez: arriba a la derecha, o en el lado contrario si ahí hay otra ventana
+function sitioVentana(f){var t=f.tam||(f.tam=tamVentana()),y=Math.max(barra.offsetTop+barra.offsetHeight,DQBAJO)+12,L=VENTANAS.filter(function(q){return q!==f&&q.modo==='libre';}),
+    C=[[ancho-16-t.w,y],[16,y],[ancho-16-t.w,alto-16-t.h],[16,alto-16-t.h]],m=null;
+  C.forEach(function(p){var s=0;L.forEach(function(q){s+=pisa(p[0],p[1],t.w,t.h,q.x,q.y,q.w,q.h0);});if(!m||s<m.s-1)m={s:s,x:p[0],y:p[1]};});return m;}
+function pisa(x,y,w,h,X,Y,W,H){return Math.max(0,Math.min(x+w,X+W)-Math.max(x,X))*Math.max(0,Math.min(y+h,Y+H)-Math.max(y,Y));}
+function ponerSuelta(f,p){var el=f.el;
+  if(f===VG)dejarGrande(true);
+  f.modo='libre';f.fija=true;f.w=f.h0=0;el.className='herr ventana ver';CONT.appendChild(el);el.style.zIndex=++FZ;
+  if(!p)p=f.x!=null?{x:f.x,y:f.y}:sitioVentana(f);ponerVentana(f,p.x,p.y);
+  if(!f.HE)llenarVentana(f,f.des);
+  marcarVentana(f);correrFicha(f);ordenarDique();zoomUI();
+}
+// La ficha pegada que la ventana taparía busca otro sitio, si no la has movido tú
+function correrFicha(f){if(!hojaVisible||!hoja._pos||(IX&&IX.on))return;var P=hoja._pos,w=hoja._w||hoja.offsetWidth,h=Math.min(hoja._h0||hoja.offsetHeight,P.m);
+  if(hoja._off||!pisa(f.x,f.y,f.w,f.h0,P.l,P.t,w,h))return;var st=$('h-cuerpo').scrollTop;mostrarHoja(hojaN,true);$('h-cuerpo').scrollTop=st;fichaArriba(f.el);}
+function recogerVentana(f){var r=f===VG;ponerSuelta(f);
+  if(r&&!reducir&&f.el.animate)f.el.animate([{transformOrigin:'0 0',transform:'translate('+(-f.x)+'px,'+(-f.y)+'px) scale('+(ancho/f.w)+','+(alto/f.h0)+')',opacity:.35},{transformOrigin:'0 0',transform:'none',opacity:1}],{duration:240,easing:'cubic-bezier(.2,0,.2,1)'});
+  try{botonV(f,'agrandar').focus({preventScroll:true});}catch(e){}}
+function abrirEnVentana(n){var H=herramientaDe(n);if(!H||heAbierta)return;var f=ventanaDe(H);if(!cabeVentana(H)||(IX&&IX.on)){abrirHerramienta(n);return;}
+  if(f&&f.modo==='libre'){traerVentana(f);return;}ponerSuelta(f||nuevaVentana(n,H));asomar(f||ventanaDe(H));}
+function asomar(f){if(!reducir&&f.el.animate)f.el.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:180,easing:'ease-out'});}
+function traerVentana(f){fichaArriba(f.el);destacar(f.el);}
+function cerrarVentana(f){var i=VENTANAS.indexOf(f),el=f.el,g=f===VG,v=f.vuelta,ve=f.modo==='libre';if(i<0)return;VENTANAS.splice(i,1);
+  if(g)dejarGrande(false);
+  var h=f.HE;f.HE=null;f.modo='cerrada';if(h&&h.cerrar)try{h.cerrar();}catch(e){}
+  if(!ve||reducir||!el.animate)el.remove();else{el.style.pointerEvents='none';el.animate([{opacity:1},{opacity:0}],{duration:120,easing:'ease-out'}).onfinish=function(){el.remove();};}
+  marcarDique();zoomUI();
+  if(g||el.contains(document.activeElement))try{if(v&&document.contains(v))v.focus({preventScroll:true});}catch(e){}}
+function cerrarHerramienta(){if(VG)cerrarVentana(VG);}
+// Esc o atrás, con el foco en una ventana: lo suyo primero, y si no, se cierra
+function atrasVentana(f){if(!(f.HE&&f.HE.atras&&f.HE.atras()))cerrarVentana(f);}
+// Al cambiar el tamaño de la pantalla: si ya no cabe ninguna ventana (el teléfono girado), se quedan arriba
+function ajustarVentanas(){(VENTANAS||[]).slice().forEach(function(f){if(f.modo==='grande')marcarVentana(f);else if(f.modo==='libre'){if(cabeVentana(f.app))ponerVentana(f,f.x,f.y);else subirVentana(f,null,false);}});}
+// De día o de noche: los dibujos toman sus colores al abrirse, así que se vuelven a abrir
+function rehacerVentanas(){(VENTANAS||[]).forEach(function(f){if(!f.HE)return;if(f.modo==='oculta')vaciarVentana(f);else llenarVentana(f,f.des);});}
+
+/* ---- Su ficha, sacada de ella ---- */
+function sacarFicha(f,b){var m=bolaApp(f.n.app||f.n.herramienta);if(!m)return;if(f===VG)fichaEncima(m,b);else fichaJunto(f,m);}
+// Al lado de la ventana y sin taparla: debajo, encima, a la izquierda o a la derecha, donde quepa mejor
+function fichaJunto(f,m){if(!m)return;
+  if(hojaVisible&&hojaN===m){fichaArriba(hoja);destacar(hoja);return;}
+  var o=fichaLibre(m);if(o){traerFicha(o);return;}
+  var q=nuevaFicha(m),W=anchoLibre(),H=altoLibre(),a=12,x=f.x,y=f.y,w=f.w,h=f.h0,p=null,
+    ab=alto-(y+h+a)-12,ar=y-a-(Math.max(barra.offsetTop+barra.offsetHeight,DQBAJO)+12),iz=x-a-8,de=ancho-8-(x+w+a);
+  // Si las fichas de esta ventana ya ocupan un lado, va al siguiente
+  function libre(X,Y,ww,hh){return !(FICHAS.concat(VENTANAS).some(function(g){return g!==q&&g.modo==='libre'&&pisa(X,Y,ww,hh,g.x,g.y,g.w,Math.min(g.h0||0,g.mhv||1e9))>0;}));}
+  if(ab>=230&&libre(x,y+h+a,w,ab))p={x:x,y:y+h+a,w:w,h:Math.min(Math.max(H,460),ab)};
+  else if(iz>=W&&libre(x-a-W,y,W,h))p={x:x-a-W,y:y,w:W,h:H};
+  else if(de>=W&&libre(x+w+a,y,W,h))p={x:x+w+a,y:y,w:W,h:H};
+  else if(ar>=230&&libre(x,y-a-ar,w,ar))p={x:x,y:y-a-Math.min(H,ar),w:w,h:Math.min(H,ar)};
+  if(!p){var k=FICHAS.filter(function(g){return g.modo==='libre';}).length;p={x:iz>=de?Math.max(8,x-a-W):Math.min(ancho-8-W,x+w+a),y:y+k*28,w:W,h:H};}
+  q.tam={w:p.w,h:p.h};q.fija=true;marcarPin(q);q.el.classList.add('ver');q.el.style.width=p.w+'px';CONT.appendChild(q.el);q.w=q.el.offsetWidth;q.h0=q.el.offsetHeight;q.el.style.zIndex=++FZ;
+  ponerFicha(q,p.x,p.y);zoomUI();asomar(q);try{q.el.focus({preventScroll:true});}catch(e){}
+}
+
+/* ---- Arriba, como una bola ---- */
+function dejarArriba(n){var H=herramientaDe(n),g=H&&arribaDe(H);if(!H||g)return g;
+  g={n:nodoVentana(n,H),app:H,el:document.createElement('div'),modo:'arriba',fija:false,bola:null,px:1e6,bx:0,by:0,w:0,h0:0,mhv:0};FICHAS.push(g);ponerEnDique(g,aparcadas().length-1);
+  var b=hacerBola(g);ordenarDique();zoomUI();if(!reducir&&b.animate)b.animate([{transform:'scale(.4)',opacity:0},{transform:'none',opacity:1}],{duration:240,easing:'ease-out'});return g;}
+function subirVentana(f,pos,tecla){var g=arribaDe(f.app),ya=!!g,gr=f===VG,r=gr?{l:0,t:0,w:ancho,h:alto}:{l:f.x,t:f.y,w:f.w,h:f.h0},el=f.el;
+  if(!g)g=dejarArriba(f.n);if(pos){var k=aparcadas().length;ponerEnDique(g,indiceDique(geoDique(k),pos.x,pos.y,k));}
+  if(gr)dejarGrande(false);f.modo='oculta';ordenarDique();zoomUI();if(ya)latir(g.bola);
+  el.style.pointerEvents='none';
+  encoger(el,r,g,function(){el.style.pointerEvents='';el.style.transformOrigin='';if(f.modo!=='oculta')return;el.className='herr ventana';CONT.appendChild(el);});
+  if((tecla||gr)&&g.bola)try{g.bola.focus({preventScroll:true});}catch(e){}
+}
+// Tocar su bola de arriba la abre en su ventana, donde estaba; donde no cabe (o en el Índice), a toda pantalla
+function abrirDeArriba(g){if(heAbierta)return;var f=ventanaDe(g.app);
+  if(!cabeVentana(g.app)||(IX&&IX.on)){ponerGrande(f||nuevaVentana(g.n,g.app));return;}
+  if(f&&f.modo==='libre'){traerVentana(f);return;}
+  f=f||nuevaVentana(g.n,g.app);ponerSuelta(f);salirDeBola(f,g);}
+// Arrastrada al mapa: se abre donde la sueltas y deja su sitio de arriba
+function bajarVentana(g,pos){if(!cabeVentana(g.app)){ordenarDique();abrirDeArriba(g);return;}
+  var f=ventanaDe(g.app)||nuevaVentana(g.n,g.app),i=FICHAS.indexOf(g);if(i>=0)FICHAS.splice(i,1);if(g.bola){g.bola.remove();g.bola=null;}
+  ponerSuelta(f,pos);salirDeBola(f,g);}
+function salirDeBola(f,g){var el=f.el;if(reducir||!el.animate)return;var s=D_B/Math.max(1,f.w),tx=g.bx-s*f.w/2-f.x,ty=g.by-s*f.h0/2-f.y;
+  el.animate([{transformOrigin:'0 0',transform:'translate('+tx+'px,'+ty+'px) scale('+s+')',opacity:0},{transformOrigin:'0 0',transform:'none',opacity:1}],{duration:220,easing:'cubic-bezier(.2,0,.2,1)'});}
 function atrasHerramienta(){var L=fichasEncima();
   if(L.length){cerrarFichaEncima(L.reduce(function(a,b){return (+b.el.style.zIndex||0)>(+a.el.style.zIndex||0)?b:a;}));return;}
   if(!(HE&&HE.atras&&HE.atras()))cerrarHerramienta();}
@@ -13064,6 +13253,7 @@ window.addEventListener('keydown',function(e){
   // Con una herramienta abierta, el resto de teclas llegan a ella (el mapa no las oye: ver su keydown)
   if(heAbierta){if(e.key==='Escape'){e.preventDefault();atrasHerramienta();e.stopImmediatePropagation();}
     else if(e.key==='Tab')encerrar(HEC,e,'button:not(:disabled),a[href],input,select,[tabindex="0"]');return;}
+  var ve=e.key==='Escape'&&!mbAbierto&&!buAbierta&&!poAbierta&&e.target.closest&&e.target.closest('.ventana');if(ve){e.preventDefault();atrasVentana(ve._f);e.stopImmediatePropagation();return;}
   if(poAbierta){if(e.key==='Escape'){e.preventDefault();cerrarPortada();}else if(e.key==='Tab')encerrar(PO,e);e.stopImmediatePropagation();return;}
   if(opAbierto&&e.key==='Escape'){e.preventDefault();cerrarOpciones(true);e.stopImmediatePropagation();}
 },true);
