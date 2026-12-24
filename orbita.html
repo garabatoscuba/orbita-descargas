@@ -7154,10 +7154,11 @@ function abrir(caja,M){
       N('aplicaciones','Aplicaciones',{forma:'Perspectiva',eje:'objetivo',icono:'layout-grid',color:'celula',rot:'tinta',tono:'estructura',ang:45,radio:36,flor:true},APPS)
     ]);
     // [ángulo, distancia, radio] en fracciones del campo. Micología, arriba y mayor que las otras tres
-    var FLOR={micologia:[-90,.52,.28],virologia:[0,.54,.24],protistas:[90,.54,.24],bacteriologia:[180,.54,.24],
+    // Las cuatro se montan lo mismo en la célula, un décimo del campo: su distancia es rCentro + su radio − .1 (lo pidió la usuaria, 2026-12-24)
+    var FLOR={micologia:[-90,.52,.28],virologia:[0,.48,.24],protistas:[90,.48,.24],bacteriologia:[180,.48,.24],
       crecimiento:[-138,1,.145],metabolismo:[142,1,.145],genetica:[-42,1,.145],evolucion:[38,1,.145]};
     APPS.forEach(function(n,i){FLOR[n.id]=i<3?[-90+120*i,.28,.2]:[-60+60*(i-3),.72,.2];});
-    return {raiz:RAIZ,sj:SJ,rPe:28,flor:FLOR,rCentro:.3,centroAbajo:true,nombresFuera:true,enMedio:true,vinculos:[],
+    return {raiz:RAIZ,sj:SJ,rPe:28,flor:FLOR,rCentro:.34,centroAbajo:true,nombresFuera:true,enMedio:true,vinculos:[],
       ejes:{sub:{nombre:'Cómo lo sabemos',r:258,estilo:'hilo',en:74},obj:{nombre:'Pruébalo tú',r:318,estilo:'estela',en:-108.4,fuerte:true}},
       sueltas:[{a:9,r:13,txt:'Yo',va:'psicologia',nombre:'Volver al Yo'}],
       cajaRaiz:{x:-31,y:-28,w:1062,h:716},cajaSujeto:{x:SJ.x-352,y:SJ.y-352,w:704,h:704}};
@@ -9847,6 +9848,8 @@ function visitar(n,vis,X,Y,s,W,Hh,U,E){
     var UI=n._zs?U:Math.min(U,umbralIcono(n)*ZU),UP=Math.max(20*ZU,UI*V.num['umbral-punto']),KL=V.num['bolita-lejos'],ab1=suave(ca);
     // En la vista de todo no sale ninguna (lo pidió la usuaria, 2026-12-23): es la más lejana, y están para cuando te acercas
     var lejos=actual===RAIZ&&LIB.z<1.04&&!n._zs;
+    // Ni las del centro de una flor mientras sus pétalos estén montados encima (centroAbajo): asomarían por debajo, con sus íconos sobre ellos
+    if(CENTRO_ABAJO&&n.padre.flor&&n.id===n.padre.centro&&n!==actual)lejos=lejos||n.padre.hijos.some(function(h){return h!==n&&h._D>0&&Math.hypot(h._cx-cx,h._cy-cy)<(h._D+n._D0)/2-1;});
     n.satEls.forEach(function(se){
       var h=se.st.h,qs=pos3(h),sr=qs?h.r*qs.k:0,sx=qs?qs.x:0,sy=qs?qs.y:0,d2=2*sr;
       se.gq=d2>=UI*(se.gq?0.94:1)?1:0;if(se.g===undefined)se.g=se.gq;
