@@ -192,7 +192,6 @@ svg:focus:not(:focus-visible){outline:none}
 .o-hoy .mio{stroke-width:2.5px}
 :root[data-theme="dark"] .o-hoy .mio{stroke:var(--yo-campo)}
 :root[data-theme="dark"] .o-hoy .mio-n{fill:var(--yo-campo)}
-.o-hoy-ejes{pointer-events:none}
 .mapa.en-todo .o-campo{cursor:pointer}
 .o-hoy text{fill:var(--papel);font:600 12px/1 var(--font-mapa);text-anchor:middle}
 .o-foco{fill:none;stroke:var(--foco);stroke-width:var(--trazo-foco)}
@@ -8397,6 +8396,7 @@ function construir(){
     var t=z._t=sv('text',{class:'etiqueta-nodo t-tinta o-halo','text-anchor':'middle'},capaRot);t.textContent=z.nombre;
     reg(t,z.id,'Zona',z.nombre,'nombre',['etiqueta-nodo','tinta','papel','espacio-2'],RAIZ.id);
     DECO.push(function(X,Y,s,ok){
+      ok*=queda(zn);
       var hz=altura('soc'),zp=z.pts.map(function(q){return PJ(q[0],q[1],hz);}),zok=zp.every(function(q){return q;}),arr=z.arriba,ql;
       // En el teléfono derecho (vertical), el nombre va del lado de fuera: encima del de arriba, debajo del de abajo
       if(enVert&&zn&&zn.vertical){arr=zn.y<SJ.y;ql=PJ(z.cx,z.caja[arr?1:3],hz);}else ql=PJ(z.lab[0],z.lab[1],hz);
@@ -8419,7 +8419,7 @@ function construir(){
     var g=sv('g',null,capaEst),cs=UNIDADES.map(function(u,j){var c=sv('circle',{class:'o-nodo'},g);c.style.fill='var(--'+(q[4]||u[3])+')';c.setAttribute('data-nombre',j?NOMBRE_UNIDAD[j]:nom);if(!j&&zq)c.setAttribute('data-nodo',zq._n.id);return c;});
     reg(g,'p:'+i,'Persona',nom,UNIDADES.length<2?'un punto':(CUANTAS[UNIDADES.length-1]||UNIDADES.length-1)+' unidades que giran',(q[4]?[q[4]]:UNIDADES.map(function(u){return u[3];})).concat(['contorno','trazo-nodo','tiempo-orbita']),RAIZ.id);
     DECO.push(function(X,Y,s,ok){
-      var qp=PJ(q[0],q[1],altura('soc'));if(!va(g,qp?ok:0))return;var cx=qp.x,cy=qp.y,k=q[2]*qp.k;
+      ok*=queda(zq&&zq._n);var qp=PJ(q[0],q[1],altura('soc'));if(!va(g,qp?ok:0))return;var cx=qp.x,cy=qp.y,k=q[2]*qp.k;
       // Cada persona es una órbita pequeña: sus cuatro unidades giran despacio, unas en un sentido y otras en el otro.
       // Su giro avanza en latido, más despacio si de cerca se ve grande (ver ritmo); mide 34 de diámetro
       TAM_P[i]=34*k;
@@ -8450,6 +8450,7 @@ function construir(){
     reg(p,'v:'+i,'Vínculo',nom,fl?'línea de trazos que avanzan':'línea de puntos que se dibuja',tv,RAIZ.id);
     reg(dot,'v:'+i,'Vínculo',nom,fl?'punta de flecha en la llegada':'bolita que camina al frente',tv,RAIZ.id);
     DECO.push(function(X,Y,s,ok){
+      ok*=queda();
       if(!va(p,ok)){va(dot,0);return;}
       var hv=v.map(function(q){return altura(pisoPunto(q));});hv[1]=(hv[0]+hv[2])/2;
       var pv=v.map(function(q,j){return PJ(q[0],q[1],hv[j]);});
@@ -8474,6 +8475,7 @@ function construir(){
     DECO.push(function(X,Y,s,ok){
       // Viajan por el eje: como él, no se apagan al acercarse
       if(C3)ok=1;
+      ok*=queda(bn);
       var a=b.a*Math.PI/180+RAIZ.fase,qb=PJ(SJ.x+R_OR*Math.cos(a),SJ.y+R_OR*Math.sin(a),altura('sub')),cx=qb?qb.x:0,cy=qb?qb.y:0,R0=qb?b.r*qb.k*(bn&&bn._rec?bn._rec.s:1):0,R=qb?ladoIcono(2*R0,1.3)/2:0,lz=bn?luce(bn):0;
       if(bn&&!igual(bn))R+=V.num['espacio-1']*lz+crece(bn,R);
       if(hl&&va(hl,qb&&lz>0.01?ok:0)){hl.setAttribute('cx',r1(cx));hl.setAttribute('cy',r1(cy));hl.setAttribute('r',r1(R+V.num['espacio-2']*lz));hl.style.fillOpacity=(0.36*lz).toFixed(3);}
@@ -8511,7 +8513,7 @@ function construir(){
     var t=null;if(b.txt){t=sv('text',{class:'t-tinta o-suelta-txt o-simbolo','text-anchor':'middle'},capaRot);t.textContent=b.txt;reg(t,'b:'+i,'Bolita suelta',bn,'signo',['tinta'],YO.id);}
     DECO.push(function(X,Y,s,ok){
       var a=b.a*Math.PI/180,qy=PJ(YO.x+YO.r*Math.cos(a),YO.y+YO.r*Math.sin(a),0),cx=qy?qy.x:0,cy=qy?qy.y:0,R=qy?ladoIcono(2*b.r*qy.k)/2:0;
-      var vk=qy?ok*c01(3.2-SE/sRaiz):0;
+      var vk=qy?ok*c01(3.2-SE/sRaiz)*queda():0;
       if(va(c,vk))c.setAttribute('cx',r1(cx)),c.setAttribute('cy',r1(cy)),c.setAttribute('r',r1(R));
       // La que se toca no baja de un tamaño en el que se reconozca su signo
       if(toca&&R<11&&vk>0){R=Math.min(11,R*1.5);c.setAttribute('r',r1(R));}
@@ -8969,6 +8971,7 @@ function dibujar(){
   SE=C3?C3.F/C3.D:s;
   var ok=c01((sRaiz*8-SE)/(sRaiz*1.5));
   CAND=[];OBS=[];TIT=[];
+  OC=LZ&&LZ.mio&&LZ.solo?1-suave(LZ.a):1;
   DECO.forEach(function(f){f(X,Y,s,ok);});
   RAIZ.hijos.forEach(function(n){visitar(n,1,X,Y,s,W,Hh,U,E);});
   seguirAncla();
@@ -9014,6 +9017,7 @@ function encogida(x,y,cx,cy,r,f){var l=Math.hypot(x-cx,y-cy)||1,m=(l-ASOMA*r*(1-
 function visitar(n,vis,X,Y,s,W,Hh,U,E){
   // Las del borde de la bola por la que se entra a otro mapa se apagan enteras (ver El viaje de un mapa a otro)
   if(VM&&VM.n&&n.padre===VM.n)vis*=VM.hijas;
+  vis*=queda(n);
   // Posición en pantalla: en perspectiva, cada bola suelta en el piso de su capa y lo de dentro en su flor (ver pos3)
   var q=pos3(n),k=q?q.k:0,h=luce(n),hc=igual(n)?0:V.num['espacio-1']*h,mas=crece(n,n.r*k),R=n.r*k+hc+mas,cx=q?q.x:-1e4,cy=q?q.y:-1e4,D=2*R;
   // Mientras la bola que la lleva se abre, crece desde el tamaño de su satélite (ver abajo); y si solo lleva su ícono, mide lo justo
@@ -10571,7 +10575,7 @@ function quitarHoy(){if(MIO_ON||HOY&&HOY.on){MIO_ON=false;if(HOY)HOY.on=false;ma
 /* ---- Lo mío ----
    En lo amarillo (el campo: el Yo, o el núcleo en una materia) se guarda lo que cada cual quiera tener a mano: lo favorito, lo
    importante, lo que hay que estudiar. Se guarda desde el menú de la bola y, con toda la escena a la vista, un toque en lo amarillo las
-   enciende en su sitio (lo eligió la usuaria, 2026-12-23): un aro dorado, y lo demás se apaga menos lo amarillo y los ejes. Si la bola
+   enciende en su sitio (lo eligió la usuaria, 2026-12-23): un aro dorado, y lo demás desaparece menos lo amarillo y los ejes. Si la bola
    va dentro de otra, se enciende la que la lleva, con un número si lleva varias. Entrar en una y volver no las apaga; otro
    toque en lo amarillo, o en el fondo, sí. Cada mapa lleva las suyas, en el aparato (orbita-mio-<tema>) */
 var MIO=null,MIO_ON=false;
@@ -10606,6 +10610,10 @@ function irHoy(id){var n=NODOS[id];if(!n)return;if(IX.on)verIndice(false);MIO_ON
    dentro que se vea de las que llevan a la de hoy; si lleva varias, un número lo dice. Cuando cambian (al viajar, al abrirse
    una bola, al resolver), el velo se va, y vuelve con las nuevas: nunca salta */
 var HG=null,LZ={a:0,q:0};
+// Con las tuyas encendidas, a la vista de todo o en lo amarillo, lo demás desaparece del todo (lo pidió la usuaria, 2026-12-24): ni se ve ni se toca.
+// OC: cuánto queda de lo que se va, de 1 a 0. Se queda lo amarillo, lo encendido, lo que lo lleva y lo que lleva dentro; sin n, una suelta
+var OC=1;
+function queda(n){return OC>=1||n&&(n===CAMPO||(LZ.luces||[]).some(function(a){return a.n===n||esDesc(n,a.n)||esDesc(a.n,n);}))?1:OC;}
 function lucesHoy(){
   var M=[],S={},F=MIO_ON?lasMias():faltanHoy();
   // En una de las de hoy ya no hay que buscar: se ve todo, con su ficha
@@ -10641,39 +10649,25 @@ function pintarHoy(){
   var on=MIO_ON||!!(HOY&&HOY.on);if(!LZ)return;
   if(!on&&!(LZ.a>0)){if(HG&&HG._v){HG._v=0;HG.style.display='none';}return;}
   if(!HG){HG=sv('g',{class:'o-hoy','aria-hidden':'true'});capaEnc.insertBefore(HG,capaEnc.firstChild);
-    var df=lienzo.querySelector('defs'),corte=function(id){var c=$(id)||sv('clipPath',{id:id},df);c.textContent='';return sv('path',{'clip-rule':'evenodd'},c);};
-    HG.cFuera=corte('luz-fuera');HG.cCampo=corte('luz-campo');HG.cEjes=corte('luz-ejes');
-    HG.velo=sv('path',{class:'o-hoy-velo','fill-rule':'evenodd'},HG);HG.campo=sv('path',{'fill-rule':'evenodd'},HG);HG.ejes=sv('g',{class:'o-hoy-ejes','clip-path':'url(#luz-ejes)'},HG);HG.luz=sv('g',null,HG);}
-  var L=on&&!anim&&!acomodando?lucesHoy():[],k=(MIO_ON?'mio ':'')+L.map(function(a){return a.n.id+a.k;}).join();
-  if(k!==LZ.k){if(LZ.a>0.02)LZ.q=0;else{(LZ.luces||[]).forEach(function(a){a.n.el.removeAttribute('aria-description');});LZ.k=k;LZ.luces=L;LZ.mio=MIO_ON;var mi=LZ.mio;HG.luz.textContent='';HG.ejes.textContent='';
+    HG.velo=sv('path',{class:'o-hoy-velo','fill-rule':'evenodd'},HG);HG.luz=sv('g',null,HG);}
+  var L=on&&!anim&&!acomodando?lucesHoy():[],solo=MIO_ON&&(actual===RAIZ||actual===CAMPO),k=(MIO_ON?solo?'solo ':'mio ':'')+L.map(function(a){return a.n.id+a.k;}).join();
+  if(k!==LZ.k){if(LZ.a>0.02)LZ.q=0;else{(LZ.luces||[]).forEach(function(a){a.n.el.removeAttribute('aria-description');});LZ.k=k;LZ.luces=L;LZ.mio=MIO_ON;LZ.solo=solo;var mi=LZ.mio;HG.luz.textContent='';
     L.forEach(function(a){a.n.el.setAttribute('aria-description',mi?'Guardada en lo amarillo':'Hoy te toca');
-      a.aro=sv('path',{class:'o-hoy-aro'+(mi?' mio':'')},HG.luz);if(a.k>1){a.c=sv('circle',{class:'o-hoy-n'+(mi?' mio-n':''),r:10},HG.luz);a.t=sv('text',{class:mi?'mio-t':''},HG.luz);a.t.textContent=a.k;}});
-    // Con las guardadas, lo amarillo y los ejes se quedan como están
-    if(mi){for(var e3 in G3)if(G3[e3]){sv('use',{href:'#'+G3[e3].g.id},HG.ejes);if(G3[e3].t){if(!G3[e3].t.id)G3[e3].t.id='eje3-t-'+e3;sv('use',{href:'#'+G3[e3].t.id},HG.luz);}}LZ.campo={n:CAMPO};}}}
+      a.aro=sv('path',{class:'o-hoy-aro'+(mi?' mio':'')},HG.luz);if(a.k>1){a.c=sv('circle',{class:'o-hoy-n'+(mi?' mio-n':''),r:10},HG.luz);a.t=sv('text',{class:mi?'mio-t':''},HG.luz);a.t.textContent=a.k;}});}}
   if(k===LZ.k)LZ.q=L.length?1:0;
   L=LZ.luces||[];var al=suave(LZ.a);if(!HG._v){HG._v=1;HG.style.display='';}HG.style.opacity=al.toFixed(3);
   // El relleno deja huecos los agujeros, que no se pisan entre sí
   var todo='M0,0H'+ancho+'V'+alto+'H0Z',d=todo,C=L.map(function(a){return {a:a,x:a.n._cx,y:a.n._cy,r:a.n._D/2,m:9,z:a.n._zs&&a.n._zpP};});
   // La del centro de la flor pisa a sus pétalos: lo que tapa de ellos es suyo, y su aro va ceñido
-  var ce=CAMPO&&CAMPO.flor&&NODOS[CAMPO.centro],co=ce&&ce._vc===cuadro&&ce._vis>0?{x:ce._cx,y:ce._cy,r:ce._D/2}:null,bajo=function(c){return co&&c.a.n!==ce&&c.a.n.padre===CAMPO&&Math.hypot(c.x-co.x,c.y-co.y)<c.r+co.r;};
+  var ce=CAMPO&&CAMPO.flor&&NODOS[CAMPO.centro],co=ce&&ce._vc===cuadro&&ce._vis>0&&queda(ce)===1?{x:ce._cx,y:ce._cy,r:ce._D/2}:null,bajo=function(c){return co&&c.a.n!==ce&&c.a.n.padre===CAMPO&&Math.hypot(c.x-co.x,c.y-co.y)<c.r+co.r;};
   C.forEach(function(c){c.b=bajo(c);if(co&&c.a.n===ce&&CAMPO.hijos.some(function(h){return h!==ce&&Math.hypot(h._cx-co.x,h._cy-co.y)<h._D/2+co.r;})){c.m=3;co.r+=3;}});
   C.forEach(function(c){C.forEach(function(e){if(e!==c&&!c.z&&!e.z&&!(c.b&&e.a.n===ce)&&!(e.b&&c.a.n===ce))c.m=Math.max(0,Math.min(c.m,(Math.hypot(c.x-e.x,c.y-e.y)-c.r-e.r)/2));});});
   C.forEach(function(c){var a=c.a,x=c.x,y=c.y,ra=c.r+Math.max(2,c.m-2),nx=x+ra*0.707,ny=y-ra*0.707;
-    d+=c.z?contornoZona(a.n,c.m):redondo(x,y,c.r+c.m)+(c.b?lente(x,y,c.r+c.m,co.x,co.y,co.r):'');letreroHoy(a,x,y,c.r);
+    d+=c.z?contornoZona(a.n,c.m):redondo(x,y,c.r+c.m)+(c.b?lente(x,y,c.r+c.m,co.x,co.y,co.r):'');if(!LZ.mio)letreroHoy(a,x,y,c.r);
     a.aro.setAttribute('d',c.z?contornoZona(a.n,c.m-2):c.b?aroBajo(x,y,ra,co.x,co.y,co.r):redondo(x,y,ra));
     if(a.c){if(c.z){var es=c.z.reduce(function(p,q){return q[0]-q[1]>p[0]-p[1]?q:p;});nx=es[0]+c.m*.7;ny=es[1]-c.m*.7;}
       a.c.setAttribute('cx',r1(nx));a.c.setAttribute('cy',r1(ny));a.t.setAttribute('x',r1(nx));a.t.setAttribute('y',r1(ny+4.2));}});
-  if(LZ.mio&&CAMPO&&CAMPO._vis>0)letreroHoy(LZ.campo,CAMPO._cx,CAMPO._cy,CAMPO._D/2);
-  HG.velo.setAttribute('d',d);
-  // Lo de dentro de lo amarillo se apaga hacia lo amarillo; lo de fuera, hacia el cielo
-  var Y=LZ.mio&&CAMPO&&CAMPO._vis>0?CAMPO.el3&&CAMPO.el3._a>0&&CAMPO.el3.getAttribute('d')||redondo(CAMPO._cx,CAMPO._cy,CAMPO._D/2):null;
-  HG.velo.style.fillOpacity=LZ.mio?.8:'';
-  if(Y){HG.cFuera.setAttribute('d',todo+Y);HG.cCampo.setAttribute('d',Y);HG.velo.setAttribute('clip-path','url(#luz-fuera)');HG.campo.setAttribute('clip-path','url(#luz-campo)');HG.campo.setAttribute('d',d);
-    HG.campo.style.fill=CAMPO.el3&&CAMPO.el3.style.fill||'var(--yo-campo)';HG.campo.style.fillOpacity=.8;HG.campo.style.display='';}
-  else{HG.velo.removeAttribute('clip-path');HG.campo.style.display='none';}
-  // Los ejes pasan por debajo de lo que viaja por ellos y de lo encendido
-  if(LZ.mio){var p=d;RAIZ.hijos.forEach(function(n){if(L.some(function(a){return a.n===n;})||n._vc!==cuadro||!(n._vis>0))return;
-    if(n._be)p+=redondo(n._be._cx,n._be._cy,n._be._R);else if(esPersp(n)&&n._cx>-1e4)p+=redondo(n._cx,n._cy,n._D/2);});HG.cEjes.setAttribute('d',p);}
+  if(va(HG.velo,LZ.mio?0:1))HG.velo.setAttribute('d',d);
 }
 /* ---- Modo revisión ----
    Para quien corrige el contenido (Opciones, «Modo revisión»; está apagado hasta que se pide). Cada ficha lleva al final una caja:
