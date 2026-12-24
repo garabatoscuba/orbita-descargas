@@ -9372,6 +9372,7 @@ function abrir(caja,M){
  ['retorica-claro','#D6E4EC','familias','Hijos de la Retórica: Lengua, Discurso y Persuasión. Pálidos también de noche, como en Física nuclear. Etiqueta en rotulo-oscuro.'],
  ['otro',['#2A7C8C','#58B0BF'],'familias','El otro: el color de su borde, de su relleno claro y de sus hijos. Etiqueta en tinta.'],
  ['grupo',['#5F56B3','#A29BE8'],'familias','Sociedad: el color de su borde, de su relleno claro y de sus hijos. Etiqueta en tinta.'],
+ ['eje-mirar',['#2E6BC6','#6FA8FF'],'familias','El eje de dentro, «Maneras de mirar», con su rastro.'],
  ['perspectiva','#2E6BC6','familias','Exclusivo de las corrientes que viajan por el eje de dentro: Dialéctica, Ilustración y Complejidad. Etiqueta en rotulo-claro.'],
  ['perspectiva-claro','#D5E3F7','familias','Hijos de una perspectiva (por ejemplo Razón, Fe, Progreso y Piedad dentro de Ilustración). Pálidos también de noche, como en Física nuclear. Etiqueta en rotulo-oscuro.']
   ],
@@ -9384,7 +9385,7 @@ function abrir(caja,M){
     par('tinta-suave',['papel','papel-alto'],4.5);
     par('rotulo-oscuro',['afectividad','economia'],4.5);
     par('rotulo-claro',['conocimiento','etica','metafisica','estetica','retorica','perspectiva'],4.5);
-    par('otro',['papel'],3);par('grupo',['papel'],3);par('contorno',['papel'],3);par('yo-contorno',['yo-campo'],3);par('estructura',['papel'],3);par('foco',['papel'],3);par('perspectiva',['papel'],3);
+    par('otro',['papel'],3);par('grupo',['papel'],3);par('contorno',['papel'],3);par('yo-contorno',['yo-campo'],3);par('estructura',['papel'],3);par('foco',['papel'],3);par('perspectiva',['papel'],3);par('eje-mirar',['papel'],3);
   },
   // Las fichas, por id de bola: {def, exp:[párrafos], ejemplo, pensar, rel:[ids], fuentes:[...], estado}
   contenido:{},
@@ -9472,7 +9473,7 @@ function abrir(caja,M){
     var NOMBRE_UNIDAD=['Persona'],UNIDADES=[[0,0,9,'papel-alto']];
     // Los dos ejes, con el Yo en su centro. Por el de dentro viajan las maneras de mirar; el de fuera es Puentes: las bolas que cada quien
     // lleva de un mapa a otro, que pone el motor (la usuaria, 2026-12-24)
-    var EJES={sub:{nombre:'Maneras de mirar',r:R_OR,estilo:'hilo'},obj:{nombre:'Puentes',r:R_OB,estilo:'hilo',en:90,fuerte:true}};
+    var EJES={sub:{nombre:'Maneras de mirar',r:R_OR,estilo:'estela',rastro:335,color:'eje-mirar'},obj:{nombre:'Puentes',r:R_OB,estilo:'hilo',en:90,fuerte:true}};
     return {raiz:RAIZ,sj:SJ,ejes:EJES,rPe:R_PE,flor:FLOR,rCentro:R_CENTRO,sueltas:SUELTAS,enEje:EN_EJE,
       cajaRaiz:CAJA_RAIZ,cajaSujeto:CAJA_SUJETO,zonas:ZONAS,personas:PERSONAS,nombreUnidad:NOMBRE_UNIDAD,unidades:UNIDADES,vinculos:[]};
   }
@@ -9554,7 +9555,7 @@ var TEMAS=window.ORBITA_TEMAS||{},TEMA_ID=elegirTema(),DT=TEMAS[TEMA_ID];
 /* ---- Puentes ----
    Un eje que sale en todos los mapas, con las bolas que cada quien pasa a él («Pasar a Puentes», en el menú de una bola): así una idea de una
    materia está a mano en otra. La bola no se muda: por el eje viaja una copia, con lo que lleva dentro, sus fichas y sus colores, y el aro del
-   color de su mapa. En su propio mapa no se repite: ya está en su sitio (la usuaria, 2026-12-24). En el Yo es el eje de fuera y se ve siempre; en una materia sale siempre, por fuera del suyo, en línea fina con el color eje-dentro; el grueso con rastro es el de la materia (lo eligió la usuaria).
+   color de su mapa. En su propio mapa no se repite: ya está en su sitio (la usuaria, 2026-12-24). Es siempre el eje de fuera, en línea fina: en el Yo, neutro; en una materia, con su color eje-dentro. El grueso con rastro es el de dentro (lo eligió la usuaria).
    orbita-puentes: ['<tema>/<bola>' o null, …], en este aparato: seis sitios, y cada bola se queda en el suyo aunque se quite otra.
    Una copia lleva _pte:{t,id}, de qué bola es. No sale en la administración ni se mueve, se revisa o se guarda en lo amarillo: eso, en la suya */
 var PTE_MAX=6,PTE_ANG=[-62,158,-12,192,20,222];
@@ -9592,8 +9593,6 @@ DT=window.ORBITA_ADMIN_DATOS?DT:(function(D0){
     c.tono=t==='yo'?'puente':color(t,(TEMAS[t].colores.some(function(z){return z[0]==='eje-dentro';}))?'eje-dentro':'puente');L.push(c);});
   D.armar=function(N,H){
     var E=D0.armar(N,H),yo=TEMA_ID==='yo',J=E.ejes=E.ejes||{},R=0,q,c=E.cajaSujeto;
-    // Vacío, una línea fina; con bolas, cada una deja su rastro
-    if(yo&&L.length&&J.obj)J.obj.estilo='estela';
     if(!yo){for(q in J)R=Math.max(R,J[q].r);R+=70;J.puentes={nombre:'Puentes',r:R,en:-90,estilo:'hilo',fuerte:true};
       if(D0.colores.some(function(z){return z[0]==='eje-dentro';}))J.puentes.color='eje-dentro';
       R+=42;if(c&&c.w<2*R)E.cajaSujeto={x:E.sj.x-R,y:E.sj.y-R,w:2*R,h:2*R};
