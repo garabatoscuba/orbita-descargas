@@ -7053,7 +7053,7 @@ function abrir(caja,M){
         N('pulsion','Instinto sexual',{icono:'flame',color:'pulsion',rot:'claro',tinte:'pulsion-claro'},[
           H('Deseo',{icono:'thermometer'}),H('Apego',{icono:'anchor'}),H('Amor',{icono:'heart'}),H('Identidad y orientación',{icono:'rainbow'}),H('Tabú',{icono:'ban'})]),
         // Centro de la flor: la C es lo consciente y la i, en su cuña, lo inconsciente. cuna: va en el centro de la cuña, no en la fila
-        N('consciencia','Consciente e inconsciente',{color:'consciente',rot:'tinta',simbolo:'ci',tinte:'consciente-hija',arco:33},[
+        N('consciencia','Consciente e inconsciente',{color:'consciente',rot:'tinta',simbolo:'ci',herramienta:'consciencia',tinte:'consciente-hija',arco:33},[
           H('Sueños',{icono:'moon'}),H('Represión',{icono:'lock'}),H('Mecanismos de defensa',{icono:'shield'}),H('Actos fallidos',{icono:'unlink'}),H('Lo automático',{icono:'gauge',cuna:true})]),
         // Una sola Retórica, montada en el borde del Yo como las bolitas: la lengua (el sistema), el discurso (el uso), la persuasión y las figuras
         N('retorica','Retórica',{icono:'megaphone',color:'retorica',rot:'claro',tinte:'retorica-claro'},[
@@ -7672,6 +7672,134 @@ window.ORBITA_TEMAS["psicologia"].contenido={"social":{"def":"Lo social es todo 
          no('Protegerlos','Lo que ayuda a cuidarse es poder hablarlo. Y hablarlo en la escuela no hace que se empiece antes.')],
        despues:'Lo que no se puede nombrar tampoco se puede preguntar ni denunciar.'}]}]
   };
+})();
+/* La compuerta: consciente e inconsciente. La abre la bola Consciente e inconsciente (herramienta:'consciencia' en tema.js).
+   La eligió la usuaria el 2026-12-23 entre varias («La C es la más interesante… recuerda que esto es una bola»; «El riel»).
+   La bola, partida en dos: abajo lo inconsciente, arriba lo consciente, y entre las dos una compuerta. Las cinco bolitas del
+   borde eligen el tema; la bolita amarilla del riel, dentro del borde, mueve lo que abre o cierra la compuerta. Círculo: cruza
+   tal cual. Rombo: cruza disfrazado o transformado. Cuanto más rojo, más carga emocional.
+   Es un modelo para entender la idea, no una medida: lo que abre cada compuerta (de, a) lo puso Claude. Los textos, también:
+   borrador por revisar */
+(function(){
+'use strict';
+var T=window.ORBITA_TEMAS['psicologia'],TAU=Math.PI*2,RAD=Math.PI/180;
+var ORO='#FFC93C',ROJO='#E8693F',CRE='#F5E6C8',OSC='#28251F',LUZ='#FFF6D6',BOR='#3A3209',GRIS='#8A805F';
+// id: su bola en el mapa. de, a: cuánto abre la compuerta con el control al principio y al final. v: dónde empieza el control
+var VIAS=[
+  {id:'represion',n:'Represión',ico:'lock',de:.92,a:.06,v:.7,l:['Poca carga','Mucha carga'],r:'Cuanta más carga lleva algo, más se cierra la compuerta y lo devuelve al fondo.'},
+  {id:'mecanismos-de-defensa',n:'Mecanismos de defensa',ico:'shield',de:.25,a:.92,v:.6,l:['Calma','Angustia'],r:'Transforman lo que angustia: entra como círculo y cruza como rombo, con menos carga.'},
+  {id:'suenos',n:'Sueños',ico:'moon',de:.05,a:.92,v:.8,l:['Despierto','Dormido'],r:'Al dormir se abre la compuerta. Lo que lleva carga cruza disfrazado, como rombo.'},
+  {id:'actos-fallidos',n:'Actos fallidos',ico:'unlink',de:.05,a:.8,v:.5,l:['Atento','Distraído'],r:'Con poca atención, algo se escapa y lo dices sin querer.'},
+  {id:'lo-automatico',n:'Lo automático',ico:'gauge',de:.04,a:.92,v:.35,l:['Sin atención','Con atención'],r:'Da vueltas solo. Sube únicamente si le prestas atención, como a tu respiración.'}];
+var CSS=['.cc{height:100%;display:flex;flex-direction:column;background:var(--yo-campo);color:var(--cc-t);font-family:var(--font-mapa)}',
+  '.cc-esc{position:relative;flex:1 1 auto;min-height:0;-webkit-user-select:none;user-select:none}','.cc-esc canvas{position:absolute;inset:0;width:100%;height:100%;display:block}',
+  '.cc-esc button{position:absolute;padding:0;border:0;border-radius:50%;background:none;cursor:pointer}','.cc-esc button:focus-visible{outline:2px solid var(--cc-t);outline-offset:5px}',
+  '.cc-esc input{position:absolute;left:50%;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none}',
+  '.cc-pie{flex:none;box-sizing:border-box;width:100%;max-width:600px;margin:0 auto;padding:0 16px 18px;text-align:center;font-size:16px;line-height:23px}',
+  '.cc-pie p{margin:0;min-height:46px;text-wrap:balance}','.cc-pie button{min-height:44px;padding:0 10px;border:0;background:none;color:inherit;font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}',
+  '.cc-pie small{display:block;font-size:13px;line-height:18px}',
+  '.cc-pie button:focus-visible{outline:2px solid var(--cc-t);outline-offset:2px}'].join('\n');
+
+(T.herramientas=T.herramientas||{}).consciencia={nombre:'La compuerta',boton:'Abrir la compuerta',abrir:abrir,
+  idea:'Mueves la bolita y ves qué llega a ser consciente',
+  mini:'<path d="M41 34.5a28 28 0 0 1 56 0Z" fill="'+LUZ+'"/><path d="M41 34.5a28 28 0 0 0 56 0Z" fill="'+OSC+'"/><circle cx="69" cy="34.5" r="28" fill="none" stroke="var(--contorno)" stroke-width="1.25"/><path d="M50 34.5H62M76 34.5H88" stroke="'+ROJO+'" stroke-width="3.5"/><g fill="'+CRE+'" stroke="'+OSC+'"><circle cx="69" cy="35" r="3.4"/><circle cx="62" cy="46" r="3.4"/><circle cx="74" cy="21" r="3.4"/></g><path d="M56 53.5a23 23 0 0 0 26 0" fill="none" stroke="'+GRIS+'" stroke-width="2" stroke-linecap="round"/><circle cx="75" cy="56.6" r="3.6" fill="'+ORO+'"/>'};
+
+function lim(v,a,b){a=a==null?0:a;b=b==null?1:b;return Math.max(a,Math.min(b,v));}
+function mez(a,b,k){return a+(b-a)*k;}
+function suave(v){v=lim(v);return v*v*(3-2*v);}
+// Un ícono de Lucide (los que ya trae la página) como trazo del lienzo
+function trazo(nombre){var P=new Path2D();((window.lucide&&window.lucide.icons[nombre])||[]).forEach(function(q){var t=q[0],a=q[1],s=new Path2D();
+    if(t==='path')s=new Path2D(a.d);else if(t==='line'){s.moveTo(+a.x1,+a.y1);s.lineTo(+a.x2,+a.y2);}else if(t==='circle')s.arc(+a.cx,+a.cy,+a.r,0,TAU);
+    else if(t==='rect'){var x=+a.x,y=+a.y,w=+a.width,h=+a.height,r=+a.rx||0;s.moveTo(x+r,y);s.arcTo(x+w,y,x+w,y+h,r);s.arcTo(x+w,y+h,x,y+h,r);s.arcTo(x,y+h,x,y,r);s.arcTo(x,y,x+w,y,r);s.closePath();}
+    P.addPath(s);});return P;}
+
+function abrir(caja,M){
+  if(!document.getElementById('cc-estilo')){var st=document.createElement('style');st.id='cc-estilo';st.textContent=CSS;document.head.appendChild(st);}
+  function el(t,c,p,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;p.appendChild(e);return e;}
+  var raiz=el('div','cc',caja),esc=el('div','cc-esc',raiz),cv=el('canvas',null,esc),g=cv.getContext('2d'),FU='sans-serif';
+  // El campo del Yo es claro de día y amarillo de noche: la letra de encima, siempre oscura
+  raiz.style.setProperty('--cc-t',OSC);cv.setAttribute('role','img');
+  var quieto=!!M.reducir,via=0,ap=0,P=[],nace=0,W=0,H=0,S=1,X=0,Y=0,ama=null,foco=false,raf=0,tP=0;
+  var G=.55,RB=.175,LAN=.24,PM=.48,R0=.86,A0=128*RAD,A1=52*RAD; // G: la compuerta en el camino; R0, A0, A1: el riel
+  var L=VIAS.map(function(v,i){return {d:v,v:v.v,ang:(-162+i*36)*RAD,g:i?0:1,p:trazo(v.ico)};});
+  var B=L.map(function(q,i){var b=el('button',null,esc);b.type='button';b.title=b.ariaLabel=q.d.n;b.addEventListener('click',function(){elige(i);});return b;});
+  var rg=el('input',null,esc);rg.type='range';rg.min=0;rg.max=100;rg.step=1;
+  var pie=el('div','cc-pie',raiz),nota=el('p',null,pie),leer=el('button',null,pie);nota.setAttribute('aria-live','polite');leer.type='button';
+  el('small',null,pie,'Es un modelo para entender la idea, no una medida.');
+  leer.addEventListener('click',function(){M.ficha(L[via].d.id);});
+
+  function abre(){var q=L[via];return mez(q.d.de,q.d.a,q.v);}
+  function px(x){return X+x*S;}function py(y){return Y+y*S;}
+  function alt(u){return u<G?mez(.54,0,u/G):mez(0,-.95,(u-G)/(1-G));}
+  function sitio(i){return [X+Math.cos(L[i].ang)*S,Y+Math.sin(L[i].ang)*S];}
+  function angR(){return mez(A0,A1,L[via].v);}
+  function mano(){var a=angR();return [X+Math.cos(a)*R0*S,Y+Math.sin(a)*R0*S];}
+  function nuevo(){var auto=via===4,c=auto?0:lim((via<2?L[via].v:.5)*.75+Math.random()*.4-.1);
+    P.push({u:.02,o:auto?0:Math.floor(Math.random()*3)-1,c:c,f:auto?'gira':'sube',q:Math.random()*TAU,k:0,al:0,x:0,va:null,d:0,fin:.7+Math.random()*.13});}
+  function pasa(p){p.f='arriba';p.k=0;if((via===1||via===2)&&p.c>.25){p.rom=true;if(via===1)p.c*=.4;}}
+  function paso(d){
+    ap=mez(ap,abre(),1-Math.exp(-d*6));nace-=d;
+    if(nace<=0&&P.length<16){nace=.8;if(via!==4||P.filter(function(p){return p.f==='gira';}).length<4)nuevo();}
+    L.forEach(function(q,i){q.g=mez(q.g,i===via?1:0,1-Math.exp(-d*8));});
+    P.forEach(function(p){p.k+=d;p.al=Math.min(1,p.al+d*2);
+      if(p.f==='gira'){p.q+=d*1.4;p.u=.28+.17*Math.sin(p.q);p.o=Math.cos(p.q)*.7;if(p.k>3&&Math.sin(p.q)>.985){p.k=0;if(Math.random()<ap){p.va=true;pasa(p);}}}
+      else if(p.f==='sube'){p.u+=d*.13;
+        // Un poco antes de llegar se sabe si pasa: el que pasa busca el hueco; el que no, da contra la puerta y vuelve
+        if(p.va===null&&p.u>G-.2){p.va=Math.random()<ap;p.d=p.va?p.o*Math.min(1,ap*1.1):(p.o||(Math.random()<.5?-1:1))*lim((ap+.12)*PM/LAN,1,1.95);}
+        if(p.u>G-(p.va?0:.055)){if(p.va)pasa(p);else p.f='baja';}}
+      else if(p.f==='baja'){p.u-=d*.18;if(p.u<.06)p.f='fin';}
+      else if(p.f==='arriba'){if(via===4)p.o*=1-d*2;p.u+=(p.fin-p.u)*(1-Math.exp(-d*(via===3?5:1.6)));if(p.k>5)p.f='fin';}
+      if(p.f==='fin')p.x+=d*1.5;});
+    P=P.filter(function(p){return p.x<1;});}
+  function llena(){var g0=L.map(function(q){return q.g;});P=[];ap=abre();nace=0;for(var i=0;i<180;i++)paso(.05);if(!quieto)L.forEach(function(q,j){q.g=g0[j];});}
+
+  function fu(z){g.font='700 '+z+'px '+FU;g.textAlign='center';g.textBaseline='middle';}
+  function letra(t,x,y,z,col,h){fu(z);if(h){g.strokeStyle=h;g.lineWidth=z*.5;g.lineJoin='round';g.strokeText(t,x,y);}g.fillStyle=col;g.fillText(t,x,y);}
+  // Una palabra que sigue el borde de abajo, letra a letra
+  function curvo(t,cen,z,col){fu(z);g.fillStyle=col;var C=t.split(''),w=C.map(function(q){return g.measureText(q).width/(R0*S);}),k=cen+w.reduce(function(m,n){return m+n;},0)/2;
+    C.forEach(function(q,i){k-=w[i]/2;g.save();g.translate(X+Math.cos(k)*R0*S,Y+Math.sin(k)*R0*S);g.rotate(k-Math.PI/2);g.fillText(q,0,0);g.restore();k-=w[i]/2;});}
+  function circ(x,y,r,f,b,w){g.beginPath();g.arc(x,y,r,0,TAU);if(f){g.fillStyle=f;g.fill();}if(b){g.strokeStyle=b;g.lineWidth=w||1.4;g.stroke();}}
+  function linea(x0,y0,x1,y1,col){g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.strokeStyle=col;g.lineWidth=1.3;g.stroke();}
+  function pinta(){if(!W)return;g.clearRect(0,0,W,H);var z=Math.max(12,S*.06),zc=Math.max(11.5,S*.05),q=L[via],i,a;
+    g.beginPath();g.arc(X,Y,S,Math.PI,TAU);g.closePath();g.fillStyle=LUZ;g.fill();g.beginPath();g.arc(X,Y,S,0,Math.PI);g.closePath();g.fillStyle=OSC;g.fill();circ(X,Y,S,null,BOR,1.5);
+    if(via===4){g.beginPath();for(i=0;i<=40;i++){a=i*TAU/40;g.lineTo(px(Math.cos(a)*.7*LAN),py(alt(.28+.17*Math.sin(a))));}g.strokeStyle=GRIS;g.lineWidth=1.3;g.stroke();linea(X,py(alt(.45)),X,Y,GRIS);}
+    else [-1,0,1].forEach(function(o){linea(px(o*LAN),py(.53),px(o*LAN),Y,'#6B6450');});
+    var gr=Math.max(7,S*.036),h=PM*ap*S,m=PM*S;[-1,1].forEach(function(s){g.beginPath();g.rect(s<0?X-m:X+h,Y-gr/2,m-h,gr);g.fillStyle=via===0?ROJO:CRE;g.fill();g.strokeStyle=OSC;g.lineWidth=1.5;g.stroke();});
+    letra('Consciente',px(-.6),py(-.1),z,OSC,LUZ);letra('Inconsciente',px(-.6),py(.12),z,CRE,OSC);
+    P.forEach(function(p){var e=p.va===null?0:suave(1-Math.abs(p.u-G)/.18),x=px(mez(p.o,p.d,e)*LAN),y=py(alt(p.u)),r=Math.max(5,S*.034),k=r*1.35,t=lim(p.c*1.25-.15);
+      g.globalAlpha=p.al*(1-p.x);g.beginPath();if(p.rom){g.moveTo(x,y-k);g.lineTo(x+k,y);g.lineTo(x,y+k);g.lineTo(x-k,y);g.closePath();}else g.arc(x,y,r,0,TAU);
+      g.fillStyle='rgb('+Math.round(mez(245,232,t))+','+Math.round(mez(230,90,t))+','+Math.round(mez(200,50,t))+')';g.fill();g.strokeStyle=OSC;g.lineWidth=1.3;g.stroke();g.globalAlpha=1;});
+    letra(q.d.n,X,py(.67),z,CRE);
+    var aR=angR(),gw=Math.max(4,S*.02);g.lineCap='round';[[A1,'#6B6450'],[aR,ORO]].forEach(function(t){g.beginPath();g.arc(X,Y,R0*S,t[0],A0);g.strokeStyle=t[1];g.lineWidth=gw;g.stroke();});g.lineCap='butt';
+    curvo(q.d.l[0],150*RAD,zc,CRE);curvo(q.d.l[1],30*RAD,zc,CRE);
+    var n=mano(),hr=Math.max(12,S*.055);if(ama||foco)circ(n[0],n[1],hr*1.5,'rgba(255,201,60,.35)');circ(n[0],n[1],hr,ORO,BOR);
+    // Las bolitas del borde: la elegida crece, con halo; ninguna cambia de color
+    L.forEach(function(b,j){var s=sitio(j),r=S*RB*mez(.86,1.08,b.g),e=r*.85/24;if(b.g>.02)circ(s[0],s[1],r*(1+.16*b.g),M.modo==='dark'?'rgba(255,255,255,.6)':'rgba(255,201,60,.75)');circ(s[0],s[1],r,CRE,BOR,mez(1.2,2,b.g));
+      g.save();g.translate(s[0]-12*e,s[1]-12*e);g.scale(e,e);g.strokeStyle=OSC;g.lineWidth=mez(1.8,2.3,b.g);g.lineCap=g.lineJoin='round';g.stroke(b.p);g.restore();});}
+
+  function pon(x){var q=L[via],pc;q.v=lim(x);pc=Math.round(q.v*100);rg.value=pc;rg.setAttribute('aria-valuetext',pc+' de 100, de '+q.d.l[0]+' a '+q.d.l[1]);
+    cv.setAttribute('aria-label','Bola partida en dos: abajo lo inconsciente, arriba lo consciente. '+q.d.n+': la compuerta está '+(abre()>.66?'muy abierta':abre()>.33?'a medias':'casi cerrada')+'.');
+    if(quieto){llena();pinta();}}
+  function elige(i){via=i;B.forEach(function(b,j){b.setAttribute('aria-pressed',j===i?'true':'false');});rg.setAttribute('aria-label',L[i].d.n);
+    nota.textContent=L[i].d.r;leer.textContent='Leer: '+L[i].d.n;pon(L[i].v);llena();pinta();}
+  /* Se arrastra solo la bolita del riel, o se toca el riel */
+  function lug(e){var r=cv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top];}
+  function coge(p){var m=mano(),a=Math.atan2(p[1]-Y,p[0]-X);return Math.hypot(p[0]-m[0],p[1]-m[1])<Math.max(28,S*.08)||(Math.abs(Math.hypot(p[0]-X,p[1]-Y)-R0*S)<22&&a>A1-.08&&a<A0+.08);}
+  function lleva(p){var a=Math.atan2(p[1]-Y,p[0]-X);if(a<-Math.PI/2)a+=TAU;pon((A0-a)/(A0-A1));if(!raf)pinta();}
+  function suelta(e){if(ama!==null&&e.pointerId===ama){ama=null;pinta();}}
+  esc.addEventListener('touchstart',function(e){if(e.cancelable&&coge(lug(e.touches[0])))e.preventDefault();},{passive:false});
+  esc.addEventListener('pointerdown',function(e){var p=lug(e);if(ama!==null||e.button||!coge(p))return;e.preventDefault();ama=e.pointerId;try{esc.setPointerCapture(ama);}catch(x){}lleva(p);});
+  esc.addEventListener('pointermove',function(e){var p=lug(e);if(ama===e.pointerId)lleva(p);else if(ama===null)esc.style.cursor=coge(p)?'grab':'';});
+  esc.addEventListener('pointerup',suelta);esc.addEventListener('pointercancel',suelta);
+  rg.addEventListener('input',function(){pon(rg.value/100);pinta();});rg.addEventListener('focus',function(){foco=true;pinta();});rg.addEventListener('blur',function(){foco=false;pinta();});
+
+  function medir(){var r=esc.getBoundingClientRect(),d=Math.min(window.devicePixelRatio||1,2);W=r.width;H=r.height;if(!W||!H){W=0;return;}cv.width=Math.round(W*d);cv.height=Math.round(H*d);g.setTransform(d,0,0,d,0,0);
+    S=Math.min(W*.415,H/2.36);X=W/2;Y=(H+S*.2)/2;B.forEach(function(b,i){var t=Math.max(44,S*RB*2),s=sitio(i);b.style.left=s[0]-t/2+'px';b.style.top=s[1]-t/2+'px';b.style.width=b.style.height=t+'px';});pinta();}
+  function bucle(t){raf=requestAnimationFrame(bucle);if(document.hidden){tP=0;return;}var d=tP?Math.min(.05,(t-tP)/1000):0;tP=t;paso(d);pinta();}
+  FU=getComputedStyle(raiz).fontFamily||FU;var ro=window.ResizeObserver?new ResizeObserver(medir):null;if(ro)ro.observe(esc);else window.addEventListener('resize',medir);
+  medir();elige(0);if(!quieto)raf=requestAnimationFrame(bucle);B[0].setAttribute('data-foco','');
+  return {atras:function(){return false;},cerrar:function(){cancelAnimationFrame(raf);if(ro)ro.disconnect();else window.removeEventListener('resize',medir);}};
+}
 })();
 </script>
 <script>
