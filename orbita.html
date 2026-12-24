@@ -10939,10 +10939,14 @@ function tallaFlor(n,D,Do){
   if(!T||T.gen!==GEN){T=P._talla={gen:GEN,r:H.reduce(function(m,h){return Math.min(m,h.r);},1e9),k:[0,0],s:[0,0]};
     [1,0].forEach(function(q){for(var k=q?.15:.17;k>.06&&!T.k[q];k-=.0025)if(H.every(function(h){return enBola(textoFlor(h,k,q),k,1);}))T.k[q]=k;
       for(k=T.k[q];k>.04&&!T.s[q];k-=.0025)if(H.every(function(h){return enBola(textoFlor(h,T.k[q],q),k,.7);}))T.s[q]=k;});}
-  var sb=(n.satEls||[]).reduce(function(m,s){return Math.max(m,s.al||0);},0);
-  var q,f,L;for(q=1;q>=0;q--){f=Math.min(24,(T.k[q]+(T.s[q]-T.k[q])*sb)*D*T.r/n.r);if(T.k[q]&&f>=(n._tf===q?10:10.5)){n._tf=q;L=textoFlor(n,T.k[q],q);return {L:L,st:{fs:f,lh:f*1.24},ih:f*2,it:f*1.65,nada:false};}}
+  var sb=(n.satEls||[]).reduce(function(m,s){return Math.max(m,s.al||0);},suave(n._cav||0));
+  // Las cuatro dicen lo mismo a la vez: manda la más pequeña de las que se ven (la bola en la que estás no cuenta)
+  var mD=H.reduce(function(m,h){var d=(h._D0||h._D||0)*(h._fj||1);return h!==actual&&d>0?Math.min(m,d/h.r):m;},D/n.r)*n.r/D;
+  var q,f,L;for(q=1;q>=0;q--){f=(T.k[q]+(T.s[q]-T.k[q])*sb)*D*T.r/n.r;if(T.k[q]&&f*mD>=(n._tf===q?10:10.5)){n._tf=q;L=textoFlor(n,T.k[q],q);f=letraFlor(f);return {L:L,st:{fs:f,lh:f*1.24},ih:f*2,it:f*1.65,nada:false};}}
   n._tf=-1;return {L:null,st:null,ih:0,it:Math.min(22,Do*.42),nada:true};
 }
+// De cerca la letra crece más despacio que la bola, para que no la llene (la usuaria los vio grandes, 2026-12-24)
+function letraFlor(f){return f<=10.5?f:Math.min(17,10.5+(f-10.5)*.4);}
 function textoFlor(n,k,q){return lineas(q?n.nombre+'\n'+n.pregunta:n.nombre,{fs:100,lh:124},.8*100/k,600);}
 // ¿Cabe en una bola de diámetro 1 con letra k? lib: la parte del radio que queda libre
 function enBola(L,f,lib){var R=lib/2,y=-(2*f+L.n*1.24*f)/2+2*f;
@@ -11075,9 +11079,11 @@ function rotulo(n,vis,ca,E){
   if(n._it&&n.ico&&n._it!==22){n._it=22;n.ico.setAttribute('width',22);n.ico.setAttribute('height',22);}
   // Un nodo abierto escribe su ícono y su nombre en su centro, que queda libre: sus hijos van en el borde
   if(VIAJE&&VIAJE.n===n&&!anc){rotuloViaje(n,vis);return;}
-  if(!anc&&n.forma!=='Campo'&&n.hijos.length&&ca>=0.5){rotuloCentro(n,vis*(2*ca-1));return;}
+  // Los pétalos con pregunta, abiertos o cerrados, guardan su rótulo común mientras no estés dentro de uno (ver tallaFlor)
+  var fl=!anc&&n!==actual&&!(VIAJE&&VIAJE.sn===n)&&!!tallaFlor(n,D,D);
+  if(!anc&&!fl&&n.forma!=='Campo'&&n.hijos.length&&ca>=0.5){rotuloCentro(n,vis*(2*ca-1));return;}
   // Cerrado, el nombre se apaga en la primera mitad del fundido y en la segunda se enciende en el centro
-  var cf=n.hijos.length&&n.forma!=='Campo'?c01(1-2*ca):1-ca;
+  var cf=fl?1:n.hijos.length&&n.forma!=='Campo'?c01(1-2*ca):1-ca;
   // El nombre se lee entero o no está: al cruzar el umbral cambia con un fundido corto (ver latido), nunca se queda a medias
   // Los de una zona, en cuanto estás en ella
   // Y las que viajan por un eje, si el tema escribe su nombre por fuera (nombresFuera): no depende de lo que quepa en la bola
