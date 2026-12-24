@@ -1060,6 +1060,7 @@ html.solo-mapa .mapa{height:100%!important;min-height:0!important}
  ['yo-contorno',['#4A4F57','#3A3209'],'nucleo','Borde de 1 px de las bolas claras que van sobre el campo del núcleo: de noche el campo es amarillo vivo (Sol, lo eligió la usuaria) y el contorno de siempre se pierde en él.'],
  ['nuclido',['#FFFDF8','#28251F'],'nucleo','Centro de la flor: los núclidos, con Z y N. Letra en tinta.'],
  ['estabilidad','#33617A','ramas','Estabilidad: lo que mantiene unido al núcleo. Etiqueta en rotulo-claro.'],
+ ['estabilidad-bola','#2E6BC6','ramas','La bola de Estabilidad, más viva que en los dibujos (allí el azul vivo es el beta menos). Etiqueta en rotulo-claro.'],
  ['estabilidad-hija','#D6E4EC','ramas','Hijos de Estabilidad: pálidos también de noche (los eligió la usuaria). Etiqueta en rotulo-oscuro.'],
  ['estabilidad-claro',['#D6E4EC','#1D3340'],'ramas','En los dibujos de las fichas: el tono suave de su rama. Letra en tinta.'],
  ['modelos','#4FB286','ramas','Modelos nucleares. Etiqueta en rotulo-oscuro.'],
@@ -1078,6 +1079,17 @@ html.solo-mapa .mapa{height:100%!important;min-height:0!important}
  ['gamma-hija','#E4DAF5','modos','Hijos de Emisión gamma: pálidos también de noche (los eligió la usuaria). Etiqueta en rotulo-oscuro.'],
  ['frontera',['#E8CFA8','#5B4631'],'nucleo','El borde del núcleo: radio, fuerza fuerte, barrera de Coulomb y efecto túnel. Etiqueta en tinta.'],
  ['frontera-hija','#F5E6C8','nucleo','Hijos de las cuatro bolas de la frontera: pálidos también de noche (los eligió la usuaria). Etiqueta en rotulo-oscuro.'],
+ ['radio','#2A7C8C','nucleo','Radio nuclear. Etiqueta en rotulo-claro.'],
+ ['radio-hija','#D2E9ED','nucleo','Hijos de Radio nuclear. Etiqueta en rotulo-oscuro.'],
+ ['fuerza','#B04A5A','nucleo','Fuerza fuerte. Etiqueta en rotulo-claro.'],
+ ['fuerza-hija','#F5D8DD','nucleo','Hijos de Fuerza fuerte. Etiqueta en rotulo-oscuro.'],
+ ['barrera','#7A4FC4','nucleo','Barrera de Coulomb. Etiqueta en rotulo-claro.'],
+ ['barrera-hija','#E4DAF5','nucleo','Hijos de Barrera de Coulomb. Etiqueta en rotulo-oscuro.'],
+ ['tunel','#4FB286','nucleo','Efecto túnel. Etiqueta en rotulo-oscuro.'],
+ ['tunel-hija','#D3EFE2','nucleo','Hijos de Efecto túnel. Etiqueta en rotulo-oscuro.'],
+ // Un color en cada eje, solo en las materias: así se distinguen del Yo (lo eligió la usuaria, 2026-12-24)
+ ['eje-dentro',['#1F8A9A','#4FD3DC'],'ejes','El eje de dentro, «Cómo lo sabemos».'],
+ ['eje-fuera',['#6A45C0','#A98BF5'],'ejes','El eje de fuera, «Pruébalo tú», y el aro y la estela de Aplicaciones.'],
  ['inicio','#F2C84B','fuera','Introducción a la física nuclear: por donde se empieza, fuera de todo. Dorado, como la luz del núcleo. Etiqueta en rotulo-oscuro.'],
  ['reacciones',['#B04A5A','#D06A7A'],'fuera','Reacciones nucleares, fuera del núcleo: lo que llega a él, con sus hijos. Es una zona: relleno claro y borde de trazos de este color. Etiqueta en tinta.'],
  ['materia',['#56657A','#8C9AB0'],'fuera','Radiación en la materia, fuera del núcleo: lo que sale de él, con sus hijos. Es una zona: relleno claro y borde de trazos de este color. Etiqueta en tinta.'],
@@ -1085,13 +1097,14 @@ html.solo-mapa .mapa{height:100%!important;min-height:0!important}
  ['cosmos',['#5F56B3','#A29BE8'],'fuera','En el cosmos, fuera del núcleo: de dónde salieron los núcleos. Es una zona, como las otras. Etiqueta en tinta.'],
  ['nucleo-tono',['#A46F1F','#DDA653'],'nucleo','El aro de las aplicaciones de lo que pasa en el núcleo (la carta y el túnel): su campo y su frontera son demasiado claros para un aro.']
   ],
-  gruposColor:[['El núcleo','nucleo'],['Ramas','ramas'],['Modos de desintegración','modos'],['Fuera del núcleo','fuera']],
+  gruposColor:[['El núcleo','nucleo'],['Ramas','ramas'],['Modos de desintegración','modos'],['Fuera del núcleo','fuera'],['Los ejes','ejes']],
   pares:function(par){
     par('tinta',['papel','papel-alto','nuclido','estabilidad-claro','desintegracion-claro','beta-claro','frontera'],4.5);
-    par('rotulo-oscuro',['estabilidad-hija','modelos-hija','medidas-hija','desintegracion-hija','alfa-hija','beta-hija','gamma-hija','frontera-hija','neutron'],4.5);
+    par('rotulo-oscuro',['estabilidad-hija','modelos-hija','medidas-hija','desintegracion-hija','alfa-hija','beta-hija','gamma-hija','frontera-hija','radio-hija','fuerza-hija','barrera-hija','tunel-hija','tunel','neutron'],4.5);
     par('tinta-suave',['papel','papel-alto'],4.5);
     par('rotulo-oscuro',['modelos','medidas','desintegracion','alfa'],4.5);
-    par('rotulo-claro',['estabilidad','beta','gamma'],4.5);
+    par('eje-dentro',['papel'],3);par('eje-fuera',['papel','nuclido'],3);
+    par('rotulo-claro',['radio','fuerza','barrera','estabilidad-bola','estabilidad','beta','gamma'],4.5);
     // El borde de las zonas de fuera tiene que verse sobre el papel
     par('rotulo-oscuro',['inicio'],4.5);par('reacciones',['papel'],3);par('materia',['papel'],3);par('utilidad',['papel'],3);par('cosmos',['papel'],3);
     // Y el aro de las aplicaciones, sobre su disco
@@ -1276,7 +1289,7 @@ html.solo-mapa .mapa{height:100%!important;min-height:0!important}
         // herramienta:'carta': su ficha lleva el botón que abre la carta de núclidos (herramientas/carta.js); dejar apretada la bola, también
         // Va el primero para dibujarse debajo: Estabilidad y Desintegración salen de él, montadas en su borde
         N('nuclidos','Núclidos',{color:'nuclido',rot:'tinta',simbolo:'Z,N',herramienta:'carta'}),
-        N('estabilidad','Estabilidad',{icono:'anchor',color:'estabilidad',rot:'claro',tinte:'estabilidad-hija'},[
+        N('estabilidad','Estabilidad',{icono:'anchor',color:'estabilidad-bola',rot:'claro',tinte:'estabilidad-hija'},[
           N('energia-de-enlace','Energía de enlace',{icono:'link',tinte:'estabilidad-hija'},[
           N('energia-de-separacion','Energía de separación',{icono:'unlink'}),
           N('emparejamiento','Emparejamiento',{icono:'users'})]),
@@ -1309,23 +1322,23 @@ html.solo-mapa .mapa{height:100%!important;min-height:0!important}
           N('ramas','Esquemas de desintegración',{icono:'git-branch'})])]),
         // La frontera, pegada al borde: el tamaño del núcleo, la fuerza que solo llega hasta ahí, la barrera eléctrica que
         // empieza ahí y el efecto túnel, por el que la alfa la cruza sin tener energía para saltarla
-        N('radio-nuclear','Radio nuclear',{icono:'ruler',color:'frontera',rot:'tinta',tinte:'frontera-hija'},[
+        N('radio-nuclear','Radio nuclear',{icono:'ruler',color:'radio',rot:'claro',tinte:'radio-hija'},[
           N('halo','Núcleos con halo',{icono:'circle-dashed'}),
           N('piel-de-neutrones','Piel de neutrones',{icono:'disc'}),
           N('densidad-nuclear','Densidad nuclear',{icono:'circle-dot-dashed'})]),
-        N('fuerza-fuerte','Fuerza fuerte',{icono:'magnet',color:'frontera',rot:'tinta',tinte:'frontera-hija'},[
+        N('fuerza-fuerte','Fuerza fuerte',{icono:'magnet',color:'fuerza',rot:'claro',tinte:'fuerza-hija'},[
           N('deuteron','Deuterón',{icono:'handshake'}),
           N('nucleos-espejo','Núcleos espejo',{icono:'flip-horizontal-2'}),
           N('piones','Piones',{icono:'repeat-2'}),
           N('isospin','Isospín',{icono:'arrow-up-down'}),
           N('quarks','Quarks y gluones',{icono:'triangle'}),
             N('choque-nucleones','Choques entre nucleones',{icono:'chevrons-right-left'})]),
-        N('barrera-de-coulomb','Barrera de Coulomb',{icono:'brick-wall',color:'frontera',rot:'tinta',tinte:'frontera-hija'},[
+        N('barrera-de-coulomb','Barrera de Coulomb',{icono:'brick-wall',color:'barrera',rot:'claro',tinte:'barrera-hija'},[
           N('ventana-de-gamow','Ventana de Gamow',{icono:'door-open'}),
           N('barrera-centrifuga','Barrera centrífuga',{icono:'refresh-cw'}),
           N('emision-de-protones','Emisión de protones',{icono:'log-out'})]),
         // herramienta:'tunel': su ficha abre el simulador del túnel alfa (herramientas/tunel.js); dejar apretada la bola, también
-        N('efecto-tunel','Efecto túnel',{icono:'ghost',color:'frontera',rot:'tinta',herramienta:'tunel',tinte:'frontera-hija'},[
+        N('efecto-tunel','Efecto túnel',{icono:'ghost',color:'tunel',rot:'oscuro',herramienta:'tunel',tinte:'tunel-hija'},[
           N('formar-la-alfa','Formar la alfa',{icono:'blocks'}),
           N('emision-de-cumulos','Emisión de cúmulos',{icono:'package-open'}),
           N('microscopio-de-tunel','Microscopio de túnel',{icono:'scan-line'})])
@@ -1497,7 +1510,7 @@ html.solo-mapa .mapa{height:100%!important;min-height:0!important}
           N('rafagas-de-rayos-x','Ráfagas de rayos X',{icono:'flame'}),N('enfriamiento','Cómo se enfría',{icono:'thermometer'})]),
         N('rayos-cosmicos','Rayos cósmicos',{icono:'rocket'},[
           N('litio-berilio-boro','Litio, berilio y boro',{icono:'hammer'}),N('muones-del-cielo','Muones del cielo',{icono:'cloud-sun'})])]),
-      N('aplicaciones','Aplicaciones',{forma:'Perspectiva',eje:'objetivo',icono:'layout-grid',color:'nuclido',rot:'tinta',tono:'estructura',ang:45,radio:36,flor:true},APPS)
+      N('aplicaciones','Aplicaciones',{forma:'Perspectiva',eje:'objetivo',icono:'layout-grid',color:'nuclido',rot:'tinta',tono:'eje-fuera',ang:45,radio:36,flor:true},APPS)
     ]);
     // Flor del núcleo: [ángulo, distancia, radio] en fracciones del radio del campo. Qué lo mantiene unido, arriba;
     // cómo se rompe, abajo, con α, β y γ saliendo hacia fuera. La flor ocupa 0,9 del campo: las bolitas de fuera de los
@@ -1512,7 +1525,7 @@ html.solo-mapa .mapa{height:100%!important;min-height:0!important}
     // Los dos ejes de fuera del núcleo, con aire entre ellos: el campo mide 200 y lo que viaja, 28 (39 con sus bolitas); la de
     // las aplicaciones, 36. Entre los dos ejes, 60, como en psicología. en: el ángulo donde va su nombre
     var R_OR=258,R_OB=318,R_PE=28;
-    var EJES={sub:{nombre:'Cómo lo sabemos',r:R_OR,estilo:'hilo',en:74},obj:{nombre:'Pruébalo tú',r:R_OB,estilo:'estela',en:-108.4,fuerte:true}};
+    var EJES={sub:{nombre:'Cómo lo sabemos',r:R_OR,estilo:'hilo',en:74,color:'eje-dentro'},obj:{nombre:'Pruébalo tú',r:R_OB,estilo:'estela',en:-108.4,fuerte:true,color:'eje-fuera'}};
     // Quitadas por ahora (la usuaria, 2026-12-21): el tema devuelve vinculos:[]. Para volver a ponerlas, vinculos:VINCULOS.
     // Dos flechas de trazos que avanzan despacio, cruzando el eje: un neutrón entra en el núcleo por la izquierda, sin
     // barrera que lo frene, y la radiación sale por abajo a la derecha, junto a α, β y γ, hacia la materia. Cada una va
@@ -7153,7 +7166,7 @@ function abrir(caja,M){
  ['yo-anillo',['#F3C79B','#FFF6C2'],'campo','Halo del campo al pasar el cursor.'],
  ['yo-contorno',['#4A4F57','#3A3209'],'campo','Borde de 1 px de las bolas claras que van sobre el campo.'],
  ['celula',['#FFFDF8','#28251F'],'campo','Centro de la flor: la célula. Letra en tinta.'],
- ['frontera',['#E8CFA8','#5B4631'],'campo','El borde: lo común a todos los microbios. Etiqueta en tinta.'],
+ ['frontera',['#E8CFA8','#5B4631'],'campo','La placa, en el dibujo del antibiograma. Letra en tinta.'],
  ['frontera-hija','#F5E6C8','campo','Hijos de las bolas del borde. Etiqueta en rotulo-oscuro.'],
  ['hongos','#F08A4B','ramas','Micología. Etiqueta en rotulo-oscuro.'],
  ['hongos-hija','#FBE0CF','ramas','Hijos de Micología. Etiqueta en rotulo-oscuro.'],
@@ -7167,16 +7180,27 @@ function abrir(caja,M){
  ['laboratorio-hija','#E4DAF5','ramas','Hijos del laboratorio. Etiqueta en rotulo-oscuro.'],
  ['historia','#33617A','ramas','Cómo se descubrió, en el eje de dentro. Etiqueta en rotulo-claro.'],
  ['historia-hija','#D6E4EC','ramas','Hijos de Cómo se descubrió. Etiqueta en rotulo-oscuro.'],
+ ['crecimiento','#2A7C8C','campo','Crecimiento. Etiqueta en rotulo-claro.'],
+ ['crecimiento-hija','#D2E9ED','campo','Hijos de Crecimiento. Etiqueta en rotulo-oscuro.'],
+ ['metabolismo','#B04A5A','campo','Metabolismo. Etiqueta en rotulo-claro.'],
+ ['metabolismo-hija','#F5D8DD','campo','Hijos de Metabolismo. Etiqueta en rotulo-oscuro.'],
+ ['genetica','#7A4FC4','campo','Genética. Etiqueta en rotulo-claro.'],
+ ['genetica-hija','#E4DAF5','campo','Hijos de Genética. Etiqueta en rotulo-oscuro.'],
+ ['evolucion','#33617A','campo','Evolución. Etiqueta en rotulo-claro.'],
+ ['evolucion-hija','#D6E4EC','campo','Hijos de Evolución. Etiqueta en rotulo-oscuro.'],
+ // Un color en cada eje, solo en las materias: así se distinguen del Yo (lo eligió la usuaria, 2026-12-24)
+ ['eje-dentro',['#3F8F3F','#9BE06A'],'ejes','El eje de dentro, «Cómo lo sabemos».'],
+ ['eje-fuera',['#C2487F','#FF8FB8'],'ejes','El eje de fuera, «Pruébalo tú», y el aro y la estela de Aplicaciones.'],
  ['inicio','#F2C84B','fuera','Introducción: por donde se empieza. Etiqueta en rotulo-oscuro.'],
  ['salud',['#B04A5A','#D06A7A'],'fuera','Salud, fuera del campo. Es una zona: relleno claro y borde de este color. Etiqueta en tinta.'],
  ['ambiente',['#2A7C8C','#58B0BF'],'fuera','En el ambiente. Es una zona. Etiqueta en tinta.'],
  ['industria',['#5F56B3','#A29BE8'],'fuera','Biotecnología. Es una zona. Etiqueta en tinta.'],
  ['vivos',['#56657A','#8C9AB0'],'fuera','Plantas y animales. Es una zona. Etiqueta en tinta.']
   ],
-  gruposColor:[['El mundo microbiano','campo'],['Ramas','ramas'],['Fuera','fuera']],
+  gruposColor:[['El mundo microbiano','campo'],['Ramas','ramas'],['Fuera','fuera'],['Los ejes','ejes']],
   pares:function(par){
-    par('tinta',['papel','papel-alto','celula','frontera'],4.5);par('tinta-suave',['papel','papel-alto'],4.5);
-    par('rotulo-oscuro',['hongos','virus','protistas','inicio','hongos-hija','bacterias-hija','virus-hija','protistas-hija','laboratorio-hija','historia-hija','frontera-hija'],4.5);
+    par('tinta',['papel','papel-alto','celula','frontera'],4.5);par('rotulo-claro',['crecimiento','metabolismo','genetica','evolucion'],4.5);par('eje-dentro',['papel'],3);par('eje-fuera',['papel','celula'],3);par('tinta-suave',['papel','papel-alto'],4.5);
+    par('rotulo-oscuro',['hongos','virus','protistas','inicio','hongos-hija','bacterias-hija','virus-hija','protistas-hija','laboratorio-hija','historia-hija','frontera-hija','crecimiento-hija','metabolismo-hija','genetica-hija','evolucion-hija'],4.5);
     par('rotulo-claro',['bacterias','laboratorio','historia'],4.5);
     par('salud',['papel'],3);par('ambiente',['papel'],3);par('industria',['papel'],3);par('vivos',['papel'],3);
     par('contorno',['papel'],3);par('yo-contorno',['yo-campo'],3);par('foco',['papel'],3);
@@ -7245,13 +7269,13 @@ function abrir(caja,M){
           N('amebas','Amebas',{icono:'move'}),N('flagelados','Flagelados',{icono:'waves'}),N('ciliados','Ciliados',{icono:'footprints'}),
           N('apicomplejos','Malaria y parientes',{icono:'droplet'}),N('microalgas','Microalgas',{icono:'sun'})]),
         // En el borde, lo que hacen todos
-        N('crecimiento','Crecimiento',{icono:'trending-up',color:'frontera',rot:'tinta',tinte:'frontera-hija',herramienta:'curva'},[
+        N('crecimiento','Crecimiento',{icono:'trending-up',color:'crecimiento',rot:'claro',tinte:'crecimiento-hija',herramienta:'curva'},[
           N('fases','Las cuatro fases',{icono:'chart-spline'}),N('generacion','Tiempo de generación',{icono:'timer'}),N('condiciones','Temperatura, pH y agua',{icono:'thermometer'}),N('oxigeno','Con y sin oxígeno',{icono:'wind'}),N('control','Matar o frenar',{icono:'ban'})]),
-        N('metabolismo','Metabolismo',{icono:'flame',color:'frontera',rot:'tinta',tinte:'frontera-hija'},[
+        N('metabolismo','Metabolismo',{icono:'flame',color:'metabolismo',rot:'claro',tinte:'metabolismo-hija'},[
           N('respiracion','Respirar',{icono:'wind'}),N('fermentacion','Fermentar',{icono:'beer'}),N('quimiolitotrofia','Comer piedras',{icono:'pickaxe'}),N('fototrofia','Vivir de la luz',{icono:'sun'})]),
-        N('genetica','Genética',{icono:'dna',color:'frontera',rot:'tinta',tinte:'frontera-hija'},[
+        N('genetica','Genética',{icono:'dna',color:'genetica',rot:'claro',tinte:'genetica-hija'},[
           N('mutacion','Mutación',{icono:'shuffle'}),N('transformacion','Transformación',{icono:'package-open'}),N('conjugacion','Conjugación',{icono:'link'}),N('transduccion','Transducción',{icono:'send'}),N('operon','El operón',{icono:'lightbulb'}),N('crispr','CRISPR',{icono:'scissors'})]),
-        N('evolucion','Evolución',{icono:'git-fork',color:'frontera',rot:'tinta',tinte:'frontera-hija'},[
+        N('evolucion','Evolución',{icono:'git-fork',color:'evolucion',rot:'claro',tinte:'evolucion-hija'},[
           N('arbol-de-la-vida','El árbol de la vida',{icono:'tree-deciduous'}),N('endosimbiosis','Endosimbiosis',{icono:'merge'}),N('especie-microbiana','¿Qué es una especie?',{icono:'circle-help'})])
       ]),
       N('laboratorio','El laboratorio',{forma:'Perspectiva',icono:'microscope',color:'laboratorio',rot:'claro',tinte:'laboratorio-hija',ang:130},[
@@ -7272,7 +7296,7 @@ function abrir(caja,M){
         N('biorreactor','El biorreactor',{icono:'container'}),N('alimentos','Alimentos fermentados',{icono:'milk'}),N('proteinas-recombinantes','Proteínas recombinantes',{icono:'blocks'}),N('biofertilizantes','Biofertilizantes',{icono:'sprout'}),N('biogas','Biogás',{icono:'fuel'})]),
       zona('plantas-y-animales','Plantas y animales',{icono:'paw-print'},'vivos',VIVOS,[285,-85],[
         N('rhizobium','Rhizobium',{icono:'bean'}),N('fitopatogenos','Enfermedades de plantas',{icono:'wheat'}),N('rumen','El rumen',{icono:'beef'}),N('zoonosis','Zoonosis',{icono:'rat'}),N('una-sola-salud','Una sola salud',{icono:'globe'})]),
-      N('aplicaciones','Aplicaciones',{forma:'Perspectiva',eje:'objetivo',icono:'layout-grid',color:'celula',rot:'tinta',tono:'estructura',ang:45,radio:36,flor:true},APPS)
+      N('aplicaciones','Aplicaciones',{forma:'Perspectiva',eje:'objetivo',icono:'layout-grid',color:'celula',rot:'tinta',tono:'eje-fuera',ang:45,radio:36,flor:true},APPS)
     ]);
     // [ángulo, distancia, radio] en fracciones del campo. Micología, arriba y mayor que las otras tres
     // Las cuatro se montan lo mismo en la célula, un décimo del campo: su distancia es rCentro + su radio − .1 (lo pidió la usuaria, 2026-12-24)
@@ -7280,7 +7304,7 @@ function abrir(caja,M){
       crecimiento:[-138,1,.145],metabolismo:[142,1,.145],genetica:[-42,1,.145],evolucion:[38,1,.145]};
     APPS.forEach(function(n,i){FLOR[n.id]=i<3?[-90+120*i,.28,.2]:[-60+60*(i-3),.72,.2];});
     return {raiz:RAIZ,sj:SJ,rPe:28,flor:FLOR,rCentro:.34,centroAbajo:true,nombresFuera:true,enMedio:true,vinculos:[],
-      ejes:{sub:{nombre:'Cómo lo sabemos',r:258,estilo:'hilo',en:74},obj:{nombre:'Pruébalo tú',r:318,estilo:'estela',en:-108.4,fuerte:true}},
+      ejes:{sub:{nombre:'Cómo lo sabemos',r:258,estilo:'hilo',en:74,color:'eje-dentro'},obj:{nombre:'Pruébalo tú',r:318,estilo:'estela',en:-108.4,fuerte:true,color:'eje-fuera'}},
       sueltas:[{a:9,r:13,txt:'Yo',va:'psicologia',nombre:'Volver al Yo'}],
       cajaRaiz:{x:-31,y:-28,w:1062,h:716},cajaSujeto:{x:SJ.x-352,y:SJ.y-352,w:704,h:704}};
   }
@@ -9232,8 +9256,8 @@ function construir(){
   PZM={};REG=PZM;DECO=[];FLORES=[];
   // Los ejes del tema: el de fuera (continuo y grueso) y el de dentro (con puntos que viajan). Sin ejes, no hay nada que dibujar
   var EO=EJES.obj,ES=EJES.sub,fr=null,orb=null,pts=null,eje=null,ejeO=null,arco=null,arcoO=null;
-  if(EO){fr=sv('circle',{class:'o-objetivo'},capaEst);reg(fr,'objetivo','Eje',EO.nombre,'anillo',['estructura','trazo-objetivo'],RAIZ.id);}
-  if(ES){orb=sv('circle',{class:'o-orbita'},capaEst);reg(orb,'orbita','Órbita',ES.nombre,'anillo',['estructura','trazo-orbita'],RAIZ.id);
+  if(EO){fr=sv('circle',{class:'o-objetivo'},capaEst);if(EO.color)fr.style.stroke='var(--'+EO.color+')';reg(fr,'objetivo','Eje',EO.nombre,'anillo',['estructura','trazo-objetivo'],RAIZ.id);}
+  if(ES){orb=sv('circle',{class:'o-orbita'},capaEst);if(ES.color)orb.style.stroke='var(--'+ES.color+')';reg(orb,'orbita','Órbita',ES.nombre,'anillo',['estructura','trazo-orbita'],RAIZ.id);
     pts=ES.estilo==='hilo'?null:sv('circle',{class:'o-orbita-puntos'},capaEst);if(pts)reg(pts,'orbita','Órbita',ES.nombre,'puntos que viajan',['papel','tiempo-orbita'],RAIZ.id);}
   // El nombre de cada eje viaja con él, escrito sobre un arco (siempre al derecho)
   if(ES){arco=$('eje-arco');if(!arco)arco=sv('path',{id:'eje-arco'},lienzo.querySelector('defs'));
@@ -9246,7 +9270,7 @@ function construir(){
     var dl=Math.min(Math.PI*0.45,st.fs*9/Math.max(Ro,1)),rr=Ro+to/2+4+(arr?0:st.fs*0.78),a1=arr?th-dl:th+dl,a2=arr?th+dl:th-dl;
     a.setAttribute('d','M'+r1(cx+rr*Math.cos(a1))+','+r1(cy+rr*Math.sin(a1))+'A'+r1(rr)+','+r1(rr)+' 0 0 '+(arr?1:0)+' '+r1(cx+rr*Math.cos(a2))+','+r1(cy+rr*Math.sin(a2)));}
   // Cada eje va en su piso y se dibuja en perspectiva (ver eje3); el círculo plano solo se ve antes del primer cuadro
-  G3={sub:ES?eje3('orbita',ES.nombre,['estructura','trazo-orbita','papel','separacion-pisos'],ES.estilo!=='hilo'):null,obj:EO?eje3('objetivo',EO.nombre,['estructura','trazo-objetivo','separacion-pisos'],false,EO.estilo==='estela'&&RAIZ.hijos.some(deApps)?240:120):null};
+  G3={sub:ES?eje3('orbita',ES.nombre,[ES.color||'estructura','trazo-orbita','papel','separacion-pisos'],ES.estilo!=='hilo',120,ES.color):null,obj:EO?eje3('objetivo',EO.nombre,[EO.color||'estructura','trazo-objetivo','separacion-pisos'],false,EO.estilo==='estela'&&RAIZ.hijos.some(deApps)?240:120,EO.color):null};
   if(G3.sub)G3.sub.t=eje;if(G3.obj)G3.obj.t=ejeO;
   var enS=ES&&ES.en!=null?ES.en:ladoNombre('sub',0),enO=EO&&EO.en!=null?EO.en:ladoNombre('obj',1);
   if(ES||EO)DECO.push(function(X,Y,s,ok){
@@ -9270,10 +9294,10 @@ function construir(){
     L.concat(-60,120,60,-120,-30,150,30,-150,0,180).forEach(function(g){var v=Math.min(30,B.reduce(function(x,b){return Math.min(x,Math.abs(angCorto((g-b)*Math.PI/180))*180/Math.PI);},180));if(v>mv+.01){mv=v;m=g;}});return m;}
   [].forEach.call(lienzo.querySelectorAll('defs [id^="eje-arco-x-"]'),function(p){p.remove();});
   EXTRAS.forEach(function(q,i){
-    var e=EJES[q],toks=['estructura','trazo-objetivo','separacion-pisos'],ar=sv('path',{id:'eje-arco-x-'+q},lienzo.querySelector('defs'));
+    var e=EJES[q],toks=[e.color||'estructura','trazo-objetivo','separacion-pisos'],ar=sv('path',{id:'eje-arco-x-'+q},lienzo.querySelector('defs'));
     var t=sv('text',{class:'etiqueta-satelite t-suave o-halo'},capaRot),tx=sv('textPath',{href:'#eje-arco-x-'+q,startOffset:'50%','text-anchor':'middle'},t);tx.textContent=e.nombre;
     reg(t,q,'Eje',e.nombre,'nombre que viaja',['etiqueta-satelite','tinta-suave','papel','tiempo-orbita'],RAIZ.id);
-    G3[q]=eje3(q,e.nombre,toks,false,120);G3[q].t=t;
+    G3[q]=eje3(q,e.nombre,toks,false,120,e.color);G3[q].t=t;
     var en=e.en!=null?e.en:ladoNombre(q,i);
     DECO.push(function(){var e3=!!C3,tr=grosorEje(e,'trazo-objetivo'),th=en*Math.PI/180+RAIZ.fase;
       if(va(t,e3?1:0)&&!arcoEje3(ar,e.r,q,tr,th,SE))va(t,0);
@@ -9781,13 +9805,14 @@ function disco(x,y,h,r){
     disco.top=Math.min(disco.top,y);disco.bot=Math.max(disco.bot,y);disco.l=Math.min(disco.l,x);disco.r=Math.max(disco.r,x);d+=(m?'L':'M')+r1(x)+','+r1(y);});return d+'Z';
 }
 // Un eje en perspectiva: 120 tramos cuyo grosor crece al acercarse, así el eje se vuelve camino (240 si lleva varias estelas,
-// que son cortas y enseñarían los tramos)
-function eje3(id,nombre,toks,puntos,tramos){
-  var g=sv('g',null),ls=[];g.style.display='none';g._a=0;
-  for(var i=0;i<(tramos||120);i++)ls.push(sv('line',{class:'o-eje3'},g));
+// que son cortas y enseñarían los tramos). Con color, el eje es de ese token y no de estructura
+function eje3(id,nombre,toks,puntos,tramos,color){
+  var g=sv('g',null),ls=[],tz=color?'var(--'+color+')':'';g.style.display='none';g._a=0;
+  for(var i=0;i<(tramos||120);i++){var l=sv('line',{class:'o-eje3'},g);if(tz)l.style.stroke=tz;ls.push(l);}
   var p=puntos?sv('path',{class:'o-orbita-puntos'},g):null;
   reg(g,id,id==='orbita'?'Órbita':'Eje',nombre,'en perspectiva, en su piso',toks,RAIZ.id);g.id='eje3-'+id;
-  return {g:g,ls:ls,p:p};
+  // Lo apagado de la estela: con color propio se aclara menos, para que se siga viendo cuál es
+  return {g:g,ls:ls,p:p,tz:tz,fondo:'color-mix(in srgb, '+(tz||'var(--estructura)')+' '+(tz?38:28)+'%, var(--papel))'};
 }
 function grosorEje(e,tok){return e.estilo==='hilo'?Math.min(2,V.num[tok]):V.num[tok];}
 // La estela de un eje: sale de cada bola que viaja por él y se apaga en media vuelta (o antes de la de detrás). Va con colores opacos (mezclados con el
@@ -9814,8 +9839,8 @@ function pintarEje3(E,R,piso,tr,vis,s,es){
       for(var u=0;u<es.length;u++){var de=(((es[u].a-(j+.5)/N*T)%T+T)%T)/es[u].l;if(1-de>f){f=1-de;ce=es[u].c;}}
       // Con varias estelas cortas, a pasos del 4 %: así cambian menos tramos en cada cuadro
       var pa=es.length>1?4:1,qe=pa*Math.round(100/pa*Math.pow(f,1.4)),ke=qe?ce+qe:0;
-      if(l._qe!==ke){l._qe=ke;l.style.stroke='color-mix(in srgb, var(--'+ce+') '+qe+'%, color-mix(in srgb, var(--estructura) 28%, var(--papel)))';}}
-    else if(l._qe!=null){l._qe=null;l.style.stroke='';}
+      if(l._qe!==ke){l._qe=ke;l.style.stroke='color-mix(in srgb, var(--'+ce+') '+qe+'%, '+E.fondo+')';}}
+    else if(l._qe!=null){l._qe=null;l.style.stroke=E.tz;}
     var gr=r1(Math.min(400,(es?2+Math.max(0,tr-2)*(es.length>1?0.5:1)*f:tr)*(a0.k+b0.k)/(2*s)));if(l._gr!==gr){l._gr=gr;l.style.strokeWidth=gr;}}
   if(E.p){var d='',pen=false;for(var m=0;m<=N;m++){var q=P[m];if(!q){pen=false;continue;}d+=(pen?'L':'M')+r1(q.x)+','+r1(q.y);pen=true;}
     E.p.setAttribute('d',d);E.p.style.strokeDashoffset=r1(-((R*s*RAIZ.fase)%9));}
