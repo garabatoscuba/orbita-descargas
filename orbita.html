@@ -8060,7 +8060,7 @@ function radioZona(z,a){var f=(a/(2*Math.PI)%1+1)%1*180,i=Math.floor(f)%180;retu
 function enZona(z,x,y){return !!z.rad&&Math.hypot(x-z.cx,y-z.cy)<radioZona(z,Math.atan2(y-z.cy,x-z.cx));}
 // Lo que miden los hijos de una bola respecto a ella: proporcion-hijo, salvo en una zona, que dice cuánto miden (rHijo)
 // Las de una bola con una simulación dentro son más chicas, para dejarle sitio
-function propHijo(n){return n._zs&&n.rHijo?n.rHijo/n.r:vivoDe(n)?Math.min(.19,V.num['proporcion-hijo']):V.num['proporcion-hijo'];}
+function propHijo(n){return n._zs&&n.rHijo?n.rHijo/n.r:vivoDe(n)?Math.min(.14,V.num['proporcion-hijo']):V.num['proporcion-hijo'];}
 // Una bola quieta de la escena: va en la raíz sin ser el campo ni una perspectiva (física nuclear: las reacciones y la
 // radiación en la materia, fuera del núcleo). Lleva x, y y r; está en el piso del campo y sus hijos miran hacia fuera
 function esQuieta(n){return n.padre===RAIZ&&n.forma!=='Campo'&&!esPersp(n)&&!n._zs&&!n._be;}
@@ -8152,7 +8152,7 @@ function maquetar(){
       var fila=ring.filter(function(h){return !h.cuna;}),corre=0;
       // Las de la fila son de lo consciente: si la última llegara a la cuña al mecerse, la fila entera se corre a la izquierda
       if(fila.length&&fila.length<ring.length)corre=Math.min(0,CUNA[0]*Math.PI/180-Math.asin(Math.min(.95,k*R/d))-MECE-.035+Math.PI/2-(fila.length-1)/2*paso);
-      ring.forEach(function(h){var i=fila.indexOf(h);h.borde=true;h.off0=i<0?CUNA_M+Math.PI/2:(i-(fila.length-1)/2)*paso+corre;if(vivoDe(n))h.off0=ring.indexOf(h)*2*Math.PI/ring.length;h.off=SIT[h.id]&&SIT[h.id].off!=null?SIT[h.id].off:h.off0;h.a0=-Math.PI/2+h.off;h.d=d;h.r=propHijo(n)*R;
+      ring.forEach(function(h){var i=fila.indexOf(h);h.borde=true;h.off0=i<0?CUNA_M+Math.PI/2:(i-(fila.length-1)/2)*paso+corre;var vv=vivoDe(n);if(vv)h.off0=ring.indexOf(h)*2*Math.PI/ring.length;h.off=!vv&&SIT[h.id]&&SIT[h.id].off!=null?SIT[h.id].off:h.off0;h.a0=-Math.PI/2+h.off;h.d=vv?.95*d:d;h.r=propHijo(n)*R;
         // En una zona van montados en su contorno, hacia donde ella dice (mira)
         if(n._zs){h.r=propHijo(n)*R;h.a0=baseBorde(n)+h.off;h.d=radioZona(n._zs,h.a0)+ASOMA*h.r;}
         h.x=n.x+h.d*Math.cos(h.a0);h.y=n.y+h.d*Math.sin(h.a0);});
@@ -8436,7 +8436,7 @@ function construir(){
       // Viajan por el eje: como él, no se apagan al acercarse
       if(C3)ok=1;
       var a=b.a*Math.PI/180+RAIZ.fase,qb=PJ(SJ.x+R_OR*Math.cos(a),SJ.y+R_OR*Math.sin(a),altura('sub')),cx=qb?qb.x:0,cy=qb?qb.y:0,R0=qb?b.r*qb.k*(bn&&bn._rec?bn._rec.s:1):0,R=qb?ladoIcono(2*R0,1.3)/2:0,lz=bn?luce(bn):0;
-      if(bn)R+=V.num['espacio-1']*lz+crece(bn,R);
+      if(bn&&!igual(bn))R+=V.num['espacio-1']*lz+crece(bn,R);
       if(hl&&va(hl,qb&&lz>0.01?ok:0)){hl.setAttribute('cx',r1(cx));hl.setAttribute('cy',r1(cy));hl.setAttribute('r',r1(R+V.num['espacio-2']*lz));hl.style.fillOpacity=(0.36*lz).toFixed(3);}
       if(va(c,qb?ok:0))c.setAttribute('cx',r1(cx)),c.setAttribute('cy',r1(cy)),c.setAttribute('r',r1(R));
       var st=V.tipo['etiqueta-satelite'];
@@ -8689,9 +8689,11 @@ function marcadaAhora(){
 function recoger(){
   var m=marcadaAhora(),J=juntas(m);if(!m&&!J&&!RECOGE.length)return;
   if(m!==REC.m)REC={m:m,c:{}};
-  var G=[],abierta=m&&esDesc(actual,m),aire=m?0.06*m.r:0;
-  var kz=m&&m._D0>0?m._D0/(2*m.r):0,mas=function(n){return kz?V.num['espacio-1']/kz+(n._cat?0:Math.min(0.3*n.r,16/kz)):0;};
-  if(m){G.push([m.ax,m.ay,abierta?m.r+mas(m):m.r*1.3]);if(abierta)m.hijos.forEach(function(h){G.push([h.ax,h.ay,Math.max(h.r*(h.hijos.length?1.25:1),h===actual?h.r+mas(h):0)]);});}
+  var G=[],abierta=m&&esDesc(actual,m),viva=abierta&&!!vivoDe(m),aire=m?(viva?0.09:0.06)*m.r:0;
+  var kz=m&&m._D0>0?m._D0/(2*m.r):0,mas=function(n){return kz&&!igual(n)?V.num['espacio-1']/kz+(n._cat?0:Math.min(0.3*n.r,16/kz)):0;};
+  // Con una simulación dentro, sus bolitas dan la vuelta: cuenta el anillo entero, para que las de fuera no latan a su paso
+  if(viva)G.push([m.ax,m.ay,Math.max.apply(null,m.hijos.map(function(h){return h.d+h.r;}))]);
+  else if(m){G.push([m.ax,m.ay,abierta?m.r+mas(m):m.r*1.3]);if(abierta)m.hijos.forEach(function(h){G.push([h.ax,h.ay,Math.max(h.r*(h.hijos.length?1.25:1),h===actual?h.r+mas(h):0)]);});}
   RAIZ.hijos.concat(CAMPO?CAMPO.hijos:[]).forEach(function(n){
     if(n===RAIZ||n.forma==='Campo'||n._zs)return;
     var z=n._rec,toca=false,cabe=1e9;
@@ -8722,7 +8724,7 @@ function centrar(m,J,G,aire){
   if(c===m){var Q=P.map(function(h){var w=h._rec,X=h.ax+(w?w.tx:0)-c.ax,Y=h.ay+(w?w.ty:0)-c.ay,l=Math.hypot(X,Y)||1e-6;return {h:h,ux:X/l,uy:Y/l,g:l-h.r*(w?w.ts:1)};}),
       lejos=Math.max.apply(null,Q.map(function(k){return k.g;}));
     Q.forEach(function(k){var w=k.h._rec;if(!w||!w.q)return;w.tx+=k.ux*(lejos-k.g);w.ty+=k.uy*(lejos-k.g);});return;}
-  var kz=m&&m._D0>0?m._D0/(2*m.r):0,B=P.map(function(h){var w=h._rec,s=w?w.ts:1;return {h:h,s:s,x:h.ax+(w?w.tx:0),y:h.ay+(w?w.ty:0),r:h===m?h.r+(kz?V.num['espacio-1']/kz+(h._cat?0:Math.min(0.3*h.r,16/kz)):0):h.r*s};});
+  var kz=m&&m._D0>0?m._D0/(2*m.r):0,B=P.map(function(h){var w=h._rec,s=w?w.ts:1;return {h:h,s:s,x:h.ax+(w?w.tx:0),y:h.ay+(w?w.ty:0),r:h===m?h.r+(kz&&!igual(h)?V.num['espacio-1']/kz+(h._cat?0:Math.min(0.3*h.r,16/kz)):0):h.r*s};});
   var x=c.ax,y=c.ay;
   for(var i=0;i<12;i++){var U=B.map(function(b){var ux=x-b.x,uy=y-b.y,l=Math.hypot(ux,uy)||1e-6;return [ux/l,uy/l,l-b.r];}),g=0;
     U.forEach(function(v){g+=v[2]/U.length;});var A=0.05,C=0.05,D=0,e=0,f=0;
@@ -8974,10 +8976,10 @@ function visitar(n,vis,X,Y,s,W,Hh,U,E){
   // Las del borde de la bola por la que se entra a otro mapa se apagan enteras (ver El viaje de un mapa a otro)
   if(VM&&VM.n&&n.padre===VM.n)vis*=VM.hijas;
   // Posición en pantalla: en perspectiva, cada bola suelta en el piso de su capa y lo de dentro en su flor (ver pos3)
-  var q=pos3(n),k=q?q.k:0,h=luce(n),mas=crece(n,n.r*k),R=n.r*k+V.num['espacio-1']*h+mas,cx=q?q.x:-1e4,cy=q?q.y:-1e4,D=2*R;
+  var q=pos3(n),k=q?q.k:0,h=luce(n),hc=igual(n)?0:V.num['espacio-1']*h,mas=crece(n,n.r*k),R=n.r*k+hc+mas,cx=q?q.x:-1e4,cy=q?q.y:-1e4,D=2*R;
   // Mientras la bola que la lleva se abre, crece desde el tamaño de su satélite (ver abajo); y si solo lleva su ícono, mide lo justo
   var fj=q?justa(n,2*n.r*k):1,fe=q&&n._enc<1?n._enc*fj:fj,zr=n._rec;n._fj=zr?fj*zr.s:fj;
-  if(fe<1){if(!n._be){var ep=encogida(cx,cy,n.padre._cx,n.padre._cy,n.r*k,fe);cx=ep[0];cy=ep[1];}mas=crece(n,n.r*k*fe);R=n.r*k*fe+V.num['espacio-1']*h+mas;D=2*R;}
+  if(fe<1){if(!n._be){var ep=encogida(cx,cy,n.padre._cx,n.padre._cy,n.r*k,fe);cx=ep[0];cy=ep[1];}mas=crece(n,n.r*k*fe);R=n.r*k*fe+hc+mas;D=2*R;}
   // Su nombre y su ícono crecen con ella (ver rotulo)
   n._esc=mas>0.05?1+mas/(R-mas):1;
   n._cx=cx;n._cy=cy;n._D=D;n._D0=2*n.r*k/(zr?zr.s:1);
@@ -8996,7 +8998,7 @@ function visitar(n,vis,X,Y,s,W,Hh,U,E){
   if(n.viv&&n===actual)n._cat=1;
   if(n._cav===undefined)n._cav=n._cat;
   var ca=suave(n._cav);
-  if(n.halo&&va(n.halo,vis*h>0.01?1:0)){n.halo.setAttribute('cx',r1(cx));n.halo.setAttribute('cy',r1(cy));n.halo.setAttribute('r',r1(R+V.num['espacio-2']*h));n.halo.style.fillOpacity=(0.36*h).toFixed(3);}
+  if(n.halo&&va(n.halo,vis*h>0.01?1:0)){n.halo.setAttribute('cx',r1(cx));n.halo.setAttribute('cy',r1(cy));n.halo.setAttribute('r',r1(R+(igual(n)?5:V.num['espacio-2'])*h));n.halo.style.fillOpacity=(0.36*h).toFixed(3);}
   // El campo del Yo es un disco tumbado: en perspectiva se dibuja con su contorno proyectado. El círculo se queda (transparente) para no perder el foco
   var dco=n.el3&&C3&&PJ.cam?disco(n.ax,n.ay,altura(n.piso),n.r):null;
   n._dtop=dco?disco.top-cy:null;
@@ -9179,9 +9181,9 @@ function crearVivo(n,el){
 }
 function pintarVivo(n,R){
   n.vivG.setAttribute('transform','translate('+r1(n._cx)+','+r1(n._cy)+')');
-  // Lo que ocupa la mayor de sus bolitas, también cuando crece por estar elegida
-  var m=0;n.hijos.forEach(function(h){var r=h._vc===cuadro||h._D0>0?(h._D0||0)/2*(h._fj||1):0;m=Math.max(m,r+Math.min(.3*r,16));});
-  n.viv.pinta(R,Math.max(.5,1-m/R));
+  // Lo que ocupa la mayor de sus bolitas. Van un poco hacia dentro del borde (.95), para no rozar las bolas de fuera
+  var m=0;n.hijos.forEach(function(h){var r=h._vc===cuadro||h._D0>0?(h._D0||0)/2*(h._fj||1):0;m=Math.max(m,r);});
+  n.viv.pinta(R,Math.max(.5,.95-m/R));
 }
 function pasoVivo(n,dt,mover){
   if(mover&&!acomodando){var q=n._sujeta||(hoverN&&hoverN.padre===n&&(!TACTIL||porTeclado))||performance.now()<(n._espera||0)?0:1;
@@ -9510,7 +9512,7 @@ function rotulo(n,vis,ca,E){
   if(la<0.01&&!(VIAJE&&VIAJE.sn===n))n._lc=null;
   if(n.forma==='Campo'&&n._dtop!=null&&la>0)la*=cedeYo(n,L.n*et.lh,et,e2);
   // Si el nombre solo cabe sin el ícono, el ícono se va según llega el nombre: así la bola nunca se queda vacía
-  var ia=(anc||!n.ico)?0:vis*cf*c01(n.anillo?(D-10)/6:(D-30)/8)*(sinIco?1-c01(la/Math.max(vis*cf,0.001)):1);
+  var ia=(anc||!n.ico)?0:vis*cf*c01(n.anillo?(D-10)/6:igual(n)?(D-20)/8:(D-30)/8)*(sinIco?1-c01(la/Math.max(vis*cf,0.001)):1);
   var ra=n.rombo?(anc?0:vis*(1-ca)*c01((D-24)/8)):0;
   // Un solo nombre: si el cursor está encima y el nombre escrito no se lee entero, se esconde y lo dice la pastilla
   if(bajo===n.el&&la<0.99)la=0;
@@ -9610,11 +9612,13 @@ function objetivo(n){
   if(deApps(n)){var ti=altoTitulo(n,A),ab=bajoVistas(),hu=A.h-ti-ab;s=0.96*Math.min(A.w,hu)/(2*n.r);return {s:s,tx:A.x+A.w/2-n.ax*s,ty:A.y+ti+hu/2-n.ay*s};}
   // Los hijos van en el borde: el encuadre abarca el nodo, sus hijos y los satélites de estos
   var b=n._zs?n._zs.caja.slice():[n.ax-n.r,n.ay-n.r,n.ax+n.r,n.ay+n.r],caja=function(m){b[0]=Math.min(b[0],m.ax-m.r);b[1]=Math.min(b[1],m.ay-m.r);b[2]=Math.max(b[2],m.ax+m.r);b[3]=Math.max(b[3],m.ay+m.r);};
-  n.hijos.forEach(function(h){caja(h);h.hijos.forEach(caja);});
+  // Las de una simulación dan la vuelta: cuenta el anillo entero
+  var giran=vivoDe(n)?[[1,0],[0,1],[-1,0],[0,-1]].map(function(u){var h=n.hijos[0];return {ax:n.ax+u[0]*h.d,ay:n.ay+u[1]*h.d,r:h.r,hijos:[]};}):n.hijos;
+  giran.forEach(function(h){caja(h);h.hijos.forEach(caja);});
   var bw=b[2]-b[0],bh=b[3]-b[1];s=Math.min(0.9*Math.min(A.w/bw,A.h/bh),0.8*Math.min(A.w,A.h)/(2*n.r));
   var tx=A.x+A.w/2-(b[0]+bw/2)*s;
   // En el teléfono, si alguna de dentro cae detrás del interruptor Mapa / Índice, la familia entera se queda entre él y la ficha
-  if(!n._zs&&conFicha(n)&&bajoVistas()&&n.hijos.reduce(function(l,h){return l.concat(h,h.hijos);},[]).some(function(h){var ty=A.y+A.h/2-(b[1]+bh/2)*s,x=h.ax*s+tx,y=h.ay*s+ty,r=h.r*s+4;return y+r>VIS.offsetTop&&x+r>VIS.offsetLeft&&x-r<VIS.offsetLeft+VIS.offsetWidth;})){
+  if(!n._zs&&conFicha(n)&&bajoVistas()&&giran.reduce(function(l,h){return l.concat(h,h.hijos);},[]).some(function(h){var ty=A.y+A.h/2-(b[1]+bh/2)*s,x=h.ax*s+tx,y=h.ay*s+ty,r=h.r*s+4;return y+r>VIS.offsetTop&&x+r>VIS.offsetLeft&&x-r<VIS.offsetLeft+VIS.offsetWidth;})){
     A.y=barra.offsetTop+barra.offsetHeight+Math.round((alto-bajoVistas())*0.5)+18;A.h=Math.max(80,VIS.offsetTop-8-A.y);s=Math.min(0.98*Math.min(A.w/bw,A.h/bh),0.8*Math.min(A.w,A.h)/(2*n.r));tx=A.x+A.w/2-(b[0]+bw/2)*s;}
   if(conFicha(n)&&ancho>=700){var Af=area(),pw=anchoFicha(),Rf=radioFam(n);s=Math.min(s,0.96*(Af.w-G_FICHA-pw)/(2*Rf));Rf*=s;
     tx=Math.max(Af.x+Rf,Af.x+(Af.w-(2*Rf+G_FICHA+pw))/2+Rf)-n.ax*s;}
@@ -9675,7 +9679,7 @@ function poseDe(n,c){
   if(n!==RAIZ&&!n.hijos.length){var L=hojaVista(n);o={x:L.cx,y:L.cy};}else o={x:A.x+A.w/2,y:A.y+A.h/2};
   var F=(v.f?v.f*Math.max(ancho,alto):foco3('ras'))*(v.lente||1),z=v.z;
   // El plano se abre, pero la bola en la que estás sigue abierta: sus hijos miden al menos umbral-contenido
-  if(n!==RAIZ&&n.hijos.length&&n.forma!=='Campo')z=Math.max(z,Math.min(1,1.08*umbralAbre()/(propHijo(n)*2*n.r*c.s)));
+  if(n!==RAIZ&&n.hijos.length&&n.forma!=='Campo')z=Math.max(z,Math.min(1,1.08*umbralAbre()/((vivoDe(n)?(movil()?.195:.17):propHijo(n))*2*n.r*c.s)));
   // Lo social se ve recto, desde arriba y con la cámara justo encima del Yo: el Yo y sus ejes quedan redondos y concéntricos
   if(n===RAIZ){var P=colocar({T:{x:SJ.x,y:SJ.y,h:0},D:F/(c.s*z),F:F,incl:v.incl,yaw:v.yaw,ox:SJ.x*c.s+c.tx,oy:SJ.y*c.s+c.ty+v.dy*A.h});
     if(!cercaRaiz())encajar(P,A);return P;}
@@ -9844,7 +9848,9 @@ function animar3(fin,dur,P,cerca){
 var marcadas=[];
 function luce(n){return Math.max(n._h?suave(n._h):0,n._m?suave(n._m):0);}
 // Lo que crece, en píxeles, si mide R: hasta 16. Abierta no crece: ya se ve grande y lleva a sus hijas en el borde
-function crece(n,R){return n._m&&n.forma!=='Campo'?suave(n._m)*(1-suave(n._cav||0))*Math.min(0.3*R,16):0;}
+// Las bolitas de una simulación, todas del mismo tamaño (lo pidió la usuaria, 2026-12-24): la elegida solo lleva el halo y la negrita
+function igual(n){return !!(n.padre&&n.padre!==RAIZ&&vivoDe(n.padre));}
+function crece(n,R){return n._m&&!igual(n)&&n.forma!=='Campo'?suave(n._m)*(1-suave(n._cav||0))*Math.min(0.3*R,16):0;}
 function actualizarHalos(dt){
   var meta=(hoverN&&!porTeclado&&!inspeccion)?hoverN:null,cambio=false;
   if(meta&&encendidos.indexOf(meta)<0)encendidos.push(meta);
@@ -12120,7 +12126,8 @@ function ponerVertical(){var v=VERT.length>0&&(movil()||alto>1.15*ancho);if(v===
 function redo(v){return Math.round(v);}
 /* Las de dentro */
 function petalo(n){return !!(n.padre&&n.padre.flor&&FLOR[n.id]&&n.id!==n.padre.centro);}
-function esDentro(n){return !!(n&&n.padre&&n.padre!==RAIZ&&(n.borde||petalo(n)));}
+// Las bolitas de una simulación dan la vuelta solas, siempre a la misma distancia: no se cambian de sitio a mano
+function esDentro(n){return !!(n&&n.padre&&n.padre!==RAIZ&&(n.borde&&!vivoDe(n.padre)||petalo(n)));}
 function movible(n){return !!n&&(FUERA.indexOf(n)>=0||esDentro(n));}
 // Las hermanas del borde de P, alrededor de n puesta en el ángulo o: cada una en su sitio (desde: los ángulos de partida) o lo
 // justo más allá para no tocar a la de al lado. Devuelve {id: ángulo}
@@ -12176,7 +12183,7 @@ function ponerSitios(o){if(SIT_PUB&&!ADM)o=Object.assign({},SIT_PUB,o||{});SIT_O
   if(Array.isArray(p)&&isFinite(p[0])&&isFinite(p[1])&&(p.length<4||(+p[2]===redo(n.x0)&&+p[3]===redo(n.y0)))){n.x=+p[0];n.y=+p[1];}
   else{n.x=n.x0;n.y=n.y0;}asentar(n);});ponerPisos(RAIZ.hijos,null);
   SIT={};APARTA=null;for(var id in o||{}){var q=o[id],m=NODOS[id];if(!Array.isArray(q)||!m||!isFinite(q[1]))continue;
-    if(q[0]==='borde'&&m.padre&&+q[2]===m.padre.hijos.length)SIT[id]={off:q[1]*Math.PI/180,n:+q[2]};
+    if(q[0]==='borde'&&m.padre&&!vivoDe(m.padre)&&+q[2]===m.padre.hijos.length)SIT[id]={off:q[1]*Math.PI/180,n:+q[2]};
     else if(q[0]==='campo'&&isFinite(q[2])&&FLOR[id]&&+q[3]===FLOR[id][0]&&+q[4]===FLOR[id][1])SIT[id]={g:+q[1],d:+q[2]};}}
 // El encuadre de la vista de todo. Con las bolas de fuera en el sitio del tema, el del tema. Si se movieron: el núcleo con sus
 // ejes (cajaSujeto, 12 de aire), cada bola de fuera con sus bolitas y sus nombres (1,3 veces su radio y 22 de aire) y cada
