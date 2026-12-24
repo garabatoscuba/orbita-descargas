@@ -164,8 +164,11 @@ svg:focus:not(:focus-visible){outline:none}
 .de-viaje .lienzo{pointer-events:none}
 .de-viaje.llega .mapa{background:var(--viaje-papel)}.de-viaje.llega .fondo circle{fill:var(--polvo,var(--viaje-polvo))}
 .ix-de{margin-left:8px;font-size:.85em;font-weight:400;color:var(--tinta-suave)}
-.o-tramo{fill:none;stroke-width:3px;stroke-linecap:round;pointer-events:none}
-.o-semilla{stroke:var(--papel);cursor:pointer;pointer-events:all}
+.o-cerrada{stroke:var(--papel)!important;stroke-width:1.5px}
+/* Sobre blanco, las claras necesitan su contorno para verse */
+:root[data-theme="light"] .o-cerrada{stroke:var(--contorno)!important}
+@media(prefers-color-scheme:light){:root:not([data-theme="dark"]) .o-cerrada{stroke:var(--contorno)!important}}
+.o-semilla{cursor:pointer;pointer-events:all}
 #pte-aviso{position:fixed;left:50%;bottom:88px;transform:translateX(-50%);z-index:9999;max-width:min(420px,86vw);padding:10px 16px;border-radius:14px;background:var(--papel-alto);color:var(--tinta);border:1px solid var(--hilo);font:500 14px/1.4 var(--font-mapa);text-align:center;box-shadow:0 6px 24px #0004}
 /* La bolita de «Profundizar», en el borde de la bola que lleva a otro mapa: se deja presionada (ver «Profundizar, en la bola») */
 .o-prf{cursor:pointer;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s ease,visibility 0s .25s;touch-action:none}
@@ -1403,7 +1406,7 @@ window.ORBITA_PERSONAS={"epicuro":{"nombre":"Epicuro","tipo":"filosofo","rol":"F
       ]),
       // Fuera, un eje, «Cómo lo sabemos», con
       // las dos maneras de mirar el núcleo, una enfrente de la otra: los modelos (la teoría) y los experimentos (la medida).
-      // Y la bola de las aplicaciones (ver APPS), con su aro. El eje de más afuera es siempre Puentes, del motor (la usuaria, 2026-12-24: «no me cuadra tener 3 ejes»).
+      // Y la bola de las aplicaciones (ver APPS), con su aro. El eje de dentro es siempre Puentes, del motor (la usuaria, 2026-12-24: «no me cuadra tener 3 ejes»).
       N('modelos','Modelos nucleares',{forma:'Perspectiva',icono:'shapes',color:'modelos',rot:'oscuro',tinte:'modelos-hija',ang:-40},[
         N('gota-liquida','Modelo de la gota líquida',{icono:'droplet',herramienta:'gota',tinte:'modelos-hija'},[
           N('fisibilidad','Fisibilidad',{icono:'square-split-vertical'}),
@@ -1580,8 +1583,8 @@ window.ORBITA_PERSONAS={"epicuro":{"nombre":"Epicuro","tipo":"filosofo","rol":"F
       'radio-nuclear':[-140,1,.145],'fuerza-fuerte':[150,1,.145],'barrera-de-coulomb':[-35,1,.145],'efecto-tunel':[35,1,.145]};
     // Las aplicaciones: las tres primeras en medio y las otras nueve alrededor, con el mismo aire entre todas y hasta el borde
     APPS.forEach(function(n,i){FLOR[n.id]=i<3?[-90+120*i,.272,.19]:[-70+40*(i-3),.712,.19];});
-    // El eje de fuera del núcleo: el campo mide 200 y lo que viaja, 28 (las aplicaciones, 34). El siguiente, Puentes, lo pone
-    // el motor 70 más afuera. en: el ángulo donde va su nombre; rastro: dónde nace, en Aplicaciones
+    // El eje de fuera del núcleo: el campo mide 200 y lo que viaja, 28 (las aplicaciones, 34). En este sitio pone Puentes
+    // el motor, y pasa este 70 más afuera. en: el ángulo donde va su nombre; rastro: dónde nace, en Aplicaciones
     var R_OR=272,R_PE=28;
     var EJES={sub:{nombre:'Cómo lo sabemos',r:R_OR,estilo:'estela',rastro:66,en:-90,color:'eje-fuera'}};
     // Quitadas por ahora (la usuaria, 2026-12-21): el tema devuelve vinculos:[]. Para volver a ponerlas, vinculos:VINCULOS.
@@ -7234,9 +7237,9 @@ function abrir(caja,M){
  ['virus-hija','#F6DBEB','ramas','Hijos de Virología. Etiqueta en rotulo-oscuro.'],
  ['protistas','#4FB286','ramas','Protozoos y algas. Etiqueta en rotulo-oscuro.'],
  ['protistas-hija','#D3EFE2','ramas','Hijos de Protozoos y algas. Etiqueta en rotulo-oscuro.'],
- ['laboratorio','#7A4FC4','ramas','El laboratorio, en el eje de dentro. Etiqueta en rotulo-claro.'],
+ ['laboratorio','#7A4FC4','ramas','El laboratorio, en el eje de fuera. Etiqueta en rotulo-claro.'],
  ['laboratorio-hija','#E4DAF5','ramas','Hijos del laboratorio. Etiqueta en rotulo-oscuro.'],
- ['historia','#33617A','ramas','Cómo se descubrió, en el eje de dentro. Etiqueta en rotulo-claro.'],
+ ['historia','#33617A','ramas','Cómo se descubrió, en el eje de fuera. Etiqueta en rotulo-claro.'],
  ['historia-hija','#D6E4EC','ramas','Hijos de Cómo se descubrió. Etiqueta en rotulo-oscuro.'],
  ['crecimiento','#2A7C8C','campo','Crecimiento. Etiqueta en rotulo-claro.'],
  ['crecimiento-hija','#D2E9ED','campo','Hijos de Crecimiento. Etiqueta en rotulo-oscuro.'],
@@ -8838,9 +8841,9 @@ function vivo(g,A){
  ['fisica-hija','#FBE0CF','ramas','Hijos de Química física. Etiqueta en rotulo-oscuro.'],
  ['analitica','#C95FA3','ramas','Química analítica. Etiqueta en rotulo-oscuro.'],
  ['analitica-hija','#F6DBEB','ramas','Hijos de Química analítica. Etiqueta en rotulo-oscuro.'],
- ['laboratorio','#7A4FC4','ramas','El laboratorio, en el eje de dentro. Etiqueta en rotulo-claro.'],
+ ['laboratorio','#7A4FC4','ramas','El laboratorio, en el eje de fuera. Etiqueta en rotulo-claro.'],
  ['laboratorio-hija','#E4DAF5','ramas','Hijos del laboratorio. Etiqueta en rotulo-oscuro.'],
- ['historia','#33617A','ramas','Historia, en el eje de dentro. Etiqueta en rotulo-claro.'],
+ ['historia','#33617A','ramas','Historia, en el eje de fuera. Etiqueta en rotulo-claro.'],
  ['historia-hija','#D6E4EC','ramas','Hijos de Historia. Etiqueta en rotulo-oscuro.'],
  ['enlace','#2A7C8C','campo','El enlace. Etiqueta en rotulo-claro.'],
  ['enlace-hija','#D2E9ED','campo','Hijos de El enlace. Etiqueta en rotulo-oscuro.'],
@@ -10019,8 +10022,8 @@ function abrir(caja,M){
  ['retorica-claro','#D6E4EC','familias','Hijos de la Retórica: Lengua, Discurso y Persuasión. Pálidos también de noche, como en Física nuclear. Etiqueta en rotulo-oscuro.'],
  ['otro',['#2A7C8C','#58B0BF'],'familias','El otro: el color de su borde, de su relleno claro y de sus hijos. Etiqueta en tinta.'],
  ['grupo',['#5F56B3','#A29BE8'],'familias','Sociedad: el color de su borde, de su relleno claro y de sus hijos. Etiqueta en tinta.'],
- ['eje-mirar',['#2E6BC6','#6FA8FF'],'familias','El eje de dentro, «Maneras de mirar», con su rastro.'],
- ['perspectiva','#2E6BC6','familias','Exclusivo de las corrientes que viajan por el eje de dentro: Dialéctica, Ilustración y Complejidad. Etiqueta en rotulo-claro.'],
+ ['eje-mirar',['#2E6BC6','#6FA8FF'],'familias','El eje de fuera, «Maneras de mirar», con su rastro.'],
+ ['perspectiva','#2E6BC6','familias','Exclusivo de las corrientes que viajan por el eje de fuera: Dialéctica, Ilustración y Complejidad. Etiqueta en rotulo-claro.'],
  ['perspectiva-claro','#D5E3F7','familias','Hijos de una perspectiva (por ejemplo Razón, Fe, Progreso y Piedad dentro de Ilustración). Pálidos también de noche, como en Física nuclear. Etiqueta en rotulo-oscuro.']
   ],
   // Los grupos de colores del laboratorio (además de Base, que es del motor)
@@ -10094,19 +10097,19 @@ function abrir(caja,M){
         H('Empatía',{icono:'hand-heart'}),H('Vínculo',{icono:'cable'}),H('Reconocimiento',{icono:'badge-check'}),H('Prejuicio',{icono:'eye-off'})]),
       N('grupo','Sociedad',{forma:'Zona',figura:'zona',icono:'users-round',color:'grupo',rot:'tinta',tinte:'grupo',rHijo:16,mira:-140,arco:48,vertical:[650,752]},[
         H('Familia',{icono:'house'}),H('Roles',{icono:'id-card'}),H('Identidad social',{icono:'flag'}),H('Conformidad',{icono:'footprints'}),H('Normas',{icono:'signpost'})]),
-      // Miedo y Analogías son las bolitas blancas del eje de dentro (ver EN_EJE)
+      // Miedo y Analogías son las bolitas blancas del eje de fuera (ver EN_EJE)
       N('miedo','Miedo',{forma:'Suelta',icono:'ghost',color:'satelite',rot:'tinta'}),
       N('analogias','Analogías',{forma:'Suelta',icono:'equal-approximately',color:'satelite',rot:'tinta'}),
       N('ilustracion','Ilustración',{forma:'Perspectiva',icono:'sun',color:'perspectiva',rot:'claro',tinte:'perspectiva-claro',ang:205},[H('Razón',{icono:'brain-circuit'}),H('Fe',{icono:'sunrise'}),H('Progreso',{icono:'trending-up'}),H('Piedad',{icono:'flower'})]),
       N('dialectica','Dialéctica',{forma:'Perspectiva',icono:'arrow-left-right',color:'perspectiva',rot:'claro',tinte:'perspectiva-claro',ang:335},[H('Tesis',{icono:'circle-plus'}),H('Antítesis',{icono:'circle-minus'}),H('Síntesis',{icono:'git-merge'})]),
       N('complejidad','Complejidad',{forma:'Perspectiva',icono:'infinity',color:'perspectiva',rot:'claro',tinte:'perspectiva-claro',ang:38},[H('Incertidumbre',{icono:'shuffle'}),H('Contexto',{icono:'map'}),H('Recursividad',{icono:'refresh-cw'})])
     ]);
-    var SJ={x:650,y:325},R_OR=228,R_OB=288,R_PE=28;
+    var SJ={x:650,y:325},R_OR=288,R_OB=228,R_PE=28;
     // Flor del Yo (como el original): [ángulo, distancia, radio] en fracciones del radio del campo.
     // La Retórica y las materias van montadas en el borde; sus hijos miran hacia fuera, al hueco entre el Yo y el eje de dentro
     // Las cuatro preguntas, iguales: ni la letra ni la bola dicen que una valga más que otra (lo pidió la usuaria, 2026-12-24)
     var FLOR={conocimiento:[-90,.5,.29],etica:[0,.5,.29],metafisica:[90,.5,.29],estetica:[180,.5,.29],economia:[158,1,.145],retorica:[122,1,.15],'fisica-nuclear':[-132,1,.1],psicologia:[-43,1,.1],microbiologia:[60,1,.1],quimica:[33,1,.1]},R_CENTRO=.27;
-    // Bolitas sueltas del original: Miedo y Analogías, sobre el eje de dentro. Las dos del borde del Yo dejaron su sitio a las de filosofía
+    // Bolitas sueltas del original: Miedo y Analogías, sobre el eje de fuera. Las dos del borde del Yo dejaron su sitio a las de filosofía
     var SUELTAS=[];
     var EN_EJE=[{id:'miedo',nodo:'miedo',nombre:'Miedo',a:250,r:12,borde:'afectividad'},{id:'analogias',nodo:'analogias',nombre:'Analogías',a:100,r:17,borde:'perspectiva'}];
     var CAJA_RAIZ={x:50,y:22,w:902,h:610};
@@ -10118,7 +10121,7 @@ function abrir(caja,M){
     ];
     var P='Una persona',PERSONAS=[[144,420,1.35,P,'grupo'],[194,402,1.35,P,'grupo'],[240,432,1.35,P,'grupo'],[162,476,1.35,P,'grupo'],[216,480,1.35,P,'grupo'],[190,178,1.7,'El otro','otro']];
     var NOMBRE_UNIDAD=['Persona'],UNIDADES=[[0,0,9,'papel-alto']];
-    // Los dos ejes, con el Yo en su centro. Por el de dentro viajan las maneras de mirar; el de fuera es Puentes: las bolas que cada quien
+    // Los dos ejes, con el Yo en su centro. Por el de fuera viajan las maneras de mirar; el de dentro es Puentes: las bolas que cada quien
     // lleva de un mapa a otro, que pone el motor (la usuaria, 2026-12-24)
     var EJES={sub:{nombre:'Maneras de mirar',r:R_OR,estilo:'estela',rastro:335,color:'eje-mirar'},obj:{nombre:'Puentes',r:R_OB,estilo:'hilo',en:-90,fuerte:true}};
     return {raiz:RAIZ,sj:SJ,ejes:EJES,rPe:R_PE,flor:FLOR,rCentro:R_CENTRO,sueltas:SUELTAS,enEje:EN_EJE,
@@ -10201,25 +10204,25 @@ function slug(s){return s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().
 var TEMAS=window.ORBITA_TEMAS||{},TEMA_ID=elegirTema(),DT=TEMAS[TEMA_ID];
 /* ---- Puentes ----
    Un eje que sale en todos los mapas, con las bolas que cada quien pasa a él («Pasar a Puentes», en el menú de una bola): así una idea de una
-   materia está a mano en otra. La bola no se muda: manda su semilla (lo eligió la usuaria, 2026-12-24), un punto del color de su materia. En los demás mapas
+   materia está a mano en otra. La bola no se muda: manda su semilla (lo eligió la usuaria, 2026-12-24), un punto de su mismo color, sin aro ni tramo pintado (la usuaria: «demasiado color»). En los demás mapas
    el punto es una copia de la bola, con lo que lleva dentro, sus fichas y sus colores: crece hasta ser ella al pasar por encima, al tocarlo o al acercarte
    (ver semilla). En su propio mapa no se repite: solo sale su punto, que al tocarlo es ella (PTE_MIAS, ver pintarSemillas).
-   Cada materia tiene su tramo del eje, el mismo en todos los mapas, y dentro van en el orden de su mapa, no en el que se pasaron (pteAngulos). Es siempre el eje de fuera, en línea fina: en el Yo, neutro; en una materia, con su color eje-dentro. El grueso con rastro es el de dentro (lo eligió la usuaria).
+   Cada materia tiene su tramo del eje, el mismo en todos los mapas, y dentro van en el orden de su mapa, no en el que se pasaron (pteAngulos). Es siempre el eje de dentro, en línea fina: en el Yo, neutro; en una materia, con su color eje-dentro. El grueso con rastro es el de fuera (lo eligió la usuaria).
    orbita-puentes: ['<tema>/<bola>', …], en este aparato: hasta PTE_MAX, y PTE_TEMA de una misma materia (lo que cabe en su tramo).
    Una copia lleva _pte:{t,id}, de qué bola es. No sale en la administración ni se mueve, se revisa o se guarda en lo amarillo: eso, en la suya */
-var PTE_MAX=15,PTE_TEMA=5,PTE_PASO=10,PTE_ORDEN=Object.keys(TEMAS).filter(function(t){return TEMAS[t].listo;}),PTE_MIAS=[],PTE_TRAMOS=[],PTE_VIAJE=null;
-// El color de la semilla de cada materia: el de su eje. El Yo, dorado; Psicología, el turquesa, que su rosa se confunde con el de Microbiología
+var PTE_MAX=15,PTE_TEMA=5,PTE_PASO=10,PTE_ORDEN=Object.keys(TEMAS).filter(function(t){return TEMAS[t].listo;}),PTE_MIAS=[],PTE_VIAJE=null;
+// El color de cada materia, en el aro de sus bolas abiertas: el de su eje. El Yo, dorado; Psicología, el turquesa, que su rosa se confunde con el de Microbiología
 function pteTono(t){var k=t==='psicologia'?'eje-dentro':'eje-fuera',d=(TEMAS[t].colores||[]).filter(function(x){return x[0]===k;})[0];return d?d[1]:['#C98A00','#FFD84D'];}
 function pteCentro(t){return -90+(PTE_ORDEN.indexOf(t)+0.5)*360/PTE_ORDEN.length;}
-// L: [{t,o}], o el orden en su mapa. A cada una, su ángulo; y los tramos, un poco más largos que lo que llevan
-function pteAngulos(L){PTE_TRAMOS=[];PTE_ORDEN.forEach(function(t){var s=L.filter(function(x){return x.t===t;}).sort(function(a,b){return a.o-b.o;}),c=pteCentro(t);
-  s.forEach(function(x,i){x.ang=c+(i-(s.length-1)/2)*PTE_PASO;});if(s.length)PTE_TRAMOS.push({t:t,a:c,l:(s.length-1)/2*PTE_PASO+9});});}
+// L: [{t,o}], o el orden en su mapa. A cada una, su ángulo
+function pteAngulos(L){PTE_ORDEN.forEach(function(t){var s=L.filter(function(x){return x.t===t;}).sort(function(a,b){return a.o-b.o;}),c=pteCentro(t);
+  s.forEach(function(x,i){x.ang=c+(i-(s.length-1)/2)*PTE_PASO;});});}
 function pteLista(){var l=[];try{l=JSON.parse(leer('orbita-puentes')||'[]');}catch(e){}if(!Array.isArray(l))l=[];return l.filter(function(x,i){return typeof x==='string'&&l.indexOf(x)===i;});}
 // Lo de dentro lleva también el nombre de la que viaja (en): puede ir a la vez una bola y otra que está dentro de ella
 function pteId(t,id,en){return 'pte--'+t+'--'+(en&&en!==id?en+'--':'')+id;}
 DT=window.ORBITA_ADMIN_DATOS?DT:(function(D0){
   var D={},k;for(k in D0)D[k]=D0[k];
-  D.colores=D0.colores.concat(PTE_ORDEN.map(function(t){return ['semilla-'+t,pteTono(t),'base','En el eje Puentes, las semillas de '+TEMAS[t].nombre+'.'];}));
+  D.colores=D0.colores.concat(PTE_ORDEN.map(function(t){return ['semilla-'+t,pteTono(t),'base','En el eje Puentes, el aro de las bolas de '+TEMAS[t].nombre+'.'];}));
   D.contenido={};for(k in D0.contenido)D.contenido[k]=D0.contenido[k];
   D.figuras={};for(k in D0.figuras||{})D.figuras[k]=D0.figuras[k];
   if(D0.formulas)D.formulas={dibujos:D0.formulas.dibujos.slice(),letras:D0.formulas.letras||''};
@@ -10251,7 +10254,8 @@ DT=window.ORBITA_ADMIN_DATOS?DT:(function(D0){
   pteAngulos(TD);TD.forEach(function(y){if(y.c)y.c.ang=y.ang;});
   D.armar=function(N,H){
     var E=D0.armar(N,H),yo=TEMA_ID==='yo',J=E.ejes=E.ejes||{},R=0,q,c=E.cajaSujeto;
-    if(!yo){for(q in J)R=Math.max(R,J[q].r);R+=70;J.puentes={nombre:'Puentes',r:R,en:-90,estilo:'hilo',fuerte:true};
+    // Puentes va pegado al campo, donde el tema puso su eje, y el de la materia pasa afuera (lo eligió la usuaria, 2026-12-24)
+    if(!yo){for(q in J)R=Math.max(R,J[q].r);q=J.sub.r;J.sub.r=R=R+70;J.puentes={nombre:'Puentes',r:q,en:-90,estilo:'hilo',fuerte:true};
       if(D0.colores.some(function(z){return z[0]==='eje-dentro';}))J.puentes.color='eje-dentro';
       R+=42;if(c&&c.w<2*R)E.cajaSujeto={x:E.sj.x-R,y:E.sj.y-R,w:2*R,h:2*R};
       q=E.cajaRaiz;if(q&&q.h<2*R+12)E.cajaRaiz={x:q.x,y:E.sj.y-R-6,w:q.w,h:2*R+12};}
@@ -10497,7 +10501,7 @@ ponerPisos(RAIZ.hijos,null);
 var EJES=ESC_T.ejes||{},SJ=ESC_T.sj,R_OR=EJES.sub?EJES.sub.r:0,R_OB=EJES.obj?EJES.obj.r:0,R_PE=ESC_T.rPe||28;
 // Los ejes añadidos, además de esos dos, de dentro afuera; y los de fuera de cada cual: R_MAX, el radio del mayor de todos
 var EXTRAS=Object.keys(EJES).filter(function(q){return q!=='sub'&&q!=='obj'&&EJES[q];}).sort(function(a,b){return EJES[a].r-EJES[b].r;});
-var R_MAX=EXTRAS.reduce(function(m,q){return Math.max(m,EJES[q].r);},R_OB||R_OR);
+var R_MAX=EXTRAS.reduce(function(m,q){return Math.max(m,EJES[q].r);},Math.max(R_OB,R_OR));
 function radioRiel(q){return q==='obj'?R_OB:q==='sub'?R_OR:EJES[q].r;}
 function radioPersp(n){return n.radio||R_PE;}
 var FLOR=ESC_T.flor||{},R_CENTRO=ESC_T.rCentro||0.3,CENTRO_ABAJO=!!ESC_T.centroAbajo,NOMBRES_FUERA=!!ESC_T.nombresFuera,SUELTAS=ESC_T.sueltas||[],EN_EJE=EJES.sub&&ESC_T.enEje||[];
@@ -10773,19 +10777,18 @@ function curva(pts){
   return d+'Z';
 }
 
-/* Lo que Puentes lleva además de las bolas de otros mapas: el tramo de cada materia, en su color, y las semillas de este mapa. Una semilla de aquí es su
+/* Lo que Puentes lleva además de las bolas de otros mapas: las semillas de este mapa. Una semilla de aquí es su
    bola: al pasar por encima se enciende la bola, y al tocarla se abre su ficha (data-nodo). Recién pasada, viaja de la bola a su sitio, y al quitarla, vuelve */
 function pintarSemillas(){
   var q='';for(var k in EJES)if(EJES[k].nombre==='Puentes')q=k;if(!q||ADM)return;
   // Van en el grupo de su eje, encima de su línea
-  var gE=G3[q].g,R=radioRiel(q),V0=PTE_VIAJE,t0=0,arcos=PTE_TRAMOS.map(function(x){var p=sv('path',{class:'o-tramo'},gE);p.style.stroke='var(--semilla-'+x.t+')';return {p:p,x:x};});
+  var gE=G3[q].g,R=radioRiel(q),V0=PTE_VIAJE,t0=0;
   function en(g){var a=g*Math.PI/180+RAIZ.fase;return PJ(SJ.x+R*Math.cos(a),SJ.y+R*Math.sin(a),altura(q));}
   var L=PTE_MIAS.filter(function(y){return NODOS[y.id];});if(V0&&!V0.si&&V0.ang!=null&&NODOS[V0.id])L=L.concat([{id:V0.id,ang:V0.ang,nombre:'',ida:true}]);
-  L=L.map(function(y){var c=sv('circle',{class:'o-nodo o-semilla'},gE),t=sv('circle',{class:'o-suelta-toca'},gE);c.style.fill='var(--semilla-'+TEMA_ID+')';
+  L=L.map(function(y){var c=sv('circle',{class:'o-nodo o-app o-semilla o-cerrada'},gE),t=sv('circle',{class:'o-suelta-toca'},gE);c.style.fill='var(--'+NODOS[y.id].color+')';
     if(!y.ida)[c,t].forEach(function(e){e.setAttribute('data-nodo',y.id);e.setAttribute('data-nombre',y.nombre);});else t.remove();return {y:y,c:c,t:y.ida?null:t};});
   DECO.push(function(){
     var ver=C3?1:0,ahora=performance.now(),f=1;
-    arcos.forEach(function(o){if(!va(o.p,ver))return;var d='',pen=false;for(var i=0;i<=16;i++){var z=en(o.x.a+o.x.l*(i/8-1));if(!z){pen=false;continue;}d+=(pen?'L':'M')+r1(z.x)+','+r1(z.y);pen=true;}o.p.setAttribute('d',d||'M0,0');});
     if(V0){if(!t0)t0=ahora;f=reducir?1:c01((ahora-t0-250)/1100);if(f<1)pedir();}
     L.forEach(function(o){var z=en(o.y.ang),n=NODOS[o.y.id],a=ver;if(!z){va(o.c,0);if(o.t)va(o.t,0);return;}
       var x=z.x,y=z.y,r=radioSemilla(28*z.k)+2*luce(n);
@@ -10834,8 +10837,10 @@ function construir(){
     if(G3.obj)pintarEje3(G3.obj,R_OB,'obj',grosorEje(EO,'trazo-objetivo'),e3?1:0,SE,estelaDe('obj'));
   });
   // Los añadidos, igual que el de fuera. Su nombre, arriba o abajo si no hay ahí una bola de las suyas (giran juntos); si la hay, en el primer lado libre
-  function ladoNombre(q,i){var B=RAIZ.hijos.filter(function(n){return esPersp(n)&&rielDe(n)===q;}).map(function(n){return n.ang;}),L=i%2?[90,-90]:[-90,90],m=L[0],mv=-1;
-    L.concat(-60,120,60,-120,-30,150,30,-150,0,180).forEach(function(g){var v=Math.min(30,B.reduce(function(x,b){return Math.min(x,Math.abs(angCorto((g-b)*Math.PI/180))*180/Math.PI);},180));if(v>mv+.01){mv=v;m=g;}});return m;}
+  function ladoNombre(q,i){var B=RAIZ.hijos.filter(function(n){return esPersp(n)&&rielDe(n)===q;}).map(function(n){return n.ang;}),BE=q==='sub'?RAIZ.hijos.filter(function(n){return n._be;}).map(function(n){return n._be.a;}):[],L=i%2?[90,-90]:[-90,90],m=L[0],mv=-1;
+    L.concat(-60,120,60,-120,-30,150,30,-150,0,180).forEach(function(g){var v=Math.min(30,B.reduce(function(x,b){return Math.min(x,Math.abs(angCorto((g-b)*Math.PI/180))*180/Math.PI);},180));
+      // Las bolitas del eje también cuentan, pero son chicas: les basta con menos aire
+      BE.forEach(function(b){v=Math.min(v,12+Math.abs(angCorto((g-b)*Math.PI/180))*180/Math.PI);});if(v>mv+.01){mv=v;m=g;}});return m;}
   [].forEach.call(lienzo.querySelectorAll('defs [id^="eje-arco-x-"]'),function(p){p.remove();});
   EXTRAS.forEach(function(q,i){
     var e=EJES[q],toks=[e.color||'estructura','trazo-objetivo','separacion-pisos'],ar=sv('path',{id:'eje-arco-x-'+q},lienzo.querySelector('defs'));
@@ -11489,14 +11494,13 @@ function ladoIcono(d,q){var m=V.num['bolita-icono']*(q||1);return d<=m?d:m*Math.
 function justa(n,d){return d>0&&(n._be||(n.padre._zs&&!n.hijos.length))?ladoIcono(d,1.3)/d:1;}
 // Una bola de radio r encogida a f veces su tamaño, sin despegarse del borde de la que la lleva (cx, cy): dónde queda su centro
 function encogida(x,y,cx,cy,r,f){var l=Math.hypot(x-cx,y-cy)||1,m=(l-ASOMA*r*(1-f))/l;return [cx+(x-cx)*m,cy+(y-cy)*m];}
-/* La semilla de Puentes: lo que se ve de una bola de otro mapa mientras no la miras. Un punto del color de su materia, del mismo tamaño para todas;
-   crece hasta ser la bola, con sus colores, su ícono y su nombre, al pasar por encima o al marcarla (h) y cuando te acercas (R, lo que mediría).
+/* La semilla de Puentes: lo que se ve de una bola de otro mapa mientras no la miras. Un punto de su mismo color, del mismo tamaño para todas;
+   crece hasta ser la bola, con su ícono y su nombre, al pasar por encima o al marcarla (h) y cuando te acercas (R, lo que mediría).
    n._ab: cuánto está abierta, de 0 a 1 */
 function radioSemilla(R){return Math.max(4.5,Math.min(10,0.3*R));}
 function semilla(n,R,h){
-  var a=n._ab=Math.max(h,c01((R-46)/18)),s=radioSemilla(R),t=Math.max(R,20),r=s+(t-s)*a,p=Math.round(a*20)*5;
-  if(R>t)r=R;n._fj*=r/R;
-  if(n._pq5!==p&&n.el){n._pq5=p;n.el.style.fill=p>=100?(n.textura?'url(#tex-'+n.id+')':'var(--'+n.color+')'):MEZCLA?'color-mix(in srgb, var(--'+n.color+') '+p+'%, var(--'+n.tono+'))':'var(--'+(p>50?n.color:n.tono)+')';}
+  var a=n._ab=Math.max(h,c01((R-46)/18)),s=radioSemilla(R),t=Math.max(R,20),r=s+(t-s)*a;
+  if(R>t)r=R;n._fj*=r/R;n.el.classList.toggle('o-cerrada',a<0.5);
   return r;}
 function visitar(n,vis,X,Y,s,W,Hh,U,E){
   // Las del borde de la bola por la que se entra a otro mapa se apagan enteras (ver El viaje de un mapa a otro)
@@ -12268,7 +12272,7 @@ function encajar(P,A){
     // En el teléfono derecho su nombre va por fuera, encima o debajo: también tiene que caber
     if(enVert&&z._n&&z._n.vertical){var ar=z.cy<SJ.y;pts.push([z.cx,z.caja[ar?1:3]+(ar?-44:44),hs]);}});
   // El eje de fuera (o el de dentro); sin ejes, la caja de la escena
-  var RE=R_OB||R_OR,he=R_OB?ho:hPiso('sub');
+  var RE=Math.max(R_OB,R_OR),he=RE===R_OB?ho:hPiso('sub');
   EXTRAS.forEach(function(q){for(var i=0,r=radioRiel(q);i<24;i++){var a=i/24*2*Math.PI;pts.push([SJ.x+r*Math.cos(a),SJ.y+r*Math.sin(a),hPiso(q)]);}});
   if(RE)for(var i=0;i<24;i++){var a=i/24*2*Math.PI;pts.push([SJ.x+RE*Math.cos(a),SJ.y+RE*Math.sin(a),he]);}
   else if(!EXTRAS.length){var C=CAJA_RAIZ;pts.push([C.x,C.y,0],[C.x+C.w,C.y,0],[C.x,C.y+C.h,0],[C.x+C.w,C.y+C.h,0]);}
@@ -15063,9 +15067,13 @@ function dejarPuentes(n){
   var k=radioRiel(ri)/d,x=SJ.x+(n.x-SJ.x)*k,y=SJ.y+(n.y-SJ.y)*k,oc=FUERA.some(function(h){return h!==n&&Math.hypot(h.x-x,h.y-y)<h.r+n.r+6;});
   n.x=oc?n.x0:x;n.y=oc?n.y0:y;asentar(n);}
 // Las que no estén en o (o cuyo sitio de salida ya no es el del tema) vuelven al sitio que les da el tema
+// Si el tema cambia el radio de un eje, lo que viaja por él sigue saliendo del mismo ángulo: su sitio guardado vale (y dejarPuentes lo lleva a su eje)
+function mismoAngulo(n,p){if(!n._be&&n.forma!=='Perspectiva')return false;
+  return Math.abs(angCorto(Math.atan2(p[3]-SJ.y,p[2]-SJ.x)-Math.atan2(n.y0-SJ.y,n.x0-SJ.x)))<0.02;}
 function ponerSitios(o){if(SIT_PUB&&!ADM)o=Object.assign({},SIT_PUB,o||{});SIT_OTRO={};VERT.forEach(function(n){var k=claveSitio(n,true);if(o&&o[k])SIT_OTRO[k]=o[k];});
   (FUERA||[]).forEach(function(n){var p=o&&o[claveSitio(n)];
-  if(Array.isArray(p)&&isFinite(p[0])&&isFinite(p[1])&&(p.length<4||(+p[2]===redo(n.x0)&&+p[3]===redo(n.y0)))){n.x=+p[0];n.y=+p[1];}
+  if(Array.isArray(p)&&isFinite(p[0])&&isFinite(p[1])&&(p.length<4||(+p[2]===redo(n.x0)&&+p[3]===redo(n.y0))||mismoAngulo(n,p))){n.x=+p[0];n.y=+p[1];
+    if(n._be){var ab=Math.atan2(n.y-SJ.y,n.x-SJ.x);n.x=SJ.x+R_OR*Math.cos(ab);n.y=SJ.y+R_OR*Math.sin(ab);}}
   else{n.x=n.x0;n.y=n.y0;}asentar(n);});(FUERA||[]).forEach(dejarPuentes);ponerPisos(RAIZ.hijos,null);
   SIT={};APARTA=null;for(var id in o||{}){var q=o[id],m=NODOS[id];if(!Array.isArray(q)||!m||!isFinite(q[1]))continue;
     if(q[0]==='borde'&&m.padre&&m.padre!==RAIZ&&!vivoDe(m.padre)&&+q[2]===m.padre.hijos.length)SIT[id]={off:q[1]*Math.PI/180,n:+q[2]};
