@@ -674,6 +674,63 @@ html.arrastrando,html.arrastrando *{cursor:grabbing!important;user-select:none!i
 .mapa.estrecho .vistas{top:auto;right:auto;left:50%;bottom:calc(var(--espacio-4) + env(safe-area-inset-bottom,0px));transform:translateX(-50%)}
 .mapa.estrecho .vistas:has(#v-hoy:not([hidden])){left:min(50%,calc(100% - 186px))}
 .mapa:has(.papelera.ver) .vistas{visibility:hidden}
+/* Caminos: el pie de la ficha, la puerta, la barra, la lista y lo que va sobre el mapa */
+.cam-pie{flex:none;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;padding:10px 16px;border-top:1px solid var(--hilo);font:500 13px/18px var(--font-mapa);color:var(--tinta-suave)}
+.cam-pie[hidden],.cam-bar[hidden],.cam-lis[hidden]{display:none}
+.cam-pie .btn,.cam-puerta .btn,.cam-bar .btn,.cam-lis .btn{height:auto;min-height:36px;padding:6px 14px;white-space:normal;text-align:left;font:500 14px/20px var(--font-mapa);color:var(--tinta);background:var(--papel-alto);border-color:var(--hilo)}
+.cam-pie .btn.primario,.cam-puerta .btn.primario,.cam-bar .btn.primario,.cam-lis .btn.primario{background:var(--tinta);border-color:var(--tinta);color:var(--papel)}
+.cam-puerta{display:none}
+.hoja.cam-abre #h-cuerpo>:not(.cam-puerta){display:none!important}
+.hoja.cam-abre .cam-puerta{display:block;padding-bottom:20px;font-family:var(--font-mapa)}
+.cam-sub{margin:4px 0 10px;font-size:13px;line-height:18px;color:var(--tinta-suave)}
+.cam-pts{display:flex;gap:6px;margin-bottom:16px}
+.cam-pts i{width:28px;height:4px;border-radius:2px;background:var(--hilo)}
+.cam-pts i.si,.cam-seg u{background:#f0b429}
+.hoja .cam-q{margin:0 0 14px;font:600 19px/26px var(--font-mapa);text-wrap:balance;outline:0}
+.hoja .cam-r p{margin:12px 0;font:400 15px/22px var(--font-lectura)}
+.cam-ac{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 6px}
+.cam-bar{position:absolute;z-index:3;left:50%;bottom:20px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;box-sizing:border-box;max-width:calc(100% - 160px);padding:10px 12px 10px 18px;background:var(--papel-alto);border:1px solid var(--hilo);border-radius:20px;font:400 14px/20px var(--font-mapa);color:var(--tinta)}
+.cam-bar .btn{white-space:nowrap}
+.cam-bt{min-width:200px;margin-right:4px}
+.cam-bt b{font-weight:600}
+.mapa:not(.estrecho) .cam-bt b{white-space:nowrap}
+.cam-seg{display:flex;gap:4px;margin-top:6px}
+.cam-seg i{flex:1;height:5px;border-radius:3px;background:var(--hilo);overflow:hidden}
+.cam-seg u{display:block;height:100%}
+.cam-bar .btn[aria-expanded="true"]{background:color-mix(in oklab,var(--tinta) 12%,var(--papel-alto))}
+.cam-quien{display:flex;gap:2px;padding:2px;border:1px solid var(--hilo);border-radius:999px}
+.cam-quien .btn{min-height:32px;padding:4px 10px;border-color:transparent;color:var(--tinta-suave)}
+.cam-quien .btn[aria-pressed="true"]{background:color-mix(in oklab,var(--tinta) 12%,var(--papel-alto));color:var(--tinta);font-weight:600}
+.cam-lis{position:absolute;z-index:3;left:16px;top:76px;width:252px;max-height:calc(100% - 180px);overflow:auto;box-sizing:border-box;padding:16px;background:var(--papel-alto);border:1px solid var(--hilo);border-radius:var(--radio-ficha);font:400 14px/20px var(--font-mapa);color:var(--tinta)}
+.cam-lis h3{margin:0 0 12px;padding-right:40px;font:600 16px/22px var(--font-mapa)}
+.cam-lis ol{list-style:none;margin:0;padding:0}
+.cam-lis li{display:flex;gap:10px;padding:0 0 10px}
+.cam-lis li>i{flex:none;box-sizing:border-box;width:22px;height:22px;border:1px solid var(--tinta-suave);border-radius:50%;font:600 12px/20px var(--font-mapa);text-align:center}
+.cam-lis li>div{flex:1;min-width:0}
+.cam-lis li b{display:block;font-weight:500;line-height:22px}
+.cam-lis li.ahora b{font-weight:600}
+.cam-lis li.ahora>i{background:var(--tinta);border-color:var(--tinta);color:var(--papel)}
+.cam-lis li.hecha>i{background:#f0b429;border-color:transparent;color:#2a2000}
+.cam-lis li.luego{color:var(--tinta-suave)}
+.cam-lb{display:block;width:100%;padding:6px 0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.cam-lb:hover{text-decoration:underline}
+.cam-bar .btn:focus-visible,.cam-lis button:focus-visible,.cam-pie .btn:focus-visible,.cam-puerta .btn:focus-visible{outline:2px solid var(--foco);outline-offset:2px}
+.cam-lis .cam-x{position:absolute;right:10px;top:10px;min-width:36px;justify-content:center;border-color:transparent}
+.cam-g{pointer-events:none}
+.cam-aro{fill:none;stroke:var(--tinta);stroke-width:2.5}
+.cam-n rect{fill:var(--tinta)}
+.cam-n text{fill:var(--papel);font:600 12px/1 var(--font-mapa);text-anchor:middle}
+.cam-n.hecha rect{fill:#f0b429;stroke:var(--papel);stroke-width:1.5}
+.cam-n.hecha text{fill:#2a2000}
+.cam-n.luego rect{fill:var(--papel);stroke:var(--tinta-suave)}
+.cam-n.luego text{fill:var(--tinta-suave)}
+.cam-detras{fill:var(--papel);pointer-events:none}
+.mapa.estrecho #v-camino svg{display:none}
+.mapa.estrecho .vistas:has(#v-camino:not([hidden])){left:min(50%,calc(100% - 186px))}
+.mapa.estrecho .cam-bar{bottom:calc(76px + env(safe-area-inset-bottom,0px));width:calc(100% - 24px);max-width:none;flex-wrap:wrap;padding:12px 14px}
+.mapa.estrecho .cam-bt{flex:1 1 100%;margin:0}
+.mapa.estrecho .cam-lis{left:12px;right:12px;width:auto;top:auto;bottom:calc(76px + env(safe-area-inset-bottom,0px));max-height:60%}
+.mapa.estrecho:has(.cam-bar:not([hidden]),.cam-lis:not([hidden])) .zoom{visibility:hidden}
 /* El índice: todo el contenido en una lista, cada bola dentro de la suya. Tapa el mapa, que se queda quieto debajo; la ficha
    abierta es la misma del mapa, a la derecha (en el teléfono, encima de la lista) */
 .indice{position:absolute;inset:0;z-index:2;overflow:auto;overscroll-behavior:contain;box-sizing:border-box;padding:72px 16px 48px;background:var(--papel);color:var(--tinta);font-family:var(--font-mapa)}
@@ -919,6 +976,10 @@ html.solo-mapa .mapa{height:100%!important;min-height:0!important}
         <div class="op-rev" id="op-rev" hidden><input type="text" class="op-campo" id="op-rev-nombre" placeholder="Tu nombre" aria-label="Tu nombre, como saldrá en las fichas que des por buenas" autocomplete="name" maxlength="80">
           <p class="op-que" id="op-rev-cuenta"></p><div class="op-rev-acc"><button type="button" class="btn mini primario" id="op-rev-copiar">Copiar lo revisado</button><button type="button" class="btn mini" id="op-rev-mandar" hidden>Mandar</button></div>
           <p class="op-que" id="op-rev-aviso" role="status"></p></div>
+        <button type="button" class="op-fila" id="op-progreso" aria-expanded="false" aria-controls="op-prog"><span class="op-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></svg></span><span class="op-txt">Mi progreso<span class="op-que">Llevarlo a otro aparato</span></span></button>
+        <div class="op-rev" id="op-prog" hidden><button type="button" class="btn mini primario" id="op-prog-copiar">Copiar mi progreso</button>
+          <p class="op-que">Pégalo aquí en el otro aparato. Se junta con lo que ya haya: no borra nada.</p><input type="text" class="op-campo" id="op-prog-txt" placeholder="Pega aquí el texto" aria-label="El progreso copiado en otro aparato" autocomplete="off" spellcheck="false"><button type="button" class="btn mini" id="op-prog-traer">Traerlo</button>
+          <p class="op-que" id="op-prog-aviso" role="status"></p></div>
         <div class="op-hilo" aria-hidden="true"></div>
         <button type="button" class="op-fila" id="op-acerca" aria-haspopup="dialog"><span class="op-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></span><span class="op-txt">Acerca de Órbita<span class="op-nota" id="op-nueva" hidden>Hay una versión nueva</span></span></button>
       </div>
@@ -952,6 +1013,7 @@ html.solo-mapa .mapa{height:100%!important;min-height:0!important}
       <div class="vistas" id="vistas" role="group" aria-label="Ver como">
         <button type="button" class="vista" id="v-mapa" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.341 6.484A10 10 0 0 1 10.266 21.85"/><path d="M3.659 17.516A10 10 0 0 1 13.74 2.152"/><circle cx="12" cy="12" r="3"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="19" r="2"/></svg><span>Mapa</span></button>
         <button type="button" class="vista" id="v-indice" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12h-8"/><path d="M21 6H8"/><path d="M21 18h-8"/><path d="M3 6v4c0 1.1.9 2 2 2h3"/><path d="M3 10v6c0 1.1.9 2 2 2h3"/></svg><span>Índice</span></button>
+        <button type="button" class="vista" id="v-camino" aria-pressed="false" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></svg><span>Camino</span><span class="v-n" id="v-camino-n"></span></button>
         <button type="button" class="vista" id="v-hoy" aria-pressed="false" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="m9 16 2 2 4-4"/></svg><span>Hoy<span class="v-largo"> te toca</span></span><span class="v-n" id="v-hoy-n"></span></button>
       </div>
       <div class="aviso-mapa" id="aviso-mapa" role="status"></div>
@@ -4367,6 +4429,65 @@ window.ORBITA_TEMAS["fisica-nuclear"].datos={"fuente":"AME2026 y NUBASE2026 (Ato
     'pared-para-una-fuente dosis-efectiva cuentas-en-el-pico madre-e-hija-juntas';
   Object.keys(P).forEach(function(k){P[k].nivel='medio';});
   FACIL.split(' ').forEach(function(k){P[k].nivel='facil';});EXAMEN.split(' ').forEach(function(k){P[k].nivel='examen';});
+})();
+/* Física nuclear: los caminos. armar.js pone este archivo detrás de practica.js. Ver temas/README.md, «Caminos».
+   En cada pregunta, la primera opción es la buena: el motor las baraja. «ve» es la bola que lo explica.
+   Escritas por Claude: borrador, hasta que las revise un físico. No cambies un id: con él se guarda lo que lleva cada alumno. */
+(function(){
+  var T=window.ORBITA_TEMAS['fisica-nuclear'];
+  T.caminos=[
+  {id:'por-que-se-rompe',titulo:'Por qué un núcleo se rompe',estado:'borrador',paradas:[
+    {id:'quien',titulo:'Quién es un núcleo',bolas:['nuclidos','radio-nuclear'],preguntas:[
+      {id:'quien-1',pregunta:'¿Qué tienen en común todos los isótopos de un elemento?',
+        opciones:['El número de protones','El número de neutrones','La masa'],ve:'nuclidos',
+        porque:'Mismo Z, mismo elemento. Lo que cambia son los neutrones.'},
+      {id:'quien-2',pregunta:'El uranio-238 tiene 92 protones. ¿Cuántos neutrones tiene?',
+        opciones:['146','92','238'],ve:'nuclidos',
+        porque:'A = Z + N, así que N = 238 − 92 = 146.'},
+      {id:'quien-3',pregunta:'Un núcleo tiene ocho veces más nucleones que otro. ¿Cómo es su radio?',
+        opciones:['El doble','Ocho veces mayor','Casi igual'],ve:'radio-nuclear',
+        porque:'El radio crece con la raíz cúbica de A, y la raíz cúbica de 8 es 2.'}]},
+    {id:'union',titulo:'Qué lo mantiene unido',bolas:['fuerza-fuerte','energia-de-enlace'],preguntas:[
+      {id:'union-1',pregunta:'¿Por qué un nucleón de dentro solo siente a sus vecinos?',
+        opciones:['Porque la fuerza fuerte tiene muy corto alcance','Porque la repulsión eléctrica la anula','Porque los nucleones están quietos'],ve:'fuerza-fuerte',
+        porque:'A 3 femtómetros la fuerza fuerte ya casi no existe.'},
+      {id:'union-2',pregunta:'¿Qué es la energía de enlace de un núcleo?',
+        opciones:['La que haría falta para separar todos sus nucleones','La que suelta cada segundo','La de sus electrones'],ve:'energia-de-enlace',
+        porque:'Cuanto mayor es por nucleón, más atado está el núcleo.'},
+      {id:'union-3',pregunta:'¿Dónde están los núcleos más atados, por nucleón?',
+        opciones:['Cerca del hierro y el níquel','En los más ligeros','En los más pesados'],ve:'energia-de-enlace',
+        porque:'Por eso fundir ligeros y partir pesados libera energía.'}]},
+    {id:'estable',titulo:'Cuándo es estable',bolas:['estabilidad','valle-de-estabilidad'],preguntas:[
+      {id:'estable-1',pregunta:'¿Cuándo puede un núcleo cambiar por sí solo?',
+        opciones:['Cuando lo que queda pesa menos que lo que había','Cuando lo que queda pesa más','Cuando se calienta'],ve:'estabilidad',
+        porque:'La masa que falta es la energía que se libera.'},
+      {id:'estable-2',pregunta:'¿Por qué los núcleos pesados necesitan más neutrones que protones?',
+        opciones:['Porque los neutrones unen sin repelerse eléctricamente','Porque los neutrones pesan menos','Porque los protones se escapan'],ve:'valle-de-estabilidad',
+        porque:'La repulsión entre protones crece deprisa, y los neutrones la compensan.'},
+      {id:'estable-3',pregunta:'A un núcleo le sobran neutrones. ¿Qué suele hacer?',
+        opciones:['Convertir un neutrón en protón','Convertir un protón en neutrón','Nada: es estable'],ve:'valle-de-estabilidad',
+        porque:'Es la desintegración beta menos, y lo acerca al valle.'}]},
+    {id:'rompe',titulo:'Cómo se rompe',bolas:['desintegracion','alfa'],preguntas:[
+      {id:'rompe-1',pregunta:'Un núcleo inestable lleva mil años sin desintegrarse. ¿Es más probable que lo haga mañana?',
+        opciones:['No: la probabilidad es la de siempre','Sí: ya le toca','No: ya se ha vuelto estable'],ve:'desintegracion',
+        porque:'Los núcleos no envejecen: cada instante es igual que el anterior.'},
+      {id:'rompe-2',pregunta:'¿Qué parte de una muestra queda después de dos semividas?',
+        opciones:['La cuarta parte','La mitad','Nada'],ve:'desintegracion',
+        porque:'La mitad de la mitad.'},
+      {id:'rompe-3',pregunta:'¿Qué le pasa a un núcleo al emitir una alfa?',
+        opciones:['Z baja en 2 y A en 4','Z sube en 1 y A no cambia','Z y A no cambian'],ve:'alfa',
+        porque:'La alfa se lleva dos protones y dos neutrones.'}]},
+    {id:'tarda',titulo:'Por qué tarda tanto',bolas:['barrera-de-coulomb','efecto-tunel'],preguntas:[
+      {id:'tarda-1',pregunta:'¿Qué le cierra el paso a una alfa que quiere salir?',
+        opciones:['La barrera de Coulomb','Los electrones del átomo','La gravedad'],ve:'barrera-de-coulomb',
+        porque:'Es más alta que la energía que lleva la alfa.'},
+      {id:'tarda-2',pregunta:'Entonces, ¿cómo sale?',
+        opciones:['Por efecto túnel, con una probabilidad muy pequeña','Esperando a tener energía para saltarla','Rompiendo la barrera a golpes'],ve:'efecto-tunel',
+        porque:'Nunca tiene la energía de la cima, pero a veces aparece al otro lado.'},
+      {id:'tarda-3',pregunta:'Si la barrera es más ancha, ¿cómo es la semivida?',
+        opciones:['Muchísimo más larga','Un poco más corta','Igual'],ve:'efecto-tunel',
+        porque:'La probabilidad de cruzar cae como una exponencial.'}]}]}
+  ];
 })();
 /* La base de los simuladores (T.simulador): lo que todos hacen igual. Pone la escena (un canvas) y la columna de los controles,
    lee los colores del mapa, sigue el tamaño y el movimiento, y presta piezas: apartados, fichas para elegir, deslizadores, la
@@ -9085,7 +9206,7 @@ var anillo=sv('circle',{class:'o-foco'},capaEnc);
 function va(e,a){
   if(a<0.01){if(e._a!==0){e.style.display='none';e._a=0;}return false;}
   if(e._a===0||e._a===undefined)e.style.display='';
-  if(e._a!==a){e.style.opacity=a>=0.995?'':a.toFixed(3);e._a=a;}
+  if(e._a!==a){var at=e._at===undefined?a:a*e._at;e.style.opacity=at>=0.995?'':at.toFixed(3);e._a=a;}
   return true;
 }
 var ctx=document.createElement('canvas').getContext('2d'),CACHE={},GEN=0;
@@ -9767,7 +9888,7 @@ function dibujar(){
   }
   if(nb){chip.textContent=nb.t;chip.style.display='block';chip.style.left=r1(nb.x)+'px';chip.style.top=r1(nb.y-V.num['espacio-1'])+'px';}
   else chip.style.display='none';
-  pintarHoy();
+  pintarHoy();atenuar();pintarCamino();
   seguirAP();
   if(hojaVisible&&!anim&&!ARR&&!(IX&&IX.on)&&hojaN)ajustarHoja();
 }
@@ -11307,6 +11428,8 @@ function haceHoy(){
   // Lo resuelto antes de que se guardara el día cuenta como de hace mucho
   var debe=function(x){var h=H[x.p.id];return d-(h.d||0)-PLAZOS[h.c||0];};
   T.filter(function(x){var h=H[x.p.id];return h&&h.bien&&!h.f&&debe(x)>=0;}).sort(function(a,b){return debe(b)-debe(a);}).forEach(function(x){pon(x,'rep');});
+  // Con un camino, lo nuevo lo trae él: aquí solo se repasa
+  if(hayCamino())return {d:d,l:L};
   // Las nuevas: una por familia y vuelta a empezar. La primera familia del tema es la base y va siempre delante; las demás se turnan
   var F=RAIZ.hijos.map(function(n){return n.id;}),g=F.length>1?d%(F.length-1):0;F=F.slice(0,1).concat(F.slice(1+g),F.slice(1,1+g));
   var N={};T.forEach(function(x,i){if(H[x.p.id])return;var f=familia(x.n);(N[f]=N[f]||[]).push({x:x,o:Math.max(0,nv.indexOf(x.p.nivel))*1e6+x.n.nivel*1e4+i});});
@@ -11328,7 +11451,7 @@ function listaHoy(){
 }
 function faltanHoy(){return listaHoy().filter(function(x){return !x.ok;});}
 function cuentaHoy(){
-  var b=$('v-hoy');if(!b)return;b.hidden=!hayHoy()||revisando();if(b.hidden){if(HOY)HOY.on=false;return;}
+  var b=$('v-hoy');if(!b)return;b.hidden=!hayHoy()||revisando()||hayCamino();if(hayCamino()&&hayHoy()){if(HOY&&HOY.on&&!faltanHoy().length)HOY.on=false;camUI();return;}if(b.hidden){if(HOY)HOY.on=false;return;}
   var k=faltanHoy().length;if(!k)HOY.on=false;
   $('v-hoy-n').textContent=k||'✓';b.setAttribute('aria-label',k?'Hoy te toca: '+(k===1?'queda una bola':'quedan '+k+' bolas'):'Hoy te toca: ya está hecho');
   if(typeof marcarVistas==='function'&&IX)marcarVistas();
@@ -11338,13 +11461,13 @@ function porqueHoy(L){var c=function(k){return L.filter(function(x){return x.por
   var s=t.length>1?t.slice(0,-1).join(', ')+' y '+t[t.length-1]:t[0]||'';return s.charAt(0).toUpperCase()+s.slice(1)+'.';}
 // Encender: a la vista de fuera, que es donde se ven todas
 function ponerHoy(){
-  if(!hayHoy())return;cuentaHoy();var L=faltanHoy(),ya=HOY.on;
+  if(!hayHoy())return;cuentaHoy();var L=faltanHoy(),ya=HOY&&HOY.on;
   if(!L.length){tostada('Ya has hecho lo de hoy. Mañana, más.',true);return;}
   if(IX.on)verIndice(false);ponerAcomodo(false);MIO_ON=false;HOY.on=true;marcarVistas();
   verTodo();
-  if(!ya)tostada(porqueHoy(L),true);despertar();pedir();
+  if(!ya)tostada(porqueHoy(L),true);camPie();camUI();despertar();pedir();
 }
-function quitarHoy(){if(MIO_ON||HOY&&HOY.on){MIO_ON=false;if(HOY)HOY.on=false;marcarVistas();despertar();pedir();}}
+function quitarHoy(){if(MIO_ON||HOY&&HOY.on){MIO_ON=false;if(HOY)HOY.on=false;marcarVistas();camPie();camUI();despertar();pedir();}}
 /* ---- Lo mío ----
    En lo amarillo (el campo: el Yo, o el núcleo en una materia) se guarda lo que cada cual quiera tener a mano: lo favorito, lo
    importante, lo que hay que estudiar. Se guarda desde el menú de la bola y, con toda la escena a la vista, un toque en lo amarillo las
@@ -11364,7 +11487,7 @@ function ponerMia(n,si){
 function tocarAmarillo(){
   if(MIO_ON){quitarHoy();return;}
   if(!lasMias().length){tostada(movil()?'Aquí se encenderán las bolas que guardes. En los tres puntos de una ficha: «Guardar en lo amarillo».':'Aquí se encenderán las bolas que guardes. Clic derecho en una: «Guardar en lo amarillo».',true);return;}
-  quitarHoy();MIO_ON=true;verTodo();despertar();pedir();}
+  quitarHoy();MIO_ON=true;camUI();verTodo();despertar();pedir();}
 // Al abrir la ficha de una bola de hoy, por su problema, con números nuevos si ya se había tocado. Solo la primera vez
 function abrirPorHoy(n){
   if(!HOY||!HOY.on)return;faltanHoy().forEach(function(x){if(x.n!==n||x.visto)return;x.visto=true;
@@ -11419,7 +11542,7 @@ function aroBajo(x,y,r,X,Y,R){var D=Math.hypot(X-x,Y-y);if(D>=r+R||D<=Math.abs(r
 // El contorno de una zona, m más afuera
 function contornoZona(n,m){return curva(n._zpP.map(function(q){var l=Math.hypot(q[0]-n._cx,q[1]-n._cy)||1;return [q[0]+(q[0]-n._cx)/l*m,q[1]+(q[1]-n._cy)/l*m];}));}
 function pintarHoy(){
-  var on=MIO_ON||!!(HOY&&HOY.on);if(!LZ)return;
+  var on=MIO_ON||!!(HOY&&HOY.on&&!hayCamino());if(!LZ)return;
   if(!on&&!(LZ.a>0)){if(HG&&HG._v){HG._v=0;HG.style.display='none';}return;}
   if(!HG){HG=sv('g',{class:'o-hoy','aria-hidden':'true'});capaEnc.insertBefore(HG,capaEnc.firstChild);
     HG.velo=sv('path',{class:'o-hoy-velo','fill-rule':'evenodd'},HG);HG.luz=sv('g',null,HG);}
@@ -11441,6 +11564,211 @@ function pintarHoy(){
     if(a.c){if(c.z){var es=c.z.reduce(function(p,q){return q[0]-q[1]>p[0]-p[1]?q:p;});nx=es[0]+c.m*.7;ny=es[1]-c.m*.7;}
       a.c.setAttribute('cx',r1(nx));a.c.setAttribute('cy',r1(ny));a.t.setAttribute('x',r1(nx));a.t.setAttribute('y',r1(ny+4.2));}});
   if(va(HG.velo,LZ.mio?0:1))HG.velo.setAttribute('d',d);
+}
+/* ---- Caminos ----
+   Una ruta por el mapa, si el tema la trae (T.caminos, ver temas/README.md): paradas con unas bolas para leer y unas preguntas para
+   pasar a la siguiente. Lo eligió la usuaria (2026-12-24): una barra abajo dice por dónde vas y «Paradas» abre la lista; el mapa
+   no se apaga, solo se atenúan, una a una, las bolas que aún no tocan (el sol, los ejes, el cielo y el Yo siguen igual), y todas se
+   pueden abrir. Dentro de una bola, ella y lo suyo se ven tal cual.
+   Una parada son pasos seguidos, {b: bola, k: qué de ella}: 'leer' (la ficha), un apartado suyo ('ejemplo'…), 'app' (su simulación) o
+   'p-…' (un problema). En la administración (admin/caminos.js) se arma, y se puede mirar como alumno.
+   Con un camino, «Hoy te toca» no lleva botón: si hay algo que repasar, la barra empieza el día por ahí.
+   Lo que lleva cada uno se guarda en su aparato (orbita-camino-<tema>), por ids: leidas y pasadas con su día y, de cada pregunta,
+   cuándo salió (b) y cuántas veces no (f). «Mi progreso», en Opciones, lo lleva a otro aparato como un texto */
+var CM=null,PUERTA=null,CG=null;
+function hayCamino(){return !!(CM&&!revisando());}
+function camCrea(){return !!ADM;}
+function camAlumno(){return !camCrea()||CM.g.vista==='alumno';}
+function camOn(){return hayCamino()&&CM.g.on!==false;}
+function camEmpieza(){
+  var C=ADM&&DT.cambios&&DT.cambios.camino||DT&&DT.caminos&&DT.caminos[0]||ADM&&{id:'camino',titulo:'',paradas:[]};if(!C)return;
+  CM={C:C,lista:false,k:''};camArma(C.paradas);if(!CM.P.length&&!ADM){CM=null;return;}
+  camLee();
+  CM.barra=hx('div','cam-bar',mapa);CM.caja=hx('nav','cam-lis',mapa);CM.caja.setAttribute('aria-label','Paradas del camino');CM.barra.hidden=CM.caja.hidden=true;
+  [CM.barra,CM.caja].forEach(function(e){['pointerdown','click','wheel'].forEach(function(t){e.addEventListener(t,function(v){v.stopPropagation();},{passive:true});});});
+  CM.pie=hx('div','cam-pie',hoja);CM.puerta=hx('div','cam-puerta',$('h-cuerpo'));CM.pie.hidden=true;
+  new ResizeObserver(function(){if(CM.an!==movil()){CM.an=movil();camUI();}}).observe(mapa);
+  $('v-camino').addEventListener('click',function(){camPon(true);});
+}
+// Las paradas que se recorren: sin lo que ya no está en el mapa ni las preguntas a medio escribir
+function camVale(q){return !!(q.pregunta&&q.opciones&&q.opciones[0]&&q.opciones.filter(Boolean).length>1);}
+function camArma(L){
+  CM.B=[];CM.P=L.map(function(s){var B=[],K=(s.pasos||(s.bolas||[]).map(function(b){return {b:b,k:'leer'};})).filter(function(p){if(!NODOS[p.b])return false;if(B.indexOf(p.b)<0)B.push(p.b);return true;});
+    return {id:s.id,titulo:s.titulo,pasos:K,bolas:B,preguntas:(s.preguntas||[]).filter(camVale)};}).filter(function(s){return s.pasos.length;});
+  CM.P.forEach(function(s,i){s.i=i;s.bolas.forEach(function(id){CM.B.push({n:NODOS[id],i:i});});});}
+/* Lo que se puede poner en un camino de una bola: [clave, nombre] */
+function camPiezasDe(n){var L=[],f=n.ficha,H=herramientaDe(n);if(f){L.push(['leer','Leer la ficha']);(DT.fichaLista||LISTA_FICHA).forEach(function(c){var v=f[c[1]];if(['hijos','rel','fuentes'].indexOf(c[1])<0&&v&&(v.length||v.pasos))L.push([c[1],c[0]]);});}
+  if(H)L.push(['app','Simulación: '+H.nombre]);problemasDe(n).forEach(function(p){L.push(['p-'+p.id,'Problema: '+p.titulo]);});return L.length?L:[['leer','Leer la ficha']];}
+function camNombre(p){var q=camPiezasDe(NODOS[p.b]).filter(function(x){return x[0]===p.k;})[0];return q?q[1]:'Leer la ficha';}
+function camClave(s,p){return s.id+'--'+p.b+'--'+p.k;}
+function camFalta(s){for(var i=0;i<s.pasos.length;i++)if(!CM.m.leidas[camClave(s,s.pasos[i])])return i;return -1;}
+// La parada de ahora, si esta bola es suya
+function camHoy(n){var s=CM&&camOn()&&camAlumno()&&!camFin()&&!(HOY&&HOY.on)&&CM.P[CM.p];return s&&n&&s.bolas.indexOf(n.id)>=0?s:null;}
+// Llevar la ficha abierta a un paso. '?' y el id de una parada: sus preguntas
+function camVePaso(n,k){
+  if(k.charAt(0)==='?'){CM.P.forEach(function(s){if(s.id===k.slice(1))camAbre(s);});return;}
+  var c=$('h-cuerpo');if(k.indexOf('p-')===0){accionPractica(hoja,n,'practicar');accionPractica(hoja,n,'abrir',k.slice(2));c.scrollTop=0;return;}
+  if(problemasBajo(n).length&&estadoPest(n).pest!=='leer')accionPractica(hoja,n,'leer');c.scrollTop=0;if(k==='leer'||k==='app')return;
+  var d=hoja.querySelector('dd[data-campo="'+k+'"]');if(!d)return;var pl=d.querySelector('.h-pleg[aria-expanded="false"]');if(pl)pl.click();var t=d.previousElementSibling||d;c.scrollTop+=t.getBoundingClientRect().top-c.getBoundingClientRect().top-12;
+}
+// Al abrirse una ficha: por el paso que toca, o por el que se pidió desde la lista de la creadora (CM.luego)
+function camAlPaso(n){var l=CM.luego;CM.luego=null;if(hojaN!==n||PUERTA)return;if(l&&l.b===n.id&&!camAlumno()){camVePaso(n,l.k);return;}
+  var s=camHoy(n),i=s?camFalta(s):-1;if(i>=0&&s.pasos[i].b===n.id&&s.pasos[i].k!=='leer')camVePaso(n,s.pasos[i].k);}
+function camLee(){var g=null;try{g=JSON.parse(leer('orbita-camino-'+TEMA_ID)||'null');}catch(e){}if(!g||typeof g!=='object')g={};
+  g.v=1;g.c=g.c||{};var m=g.c[CM.C.id]=g.c[CM.C.id]||{};['leidas','pasadas','preg'].forEach(function(k){if(!m[k]||typeof m[k]!=='object')m[k]={};});CM.g=g;CM.m=m;CM.lista=!!g.lista;camVa();}
+function camGuarda(){guardar('orbita-camino-'+TEMA_ID,JSON.stringify(CM.g));camVa();}
+// La parada de ahora: la primera sin pasar
+function camVa(){var i=0;while(i<CM.P.length&&CM.m.pasadas[CM.P[i].id])i++;CM.p=i;}
+function camFin(){return CM.p>=CM.P.length;}
+function camDe(n){for(var i=0;i<CM.P.length;i++)if(CM.P[i].bolas.indexOf(n.id)>=0)return CM.P[i];return null;}
+function camSig(){if(camFin())return null;var s=CM.P[CM.p],i=camFalta(s);return i<0?null:NODOS[s.pasos[i].b];}
+function camPon(fuera){
+  if(!hayCamino())return;CM.g.on=true;MIO_ON=false;if(HOY)HOY.on=false;camGuarda();if(IX.on)verIndice(false);ponerAcomodo(false);if(fuera)verTodo();camCambia();}
+// Con «Mapa», el mapa libre: todo encendido y sin barra
+function camQuita(){if(!camOn())return;CM.g.on=false;camGuarda();camCambia();}
+function camCambia(){marcarVistas();camPie();camUI();despertar();pedir();}
+function camVe(n){if(IX.on)verIndice(false);if(n!==actual)ir(n,esDesc(actual,n)?'salir':'entrar',null,false);else mostrarHoja(n);}
+// Hecho un paso; la bola cuenta como leída cuando no le queda ninguno en esta parada
+function camHecho(s,p){CM.m.leidas[camClave(s,p)]=diaHoy();if(!s.pasos.some(function(q){return q.b===p.b&&!CM.m.leidas[camClave(s,q)];}))CM.m.leidas[p.b]=diaHoy();camGuarda();}
+// Lo que hay que repasar hoy, sin contar problemas nuevos: esos los trae el camino
+function camRepaso(){return camAlumno()&&hayHoy()?faltanHoy().filter(function(x){return x.por!=='new';}):[];}
+function camBoton(par,t,f,pri){var b=hx('button','btn mini'+(pri?' primario':''),par,t);b.type='button';b.addEventListener('click',function(e){e.stopPropagation();f();});return b;}
+/* Al pie de la ficha: por dónde vas y el paso siguiente */
+function camPie(){
+  if(!CM)return;var P=CM.pie;P.textContent='';P.hidden=!camOn()||!hojaN||hojaN===RAIZ||hojaN.forma==='Campo'||IX.on||!!PUERTA||!!(HOY&&HOY.on);if(P.hidden)return;
+  if(!camAlumno()){P.hidden=true;return;}
+  var n=hojaN,s=camHoy(n)||camDe(n),t=hx('span','cam-pt',P),a=hx('span','cam-pa',P),volver=function(){camPon(true);};
+  if(!s||s.i>CM.p){t.textContent=s?'Esto llega en la parada '+(s.i+1)+'. Puedes leerlo ya.':'Fuera de tu camino. Puedes leerlo igual.';camBoton(a,'Volver al camino',volver);return;}
+  if(s.i<CM.p){t.textContent='Parada '+(s.i+1)+', pasada';camBoton(a,camFin()?'Ver el mapa':'Seguir el camino',volver,true);return;}
+  var i=camFalta(s),p=s.pasos[i];
+  if(i<0){t.textContent='Parada '+(s.i+1)+', leída';camBoton(a,s.preguntas.length?'Ir a las preguntas':'Terminar la parada',function(){camAbre(s);},true);return;}
+  if(p.b!==n.id){t.textContent='Sigue en «'+NODOS[p.b].nombre+'»';camBoton(a,'Ir allí',function(){camVe(NODOS[p.b]);},true);return;}
+  var app=p.k==='app'&&!!herramientaDe(n)&&CM.visto!==camClave(s,p);t.textContent='Paso '+(i+1)+' de '+s.pasos.length+' · '+camNombre(p);
+  if(app)camBoton(a,'Abrir la simulación',function(){CM.visto=camClave(s,p);abrirHerramienta(n);camPie();},true);
+  camBoton(a,'Seguir',function(){camHecho(s,p);var j=camFalta(s);if(j<0)camAbre(s);else if(s.pasos[j].b===n.id){camPie();camVePaso(n,s.pasos[j].k);}else camVe(NODOS[s.pasos[j].b]);},!app);
+}
+/* La puerta: las preguntas de la parada, en la misma ficha. La que no sale vuelve al final, y se dice qué bola la explica */
+function camMezcla(L){L=L.slice();for(var i=L.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),x=L[i];L[i]=L[j];L[j]=x;}return L;}
+function camAbre(s){if(!hojaVisible)return;PUERTA={s:s,n:hojaN,c:s.preguntas.slice(),bien:0};hoja.classList.add('cam-abre');camPie();camPregunta();}
+function camCierra(){if(!PUERTA)return;PUERTA=null;hoja.classList.remove('cam-abre');CM.puerta.textContent='';}
+function camApunta(q,si){if(!camAlumno())return;var h=CM.m.preg[q.id]||(CM.m.preg[q.id]={});if(si){if(!h.b)h.b=diaHoy();}else h.f=(h.f||0)+1;camGuarda();}
+function camPregunta(){
+  var Q=PUERTA,s=Q.s,D=CM.puerta;D.textContent='';$('h-cuerpo').scrollTop=0;
+  hx('p','cam-sub',D,'Parada '+(s.i+1)+' · '+s.titulo+(CM.C.estado==='borrador'?' · preguntas en borrador':''));
+  var pt=hx('div','cam-pts',D);pt.setAttribute('role','img');function cuenta(){pt.setAttribute('aria-label',Q.bien+' de '+s.preguntas.length+' contestadas');}
+  s.preguntas.forEach(function(x,i){hx('i',i<Q.bien?'si':'',pt);});cuenta();
+  if(!Q.c.length){camPasa(s);return;}
+  var q=Q.c[0],h=hx('h3','cam-q',D,q.pregunta),ul=hx('ul','pr-ops',D),pie=hx('div','cam-r',D),ya=false;pie.setAttribute('role','status');h.tabIndex=-1;h.focus({preventScroll:true});
+  var ve=NODOS[q.ve]||NODOS[s.bolas[0]];camMezcla(q.opciones.filter(Boolean)).forEach(function(o){var b=hx('button','pr-op',hx('li',null,ul)),m;b.type='button';hx('span','pr-op-t',b,o);m=hx('span','pr-op-m',b);
+    b.addEventListener('click',function(e){e.stopPropagation();if(ya)return;ya=true;var si=o===q.opciones[0],ac;b.classList.add(si?'ok':'mal');m.textContent=si?'✓':'✗';
+      ul.querySelectorAll('.pr-op').forEach(function(x){x.setAttribute('aria-disabled','true');});Q.c.shift();camApunta(q,si);
+      if(si){Q.bien++;pt.children[Q.bien-1].className='si';cuenta();hx('p',null,pie,q.porque||'Eso es.');ac=hx('div','cam-ac',pie);camBoton(ac,Q.c.length?'Siguiente':'Terminar',camPregunta,true);}
+      else{Q.c.push(q);hx('p',null,pie,'No es esa. Lo explica «'+ve.nombre+'». Esta pregunta vuelve al final.');ac=hx('div','cam-ac',pie);camBoton(ac,'Seguir',camPregunta,true);
+        camBoton(ac,'Volver a leer',function(){var n=ve;camCierra();if(n===hojaN){camPie();$('h-cuerpo').scrollTop=0;}else camVe(n);});}
+      pie.scrollIntoView({block:'nearest'});});});
+}
+function camPasa(s){
+  var D=CM.puerta,ac;
+  if(!camAlumno()){hx('h3','cam-q',D,'Hasta aquí las preguntas de esta parada.');camBoton(hx('div','cam-ac',D),'Volver a la ficha',function(){camCierra();camPie();},true);return;}
+  if(!CM.m.pasadas[s.id])CM.m.pasadas[s.id]=diaHoy();camGuarda();marcarVistas();despertar();
+  hx('h3','cam-q',D,camFin()?'Has terminado el camino.':'Se enciende la parada '+(CM.p+1)+': '+CM.P[CM.p].titulo+'.');
+  camBoton(hx('div','cam-ac',D),camFin()?'Ver el mapa':'Verla en el mapa',function(){camCierra();camPon(true);},true);
+}
+/* La barra y la lista */
+function camSeguir(){
+  var n=camSig();if(n){camVe(n);return;}if(camFin())return;var s=CM.P[CM.p],u=NODOS[s.bolas[s.bolas.length-1]];
+  if(hojaVisible&&hojaN===u){camAbre(s);return;}CM.abre=s;camVe(u);}
+function camSegTxt(){var n=camSig();return n?(Object.keys(CM.m.leidas).length?'Seguir: ':'Empezar: ')+n.nombre:CM.P[CM.p].preguntas.length?'Responder las preguntas':'Terminar la parada';}
+function camLista(si){CM.lista=CM.g.lista=si;camGuarda();camUI();pedir();}
+function camUI(){
+  if(!CM)return;var lib=camOn()&&!IX.on&&!hojaVisible&&!(HOY&&HOY.on)&&!acomodando&&!MIO_ON&&!heAbierta,al=camAlumno(),B=CM.barra,L=CM.caja,m=movil();
+  B.hidden=!lib||m&&CM.lista;L.hidden=!lib||!CM.lista;B.textContent=L.textContent='';
+  if(!B.hidden){var i=hx('div','cam-bt',B),rp=al&&!camFin()?camRepaso():[];hx('b',null,i,!al||camFin()?CM.C.titulo+(al?': terminado':''):'Parada '+(CM.p+1)+' de '+CM.P.length+' · '+CM.P[CM.p].titulo);
+    if(al){var g=hx('div','cam-seg',i);CM.P.forEach(function(s){var k=s.i<CM.p?1:s.i>CM.p?0:s.pasos.filter(function(p){return CM.m.leidas[camClave(s,p)];}).length/(s.pasos.length+1);hx('u',null,hx('i',null,g)).style.width=k*100+'%';});}
+    if(camCrea()){var v=hx('div','cam-quien',B);v.setAttribute('role','group');v.setAttribute('aria-label','Quién mira');[['creadora','Creadora'],['alumno','Alumno']].forEach(function(o){
+      var b=camBoton(v,o[1],function(){camCierra();CM.g.vista=o[0];camGuarda();camCambia();});b.setAttribute('aria-pressed',(al?'alumno':'creadora')===o[0]?'true':'false');});}
+    var pb=camBoton(B,'Paradas',function(){camLista(!CM.lista);});pb.setAttribute('aria-expanded',CM.lista?'true':'false');
+    if(rp.length)camBoton(B,rp.length===1?'Repasar una':'Repasar '+rp.length,ponerHoy);
+    if(al&&!camFin())camBoton(B,camSegTxt(),camSeguir,true);}
+  if(!L.hidden){hx('h3',null,L,CM.C.titulo);var x=camBoton(L,'✕',function(){camLista(false);});x.className+=' cam-x';x.setAttribute('aria-label','Cerrar la lista');
+    var ol=hx('ol',null,L);CM.P.forEach(function(s){var e=!al||s.i===CM.p?'ahora':s.i<CM.p?'hecha':'luego',li=hx('li',e,ol),d;hx('i',null,li,e==='hecha'?'✓':s.i+1);d=hx('div',null,li);hx('b',null,d,s.titulo);
+      if(e==='ahora')s.bolas.forEach(function(id){var b=hx('button','cam-lb',d,(al&&CM.m.leidas[id]?'✓ ':'')+NODOS[id].nombre);b.type='button';b.addEventListener('click',function(){camVe(NODOS[id]);});});});
+    if(al&&m&&!camFin())camBoton(L,camSegTxt(),camSeguir,true);
+    if(camCrea()&&al)camBoton(L,'Empezar de cero',function(){CM.g.c[CM.C.id]={};camGuarda();camLee();camCambia();});}
+}
+/* Atenuar: cada bola lleva cuánto (n._at, de 0,3 a 1) y llega poco a poco. Sus piezas lo llevan en _at y va() lo aplica al pintarlas */
+function camApaga(n){
+  if(!camOn()||IX.on||MIO_ON||acomodando||n===RAIZ||n.forma==='Campo'||n.va)return false;
+  var hoy=HOY&&HOY.on;if(!hoy&&(!camAlumno()||camFin()))return false;
+  if(actual!==RAIZ&&actual.forma!=='Campo'&&(esDesc(n,actual)||esDesc(actual,n)))return false;
+  if(hoy)return !faltanHoy().some(function(x){return esDesc(x.n,n);});
+  var luego=false,suya=false,B=CM.B;
+  for(var i=0;i<B.length;i++){if(esDesc(B[i].n,n)){if(B[i].i<=CM.p)return false;luego=true;}else if(B[i].i<=CM.p&&esDesc(n,B[i].n))suya=true;}
+  return luego||!suya;
+}
+function camPiezas(n){var L=[];function mete(o,no){for(var k in o){var v=o[k];if(v instanceof SVGElement&&no.indexOf(k)<0&&L.indexOf(v)<0)L.push(v);}}
+  mete(n,['halo','el3','_som','_tapa']);if(n.fl)mete(n.fl,['halo']);if(n._zs)mete(n._zs,[]);if(n._be){L.push(n._be._c);mete(n._be._c,[]);mete(n._be,[]);}
+  // Lo que va dentro de otra pieza ya se atenúa con ella
+  return L.filter(function(e){return !e.contains(lienzo)&&!L.some(function(o){return o!==e&&o.contains(e);});});}
+function camPinta1(L,at){L.forEach(function(e){if(e._at===at)return;e._at=at;if(e._a===undefined)e.style.opacity=at<1?at:'';else if(e._a>0)e.style.opacity=e._a*at>=0.995?'':(e._a*at).toFixed(3);});}
+function camPaso(o,si){var q=si?0.3:1,v=o._at===undefined?1:o._at;if(v===q)return false;v+=(q-v)*0.18;if(Math.abs(q-v)<0.01)v=q;else CM.anda=true;o._at=v;return true;}
+function atenuar(){
+  if(!CM)return;var k=[camOn(),IX.on,MIO_ON,acomodando,actual.id,CM.p,camAlumno(),HOY&&HOY.on?faltanHoy().map(function(x){return x.n.id;}).join():''].join('|');
+  if(k!==CM.k){CM.k=k;CM.off={};LISTA.forEach(function(n){if(camApaga(n))CM.off[n.id]=1;});}
+  CM.anda=false;
+  LISTA.forEach(function(n){var o=!!CM.off[n.id];
+    if(o||n._at<1){camPaso(n,o);camPinta1(camPiezas(n),n._at);if(n._at===1)n._at=undefined;}
+    // Las bolitas de lejos las lleva su madre, pero se atenúan según de quién son
+    if(n.satEls)n.satEls.forEach(function(q,i){var h=n.sats[i]&&n.sats[i].h,a=h&&!!CM.off[h.id];if(!h||!a&&!(q._at<1))return;camPaso(q,a);var L=[];for(var j in q)if(q[j] instanceof SVGElement)L.push(q[j]);camPinta1(L,q._at);if(q._at===1)q._at=undefined;});});
+  // Detrás de las que viajan por un eje, un disco del color del cielo: si no, se vería la línea a través
+  RAIZ.hijos.forEach(function(n){if(n._zs||n._be||n.forma==='Campo'||!n.el||!n.el.parentNode)return;var o=n._at<1&&n._vc===cuadro&&n._vis>0.05,b=n._tapa;
+    if(!o){if(b)b.style.display='none';return;}if(!b)b=n._tapa=sv('circle',{class:'cam-detras'},n.el.parentNode);if(b.nextSibling!==n.el)n.el.parentNode.insertBefore(b,n.el);
+    b.style.display='';b.style.opacity=Math.min(1,n._vis).toFixed(3);b.setAttribute('cx',r1(n._cx));b.setAttribute('cy',r1(n._cy));b.setAttribute('r',r1(n._D/2));});
+  if(CM.anda)pedir();
+}
+// La bola que se ve de las que llevan a esta, o ninguna
+function camVista(n){for(var m=n;m&&m!==RAIZ;m=m.padre)if(m._vc===cuadro&&m._vis>0.5&&m._D>12&&m._cx+m._D/2>0&&m._cx-m._D/2<ancho&&m._cy+m._D/2>0&&m._cy-m._D/2<alto)return m!==n&&m._cat?null:m;return null;}
+/* Encima del mapa: el aro de lo de ahora, las marcas de lo pasado, los números con la lista abierta o en la vista de creadora */
+function pintarCamino(){
+  if(!CM)return;var ve=camOn()&&!anim&&!acomodando&&!MIO_ON&&!IX.on&&(actual===RAIZ||actual.forma==='Campo');
+  if(!CG){if(!ve)return;CG=sv('g',{class:'cam-g','aria-hidden':'true'},capaEnc);}
+  CG.style.display=ve?'':'none';if(!ve)return;CG.textContent='';
+  var al=camAlumno(),ce=CAMPO&&NODOS[CAMPO.centro],cv=ce&&ce._vc===cuadro,he={};
+  function aro(n){var m=camVista(n);if(!m||he[m.id])return;he[m.id]=1;var r=m._D/2+5;sv('path',{class:'cam-aro',d:m!==ce&&cv?aroBajo(m._cx,m._cy,r,ce._cx,ce._cy,ce._D/2):redondo(m._cx,m._cy,r)},CG);}
+  if(HOY&&HOY.on){faltanHoy().forEach(function(x){aro(x.n);});return;}
+  var mk={};CM.B.forEach(function(q){var m=camVista(q.n);if(!m)return;var a=mk[m.id]||(mk[m.id]={m:m,s:[]});if(a.s.indexOf(q.i)<0)a.s.push(q.i);});
+  if(al&&!camFin())CM.P[CM.p].bolas.forEach(function(id){aro(NODOS[id]);});
+  for(var k in mk){var q=mk[k],m=q.m,hecho=al&&q.s.every(function(z){return z<CM.p;}),luego=al&&q.s.every(function(z){return z>CM.p;});if(al&&!CM.lista&&!hecho)continue;
+    var tx=hecho?'✓':q.s.map(function(z){return z+1;}).join('·'),w=Math.max(20,10+tx.length*7),g=sv('g',{class:'cam-n'+(hecho?' hecha':luego?' luego':''),transform:'translate('+r1(m._cx+m._D*.36)+','+r1(m._cy-m._D*.36)+')'},CG);
+    sv('rect',{x:-w/2,y:-10,width:w,height:20,rx:10},g);sv('text',{y:4.2},g).textContent=tx;}
+}
+/* ---- Mi progreso ----
+   Lo que lleva cada uno (caminos, Practicar y lo guardado en lo amarillo, de todos los temas) como un texto, para pasarlo a otro aparato
+   sin cuentas ni internet. Al traerlo se junta con lo que ya hay: nunca borra nada */
+var PG_MARCA='ORBITA1.';
+function textoProgreso(){var o={v:1,t:{}};for(var id in TEMAS){var x={};['camino','practica','mio'].forEach(function(k){try{var q=JSON.parse(leer('orbita-'+k+'-'+id)||'null');if(q)x[k]=q;}catch(e){}});if(x.camino)x.camino={v:1,c:x.camino.c};if(Object.keys(x).length)o.t[id]=x;}
+  var b=new TextEncoder().encode(JSON.stringify(o)),s='';b.forEach(function(c){s+=String.fromCharCode(c);});return PG_MARCA+btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
+function esObj(o){return !!o&&typeof o==='object'&&!Array.isArray(o);}
+function esId(k){return /^[\w-]{1,80}$/.test(k)&&['__proto__','constructor','prototype'].indexOf(k)<0;}
+function num(x){return typeof x==='number'&&isFinite(x)&&x>=0?Math.floor(x):undefined;}
+function traerProgreso(txt){
+  var i=txt.indexOf(PG_MARCA),o;if(i<0)return false;
+  try{var s=atob(txt.slice(i+PG_MARCA.length).replace(/\s+/g,'').replace(/-/g,'+').replace(/_/g,'/'));o=JSON.parse(new TextDecoder().decode(Uint8Array.from(s,function(c){return c.charCodeAt(0);})));}catch(e){return false;}
+  if(!esObj(o)||o.v!==1||!esObj(o.t))return false;
+  function mio(k,id,d){try{var q=JSON.parse(leer('orbita-'+k+'-'+id)||'null');return q||d;}catch(e){return d;}}
+  // Lo primero que pasó es lo que cuenta: el día menor
+  function dias(A,B){if(esObj(B))for(var k in B){var d=num(B[k]);if(esId(k)&&d!==undefined)A[k]=A[k]?Math.min(A[k],d):d;}return A;}
+  for(var id in o.t){if(!TEMAS[id]||!esObj(o.t[id]))continue;var x=o.t[id],k;
+    if(esObj(x.camino)&&esObj(x.camino.c)){var g=mio('camino',id,{v:1});g.c=g.c||{};for(var c in x.camino.c){var n=x.camino.c[c];if(!esId(c)||!esObj(n))continue;var m=g.c[c]=g.c[c]||{};
+        m.leidas=dias(m.leidas||{},n.leidas);m.pasadas=dias(m.pasadas||{},n.pasadas);m.preg=m.preg||{};
+        if(esObj(n.preg))for(k in n.preg)if(esId(k)&&esObj(n.preg[k])){var h=m.preg[k]=m.preg[k]||{},b=num(n.preg[k].b),f=num(n.preg[k].f);if(b)h.b=h.b?Math.min(h.b,b):b;if(f)h.f=Math.max(h.f||0,f);}}
+      guardar('orbita-camino-'+id,JSON.stringify(g));}
+    // De cada problema, lo del aparato que lo hizo más tarde
+    if(esObj(x.practica)){var H=mio('practica',id,{});for(k in x.practica){var e=x.practica[k];if(!esId(k)||!esObj(e))continue;var z={};['bien','d','c','f'].forEach(function(q){var y=num(e[q]);if(y!==undefined)z[q]=y;});
+        var y=H[k],u=function(q){return q?Math.max(q.d||0,q.f||0):-1;};if(!y||u(z)>u(y))H[k]=Object.assign({},z,{bien:Math.max(z.bien||0,y&&y.bien||0)||undefined});}
+      guardar('orbita-practica-'+id,JSON.stringify(H));}
+    if(Array.isArray(x.mio)){var M=mio('mio',id,[]);if(!Array.isArray(M))M=[];x.mio.forEach(function(q){if(typeof q==='string'&&esId(q)&&M.indexOf(q)<0)M.push(q);});guardar('orbita-mio-'+id,JSON.stringify(M));}}
+  HECHOS=null;MIO=null;if(HOY)HOY.g=null;if(CM){camLee();cuentaHoy();camCambia();}else{cuentaHoy();pedir();}return true;
 }
 /* ---- Modo revisión ----
    Para quien corrige el contenido (Opciones, «Modo revisión»; está apagado hasta que se pide). Cada ficha lleva al final una caja:
@@ -11618,19 +11946,20 @@ function mostrarHoja(n,quieta){if(window.ORBITA_AL_ELEGIR)window.ORBITA_AL_ELEGI
   var fa=null;aparcadas().forEach(function(q){if(q.n===n&&!q.app)fa=q;});var T=fa&&fa.tam?fa.tam:TAM;
   // La de una bolita de una bola con simulación se queda donde estaba la que había: si buscara otro sitio, podría taparla
   var Lq=alLado(n)!==n&&hoja._Ln===actual&&hoja._Lw===ancho+'x'+alto&&hoja._quieta&&HL&&HL.z===LIB.z&&HL.x===LIB.x&&HL.y===LIB.y&&!(IX&&IX.on)?hoja._L:null,ldq=hoja._lado;
-  abrirPorHoy(n);llenarFicha(hoja,n);hojaN=n;marcarEntrar();hoja._h0=null;hoja._pos=null;hoja._lado=null;hoja._maxW=null;hoja._vert=null;hoja._off=null;hoja._tam=T?{w:T.w,h:T.h}:null;
+  abrirPorHoy(n);camCierra();llenarFicha(hoja,n);hojaN=n;camPie();marcarEntrar();hoja._h0=null;hoja._pos=null;hoja._lado=null;hoja._maxW=null;hoja._vert=null;hoja._off=null;hoja._tam=T?{w:T.w,h:T.h}:null;
   if(Lq){hoja._lado=ldq;colocarHoja(Lq);hoja._quieta=true;}else{colocarHoja();hoja._aire=hoja._L&&hoja._L.aire||null;}hoja.classList.add('ver');$('h-cuerpo').scrollTop=0;hojaVisible=true;fichaArriba(hoja);dibujar();
   // Al aparecer, se acerca 8 px desde su bola
   if(!quieta&&hoja.animate){var ai=hoja._L&&hoja._L.aire,ld=ai&&!(IX&&IX.on)?ai.lado:hoja._lado,hz=ld==='der'||ld==='izq',dx=hz?(ld==='der'?-8:8):0,dy=hz?0:(ld==='abajo'?-8:8);
     hoja.animate([{opacity:0,transform:'translate('+dx+'px,'+dy+'px)'},{opacity:1,transform:'none'}],{duration:220,easing:'ease-out'});}
   if(IX&&IX.on)marcarIndice(true);
+  camUI();if(CM&&CM.abre){var ab=CM.abre;CM.abre=null;if(ab.bolas.indexOf(n.id)>=0)camAbre(ab);}if(CM)camAlPaso(n);
 }
 // La lupa de entrar solo va en la ficha de una bola en la que no estás
 function marcarEntrar(){
   var b=$('h-entrar');if(b){b.hidden=!hojaN||hojaN===actual;if(hojaN)b.setAttribute('aria-label','Entrar en '+hojaN.nombre);}
   (FICHAS||[]).forEach(function(f){var x=hq(f.el,'entrar');if(x){x.hidden=f.n===actual;x.setAttribute('aria-label','Entrar en '+f.n.nombre);}});
 }
-function ocultarHoja(){hoja.classList.remove('ver');hojaVisible=false;hojaN=null;hoja._off=null;if(IX&&IX.on)marcarIndice();}
+function ocultarHoja(){camCierra();hoja.classList.remove('ver');hojaVisible=false;hojaN=null;hoja._off=null;if(IX&&IX.on)marcarIndice();camUI();}
 // Cerrar la ficha y nada más: el mapa se queda donde está. Tocar la bola en la que estás la vuelve a abrir
 function cerrarHoja(){if(!hojaVisible)return;ocultarHoja();dibujar();}
 
@@ -11641,7 +11970,7 @@ function cerrarHoja(){if(!hojaVisible)return;ocultarHoja();dibujar();}
 var CONT=hx('div','fichas');mapa.insertBefore(CONT,hoja);CONT.appendChild(hoja);
 var FICHAS=[],FZ=1,PLANT=null,ARR=null;
 function plantilla(){
-  if(!PLANT){PLANT=hoja.cloneNode(true);['id','style','data-mueve'].forEach(function(a){PLANT.removeAttribute(a);});PLANT.classList.remove('ver');
+  if(!PLANT){PLANT=hoja.cloneNode(true);['id','style','data-mueve'].forEach(function(a){PLANT.removeAttribute(a);});PLANT.classList.remove('ver','cam-abre');PLANT.querySelectorAll('.cam-pie,.cam-puerta').forEach(function(e){e.remove();});
     PLANT.querySelectorAll('[id]').forEach(function(e){e.setAttribute('data-h',e.id.replace(/^h-/,''));e.removeAttribute('id');});}
   return PLANT.cloneNode(true);
 }
@@ -13271,6 +13600,9 @@ OP.addEventListener('focusout',function(e){var r=e.relatedTarget;if(opAbierto&&r
 $('op-modo').addEventListener('click',function(){ponerTema(tema==='dark'?'light':'dark');});
 $('op-revisar').addEventListener('click',function(){ponerRevision(!revisando());});
 $('op-rev-nombre').addEventListener('input',function(){guardar('orbita-revisa',this.value);});
+$('op-progreso').addEventListener('click',function(){var c=$('op-prog'),a=c.hidden;c.hidden=!a;this.setAttribute('aria-expanded',a?'true':'false');$('op-prog-aviso').textContent='';});
+$('op-prog-copiar').addEventListener('click',function(){var t=textoProgreso();copiarTexto(t,function(ok){$('op-prog-aviso').textContent=ok?'Copiado. Mándatelo al otro aparato y pégalo allí.':'No se pudo copiar. Selecciona el texto de la casilla y cópialo.';if(!ok){$('op-prog-txt').value=t;$('op-prog-txt').select();}});});
+$('op-prog-traer').addEventListener('click',function(){var ok=traerProgreso($('op-prog-txt').value);$('op-prog-aviso').textContent=ok?'Hecho: ya está aquí tu progreso.':'Ese texto no es un progreso de Órbita, o está cortado.';if(ok)$('op-prog-txt').value='';});
 $('op-rev-copiar').addEventListener('click',function(){var t=textoRevision();
   copiarTexto(t,function(ok){$('op-rev-aviso').textContent=ok?'Copiado. Pégalo en un correo o en un mensaje.':'No se pudo copiar en este aparato.';});});
 $('op-rev-mandar').addEventListener('click',function(){try{navigator.share({title:'Revisión de Órbita',text:textoRevision()}).catch(function(){});}catch(e){}});
@@ -13622,13 +13954,14 @@ function verIndice(on,guarda){
     dibujar();}
   marcarVistas();if(guarda!==false)guardar('orbita-vista',on?'indice':'mapa');
 }
-function marcarVistas(){var hy=!!(HOY&&HOY.on);$('v-hoy').setAttribute('aria-pressed',hy&&!IX.on?'true':'false');$('v-mapa').setAttribute('aria-pressed',IX.on||hy?'false':'true');$('v-indice').setAttribute('aria-pressed',IX.on?'true':'false');}
-$('v-mapa').addEventListener('click',function(){quitarHoy();verIndice(false);});
-$('v-indice').addEventListener('click',function(){quitarHoy();verIndice(true);});
+function marcarVistas(){var hy=!!(HOY&&HOY.on),cm=$('v-camino');cm.hidden=!hayCamino();if(!cm.hidden){hy=camOn();cm.setAttribute('aria-pressed',hy&&!IX.on?'true':'false');$('v-camino-n').textContent=camFin()?'✓':(CM.p+1)+'/'+CM.P.length;cm.setAttribute('aria-label',camFin()?'Camino: terminado':'Camino: parada '+(CM.p+1)+' de '+CM.P.length);}
+  $('v-hoy').setAttribute('aria-pressed',hy&&!IX.on?'true':'false');$('v-mapa').setAttribute('aria-pressed',IX.on||hy?'false':'true');$('v-indice').setAttribute('aria-pressed',IX.on?'true':'false');}
+$('v-mapa').addEventListener('click',function(){var ix=IX.on;quitarHoy();verIndice(false);if(!ix)camQuita();else camCambia();});
+$('v-indice').addEventListener('click',function(){quitarHoy();verIndice(true);camUI();});
 $('v-hoy').addEventListener('click',ponerHoy);
 // Al volver otro día a la aplicación, la cuenta es la de ese día
 document.addEventListener('visibilitychange',function(){if(!document.hidden)cuentaHoy();});
-cuentaHoy();
+camEmpieza();cuentaHoy();if(CM){marcarVistas();camUI();}
 // Clic derecho en una fila: su menú (ver El menú de una bola)
 IXEL.addEventListener('contextmenu',function(e){var li=e.target.closest('[role="treeitem"]');if(!li||e.pointerType==='touch')return;e.preventDefault();
   var r=li.getBoundingClientRect();ponerFocoIx(li,false);abrirMenu(li._n,e.button===2?e.clientX:r.left+24,e.button===2?e.clientY:r.top+32);});
