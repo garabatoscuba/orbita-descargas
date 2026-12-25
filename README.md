@@ -1,6 +1,6 @@
-# Órbita
+# Bivoo
 
-El mapa de Órbita para el teléfono y la tableta Android. Es lo mismo que `Orbita.exe` en el ordenador: solo el mapa, sin los ajustes del laboratorio.
+El mapa de Bivoo para el teléfono y la tableta Android. Es lo mismo que `Orbita.exe` en el ordenador: solo el mapa, sin los ajustes del laboratorio.
 
 ## Instalarla
 
@@ -16,10 +16,10 @@ Esto se hace una sola vez. Después se actualiza sola.
 
 ## Actualizarla
 
-En la app, toca el engranaje (arriba a la izquierda, junto a la casita), luego **Acerca de Órbita** y **Actualizar**:
+En la app, toca el engranaje (arriba a la izquierda, junto a la casita), luego **Acerca de** y **Actualizar**:
 
 - Si solo cambió el mapa, la app lo baja y se pone en el momento, sin reinstalar nada.
-- Si cambió la app, la baja y la instala encima, sin perder nada. Desde Android 12 no pregunta; en los de antes, Android pide confirmar. Al terminar, Órbita se cierra: ábrela otra vez. La primera vez, Android pide permiso para que Órbita instale su versión nueva.
+- Si cambió la app, la baja y la instala encima, sin perder nada. Desde Android 12 no pregunta; en los de antes, Android pide confirmar. Al terminar, Bivoo se cierra: ábrela otra vez. La primera vez, Android pide permiso para que Bivoo instale su versión nueva.
 - Recién publicado algo, GitHub puede tardar unos minutos en repartirlo: la app lo sigue intentando sola.
 
 Si «Actualizar» no pone la app nueva, bájala con el enlace de arriba e instálala encima: no se pierde nada.
