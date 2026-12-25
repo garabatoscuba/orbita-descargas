@@ -310,6 +310,54 @@ svg:focus:not(:focus-visible){outline:none}
 .acerca-mano[hidden]{display:none}
 .acerca-mano a{color:var(--ui-texto)}
 .acerca-caja :focus-visible{outline:2px solid var(--foco,var(--ui-acento));outline-offset:2px}
+/* Entrar: la cuenta de profesor y sus grupos, en la portada, en el sitio de las materias y con el Yo al lado (la eligió la usuaria,
+   2026-12-25). Sin ventana ni marcos */
+.cu-ir{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 12px;border:0;border-radius:21px;background:none;color:var(--tinta);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+.cu-ir:hover{background:color-mix(in oklab,var(--tinta) 7%,transparent)}
+.cu-ir:focus-visible{outline:2px solid var(--foco);outline-offset:-2px}
+.cu-ir svg{width:20px;height:20px}
+.portada .cu-ir{position:absolute;z-index:1;top:calc(var(--espacio-4) + env(safe-area-inset-top,0px));right:var(--espacio-4)}
+.cu-ini{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#F9C846;color:#1B1F24;font-size:14px;line-height:1;font-weight:700}
+.b-tope .cu-ini{width:24px;height:24px;font-size:12px}
+.mapa.estrecho #b-cuenta,.mapa:not(.estrecho) #op-entrar{display:none}
+.po-cuerpo.po-cuenta{display:none;width:min(440px,42%);height:100%;overflow-y:auto;outline:none}
+.portada.con-cuenta .po-cuerpo:not(.po-cuenta),.portada.con-cuenta .po-volver,.portada.con-cuenta .cu-ir{display:none}
+.portada.con-cuenta .po-cuenta{display:block}
+.portada.con-cuenta .po-bola{pointer-events:none}
+#cu{display:flex;flex-direction:column;justify-content:flex-end;min-height:100%}
+#cu>*{flex:none;animation:po-entra .45s cubic-bezier(.2,.7,.2,1) both}
+.cu-caja h2{margin:0 0 8px;font-size:40px;line-height:44px;font-weight:600;letter-spacing:-.02em;font-family:var(--font-mapa)}
+.cu-caja .acerca-gh{align-self:flex-start}
+.cu-caja :focus-visible{outline:2px solid var(--foco);outline-offset:2px}
+.cu-volver{display:inline-flex;align-self:flex-start;align-items:center;gap:6px;min-height:36px;margin:0 0 4px -8px;padding:0 10px 0 8px;border:0;border-radius:18px;background:none;color:var(--tinta-suave);font:inherit;font-size:14px;cursor:pointer}
+.cu-volver:hover{background:color-mix(in oklab,var(--tinta) 6%,transparent)}
+.cu-volver svg{width:16px;height:16px}
+.cu-et{display:block;font-size:13px;line-height:18px;color:var(--tinta-suave)}
+.cu-campo,.cu-campo:-webkit-autofill{width:100%;box-sizing:border-box;height:40px;margin:0 0 20px;padding:0;border:0;border-bottom:1.5px solid var(--contorno);border-radius:0;background:none;color:var(--tinta);font:inherit;font-size:18px}
+.cu-campo:-webkit-autofill{-webkit-text-fill-color:var(--tinta);transition:background-color 99999s}
+.cu-caja .cu-campo:focus{outline:none;border-bottom:2.5px solid #E0A400}
+.cu-rec{display:flex;align-items:center;gap:10px;min-height:36px;margin-bottom:4px;font-size:14px;line-height:20px;cursor:pointer}
+.cu-rec input{flex:none;width:18px;height:18px;margin:0;accent-color:var(--tinta)}
+.cu-caja .acerca-estado{margin-bottom:12px}
+.cu-caja .btn{height:44px;padding:0 14px;border:0;background:none;color:var(--tinta);font-size:15px}
+.cu-caja .btn:hover{background:color-mix(in oklab,var(--tinta) 7%,transparent)}
+.cu-caja .btn.primario{padding:0 26px;background:var(--tinta);color:var(--papel);font-weight:600}
+.cu-form .acerca-acc{justify-content:flex-start}
+.cu-pie{margin:0 -14px}
+.cu-lista{margin:0 -10px 12px;padding:0;list-style:none}
+.cu-curso{margin:12px 10px 0;font-size:16px;line-height:22px;font-weight:700}
+.cu-curso:first-child{margin-top:0}
+.cu-sub{margin:0 10px 4px;font-size:13px;line-height:18px}
+.cu-fila{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;min-height:44px;padding:6px 10px;border:0;border-radius:8px;background:none;color:inherit;font:inherit;font-size:15px;line-height:20px;text-align:left}
+button.cu-fila{cursor:pointer}
+button.cu-fila:hover{background:color-mix(in oklab,var(--tinta) 6%,transparent)}
+.cu-va{flex:none;width:16px;height:16px;margin:0 -2px 0 -6px;color:var(--tinta-suave)}
+.cu-nombres li{display:flex;gap:12px;padding:5px 10px;font-size:15px;line-height:20px}
+.cu-nombres .op-cuenta{width:24px;text-align:right;line-height:20px}
+.cu-nada{margin:0 10px 8px;font-size:15px;line-height:20px}
+.cu-lista+.cu-nada{margin-inline:0}
+.cu-solo{margin:0 0 12px}
+.cu-sale{margin-right:auto}
 .app-aviso{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:55;box-sizing:border-box;max-width:calc(100% - 32px);padding:8px 14px;border-radius:999px;background:var(--ui-panel);color:var(--ui-texto);border:1px solid var(--ui-linea);box-shadow:0 6px 20px var(--ui-sombra);font:13px/18px Nunito,"Segoe UI",sans-serif;pointer-events:none;transition:opacity .4s}
 /* Portada: elegir el tema. Como la portada del sistema de diseño: el nombre grande abajo a la izquierda y la órbita a la derecha */
 .po-cielo{z-index:7}.po-cielo[hidden]{display:none}
@@ -375,12 +423,16 @@ svg:focus:not(:focus-visible){outline:none}
   .po-arte{position:relative;left:auto;width:100%;height:min(100vw,56vh);min-height:260px;padding:4px}
   .po-cuerpo{width:100%;min-height:0;padding:var(--espacio-4) var(--espacio-4) var(--espacio-6);justify-content:flex-start}
   .po-nombre{font-size:52px}
+  .portada.con-cuenta .po-arte{height:min(80vw,40vh);min-height:0}
+  .po-cuerpo.po-cuenta{width:100%;height:auto;overflow:visible}
+  #cu{min-height:0}
+  .cu-caja h2{font-size:32px;line-height:38px}
   .po-elige{margin-top:24px}
   .po-temas{max-height:none}
   .po-tema{padding:8px 4px}
 }
 .herr .h-btn[data-h="mas"],.herr #h-mas{display:none}
-@media (prefers-reduced-motion:reduce){.opciones,.acerca-caja{animation:none}.app-aviso{transition:none}.po-gira{animation:none}}
+@media (prefers-reduced-motion:reduce){.opciones,.acerca-caja{animation:none}.app-aviso{transition:none}.po-gira,#cu>*{animation:none}}
 /* Herramientas: una capa a toda pantalla encima del mapa, que pone el motor y llena el tema (la carta de núclidos). Arriba,
    la flecha para volver al mapa, el nombre y lo que el tema quiera poner a la derecha; debajo, todo para el tema */
 .herr{position:absolute;inset:0;z-index:9;display:flex;flex-direction:column;background:var(--papel);color:var(--tinta);font-family:var(--font-mapa)}
@@ -1026,6 +1078,7 @@ html.solo-mapa .mapa{height:100%!important;min-height:0!important}
         <button type="button" class="b-tope" id="b-casa" aria-label="Portada: elegir el tema" aria-haspopup="dialog" title="Portada"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></button>
         <button type="button" class="b-tope" id="b-opciones" aria-label="Opciones" aria-haspopup="true" aria-expanded="false" aria-controls="opciones" title="Opciones"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg><span class="b-punto" id="b-punto" hidden></span></button>
         <button type="button" class="b-tope" id="b-buscar" aria-label="Buscar en el mapa" aria-haspopup="dialog" aria-expanded="false" aria-controls="busca" title="Buscar (/)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></button>
+        <button type="button" class="b-tope" id="b-cuenta"></button>
         <span class="barra-sep" aria-hidden="true"></span>
         <nav class="barra-nav" aria-label="Ubicación en el mapa">
           <button type="button" class="atras" id="atras" aria-label="Subir un nivel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg></button>
@@ -1046,7 +1099,8 @@ html.solo-mapa .mapa{height:100%!important;min-height:0!important}
           <p class="op-que">Pégalo aquí en el otro aparato. Se junta con lo que ya haya: no borra nada.</p><input type="text" class="op-campo" id="op-prog-txt" placeholder="Pega aquí el texto" aria-label="El progreso copiado en otro aparato" autocomplete="off" spellcheck="false"><button type="button" class="btn mini" id="op-prog-traer">Traerlo</button>
           <p class="op-que" id="op-prog-aviso" role="status"></p></div>
         <div class="op-hilo" aria-hidden="true"></div>
-        <button type="button" class="op-fila" id="op-acerca" aria-haspopup="dialog"><span class="op-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></span><span class="op-txt">Acerca de Órbita<span class="op-nota" id="op-nueva" hidden>Hay una versión nueva</span></span></button>
+        <button type="button" class="op-fila" id="op-entrar" aria-haspopup="dialog"><span class="op-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><span class="op-txt"><span id="op-entrar-t">Entrar</span><span class="op-que" id="op-entrar-q"></span></span></button>
+        <button type="button" class="op-fila" id="op-acerca" aria-haspopup="dialog"><span class="op-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></span><span class="op-txt">Acerca de Bivoo<span class="op-nota" id="op-nueva" hidden>Hay una versión nueva</span></span></button>
       </div>
       <div class="busca" id="busca" role="dialog" aria-label="Buscar en el mapa" hidden>
         <div class="busca-campo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input id="busca-q" type="search" role="combobox" aria-label="Buscar en el mapa" aria-expanded="false" aria-controls="busca-res" aria-autocomplete="list" autocomplete="off" spellcheck="false" enterkeyhint="search" placeholder="Buscar en el mapa…"></div>
@@ -20355,6 +20409,125 @@ acAct.addEventListener('click',function(){if(acOcupado)return;
 function nuevaVersion(si){hayNueva=!!si;$('b-punto').hidden=!hayNueva;$('op-nueva').hidden=!hayNueva;
   bOp.setAttribute('aria-label',hayNueva?'Opciones: hay una versión nueva':'Opciones');}
 
+/* ---- Entrar: la cuenta de profesor, la misma de Exa ----
+   Quien enseña entra con su correo y su contraseña de Exa y ve sus grupos. Aquí SOLO SE LEE: a la base se le pide siempre con GET
+   (exaLee es la única puerta), así que desde el mapa no se puede cambiar ni borrar nada de Exa; quién ve qué lo decide la base (RLS).
+   La clave de abajo es la pública, la misma que lleva la página de Exa. Los alumnos no tienen cuenta (en Exa, toda cuenta es de profesor).
+   La contraseña no se guarda. Se guarda el permiso para volver a entrar (orbita-cuenta): en el aparato o, si no se marca
+   «Recordarme», solo hasta cerrar. Los nombres de los alumnos no se guardan nunca. Sin cuenta y sin internet el mapa va igual:
+   no se pide nada hasta abrir esta ventana */
+var EXA='https://pomkhugqwywpxnwwlnyl.supabase.co',EXA_CLAVE='sb_publishable_h1TzNWhug4MKdsDiIMxS0w___YG_NjP';
+// Va dentro de la portada, que la vuelve a colgar cada vez que se arma (ver armarPortada)
+var CU=hx('div','po-cuerpo po-cuenta cu-caja'),cuDesdeMapa=false,cuAbierta=false,cuPase=null,cuRenueva=null,cuDatos=null,cuVez=0;
+CU.setAttribute('role','region');CU.setAttribute('aria-labelledby','cu-t');CU.tabIndex=-1;
+var cuCaja=CU,cuEl=hx('div',null,CU);cuEl.id='cu';
+function cuentaLee(){var t=leer('orbita-cuenta');if(!t)try{t=sessionStorage.getItem('orbita-cuenta');}catch(e){}
+  try{var o=JSON.parse(t||'null');return o&&typeof o.r==='string'&&typeof o.id==='string'?o:null;}catch(e){return null;}}
+function cuentaPone(o){try{localStorage.removeItem('orbita-cuenta');sessionStorage.removeItem('orbita-cuenta');
+  if(o)(o.fijo?localStorage:sessionStorage).setItem('orbita-cuenta',JSON.stringify(o));}catch(e){}
+  if(!o){cuPase=null;cuDatos=null;}cuFila();}
+var CU_ICO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>';
+// Por dónde se entra: arriba a la derecha en la portada, junto a la lupa en el mapa y, donde la barra no tiene sitio (teléfono), en Opciones.
+// Con la cuenta abierta, la inicial en vez de la figura
+function cuFila(){var c=cuentaLee(),t=c?'Mis grupos':'Entrar',q=c?(c.nombre||c.correo||''):'';$('op-entrar-t').textContent=t;$('op-entrar-q').textContent=c?q:'Para profesores de Exa';
+  [$('b-cuenta'),$('po-cuenta')].forEach(function(b){if(!b)return;b.textContent='';if(c)hx('span','cu-ini',b,(q.charAt(0)||'P').toUpperCase());else b.innerHTML=CU_ICO;
+    if(b.id==='po-cuenta')hx('span',null,b,t);else{b.title=t;b.setAttribute('aria-label',t);}});}
+function exaError(cod,txt){var e=new Error(txt);e.cod=cod;return e;}
+function exaPide(ruta,op){var c=window.AbortController?new AbortController():null,t=c?setTimeout(function(){c.abort();},25000):0;
+  op.headers=Object.assign({apikey:EXA_CLAVE},op.headers);op.cache='no-store';if(c)op.signal=c.signal;
+  return fetch(EXA+ruta,op).then(function(r){return r.text().then(function(x){clearTimeout(t);var d=null;try{d=x?JSON.parse(x):null;}catch(e){}
+      if(r.ok)return d;
+      throw exaError(r.status===429?'espera':r.status>=500?'red':r.status===401?'pase':(d&&(d.error_code||d.code))||'otro',(d&&(d.msg||d.message))||'Error '+r.status);});},
+    function(){throw exaError('red','Sin conexión');}).catch(function(e){clearTimeout(t);throw e.cod?e:exaError('red','Sin conexión');});}
+function exaPase(s,fijo,nombre){cuPase={t:s.access_token,hasta:Date.now()+Math.max(30,(+s.expires_in||3600)-60)*1000};
+  cuentaPone({r:s.refresh_token,id:s.user.id,correo:s.user.email||'',nombre:nombre||'',fijo:!!fijo});}
+function exaEntra(correo,clave,fijo){return exaPide('/auth/v1/token?grant_type=password',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:correo,password:clave})})
+  .then(function(s){cuDatos=null;exaPase(s,fijo);});}
+// El permiso dura una hora; se renueva solo, una vez aunque lo pidan varios a la vez
+function exaPermiso(){if(cuPase&&Date.now()<cuPase.hasta)return Promise.resolve(cuPase.t);if(cuRenueva)return cuRenueva;
+  var c=cuentaLee();if(!c)return Promise.reject(exaError('fuera','Hay que entrar'));
+  cuRenueva=exaPide('/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({refresh_token:c.r})})
+    .then(function(s){var a=cuentaLee();if(!a||a.id!==c.id)throw exaError('fuera','Hay que entrar');exaPase(s,c.fijo,c.nombre);return cuPase.t;})
+    .catch(function(e){if(e.cod==='red'||e.cod==='espera'||e.cod==='fuera')throw e;cuentaPone(null);throw exaError('fuera','La sesión caducó');});
+  var fin=function(){cuRenueva=null;};cuRenueva.then(fin,fin);return cuRenueva;}
+// La única puerta a los datos: siempre GET
+function exaLee(ruta,otra){return exaPermiso().then(function(t){return exaPide('/rest/v1/'+ruta,{method:'GET',headers:{Authorization:'Bearer '+t}});})
+  .catch(function(e){if(e.cod==='pase'&&!otra){cuPase=null;return exaLee(ruta,true);}throw e;});}
+// La base da como mucho 1000 filas de una vez: se pide hasta que no quede ninguna
+function exaTodo(ruta){var L=[];return (function mas(){return exaLee(ruta+'&limit=1000&offset='+L.length).then(function(x){L=L.concat(x);return x.length===1000?mas():L;});})();}
+function exaSale(){var t=cuPase&&cuPase.t;cuentaPone(null);if(t)exaPide('/auth/v1/logout?scope=local',{method:'POST',headers:{Authorization:'Bearer '+t}}).catch(function(){});}
+function cuFallo(e){return e.cod==='invalid_credentials'?'Correo o contraseña incorrectos.':e.cod==='red'?'No hay conexión con Exa. Revisa el internet y vuelve a intentarlo.':
+  e.cod==='espera'?'Demasiados intentos seguidos. Espera unos minutos.':e.cod==='fuera'?'La sesión se cerró. Vuelve a entrar.':'Exa no respondió bien. Vuelve a intentarlo.';}
+function cuN(n,uno,mas){return n+' '+(n===1?uno:mas);}
+
+/* Las pantallas: una cosa cada vez. cuVez descarta lo que llega tarde, de una pantalla que ya no está */
+function cuPinta(tit,sub,volver){cuVez++;cuEl.textContent='';
+  if(volver){var v=hx('button','cu-volver',cuEl);v.type='button';v.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>';hx('span',null,v,volver.t);v.addEventListener('click',volver.f);}
+  hx('h2','titulo-ficha',cuEl,tit).id='cu-t';if(sub)hx('p','acerca-sub',cuEl,sub);CU.scrollTop=0;if(cuAbierta)PO.scrollTop=0;}
+function cuBoton(par,txt,cls,f){var b=hx('button','btn'+(cls?' '+cls:''),par,txt);b.type='button';if(f)b.addEventListener('click',f);return b;}
+function cuPie(salir){var p=hx('div','acerca-acc cu-pie',cuEl);if(salir)cuBoton(p,'Cerrar sesión','cu-sale',function(){exaSale();cuEntrar();});cuBoton(p,'Cerrar').setAttribute('data-cerrar','');return p;}
+function cuCampo(par,id,txt,tipo,auto){var l=hx('label','cu-et',par,txt);l.htmlFor=id;var i=hx('input','op-campo cu-campo',par);i.id=id;i.type=tipo;i.autocomplete=auto;i.required=true;i.spellcheck=false;i.setAttribute('autocapitalize','none');return i;}
+function cuEntrar(aviso){cuPinta('Entrar','Para profesores, con tu cuenta de Exa. El mapa se usa igual sin entrar.');
+  var f=hx('form','cu-form',cuEl);f.noValidate=true;var co=cuCampo(f,'cu-correo','Correo','email','username'),cl=cuCampo(f,'cu-clave','Contraseña','password','current-password');
+  var r=hx('label','cu-rec',f),ck=hx('input',null,r);ck.type='checkbox';ck.checked=true;hx('span',null,r,'Recordarme en este aparato');
+  var es=hx('p','acerca-estado',f,aviso||'');es.setAttribute('role','status');
+  var p=hx('div','acerca-acc',f);var b=cuBoton(p,'Entrar','primario');b.type='submit';cuBoton(p,'Cerrar').setAttribute('data-cerrar','');
+  var o=hx('a','acerca-gh',f,'¿Olvidaste la contraseña? Cámbiala en Exa');o.href='https://exa.estudiogarabatos.com/acceso';o.target='_blank';o.rel='noopener';
+  f.addEventListener('submit',function(e){e.preventDefault();if(b.disabled)return;es.classList.add('es-error');
+    if(!co.value.trim()||co.validity.typeMismatch){es.textContent='Escribe tu correo.';co.focus();return;}if(!cl.value){es.textContent='Escribe tu contraseña.';cl.focus();return;}
+    var vez=cuVez;b.disabled=true;b.textContent='Entrando…';es.textContent='';
+    exaEntra(co.value.trim(),cl.value,ck.checked).then(function(){cl.value='';if(cuVez===vez&&cuAbierta)cuAulas();},
+      function(x){if(cuVez!==vez)return;b.disabled=false;b.textContent='Entrar';es.textContent=cuFallo(x);cl.focus();cl.select();});});
+  if(cuAbierta&&!movil())co.focus({preventScroll:true});}
+// Mientras llega y si no llega
+function cuTrae(pide,pinta,otra){var vez=cuVez,es=hx('p','acerca-estado',cuEl,'Buscando en Exa…');es.setAttribute('role','status');cuPie(true);if(cuAbierta)cuCaja.focus({preventScroll:true});
+  pide().then(function(d){if(cuVez===vez)pinta(d);},function(e){if(cuVez!==vez)return;if(e.cod==='fuera'){cuEntrar(cuFallo(e));return;}
+    es.textContent=cuFallo(e);es.classList.add('es-error');var p=cuEl.querySelector('.cu-pie');cuBoton(p,'Reintentar','primario',otra).focus();});}
+function cuFilaDe(par,tit,sub,num,f){var b=hx(f?'button':'div','cu-fila',par);if(f){b.type='button';b.addEventListener('click',f);}
+  var t=hx('span','op-txt',b,tit);if(sub)hx('span','op-que',t,sub);if(num!=null)hx('span','op-cuenta',b,num);
+  if(f)b.insertAdjacentHTML('beforeend','<svg class="cu-va" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>');return b;}
+// Los profesores vinculados a quien entra: los de su equipo y los que comparten un examen con él. Nunca todos los de la plataforma:
+// la base ya solo da esos nombres (RLS), y aquí además se exige el vínculo, que es lo que se escribe debajo
+function cuVinculados(yo,P,C,E,X,Q){var N={},V={};P.forEach(function(p){N[p.id]=p.nombre;});
+  function pon(id,por,correo){if(!id||id===yo)return;var v=V[id]=V[id]||{nombre:N[id]||'',por:[]};if(!v.nombre&&correo)v.nombre=correo;if(v.por.indexOf(por)<0)v.por.push(por);}
+  C.forEach(function(c){var a='Equipo de '+(c.asignatura&&c.asignatura.nombre||c.nombre),L=E.filter(function(e){return e.curso_id===c.id;});
+    if(c.profesor_id!==yo&&!L.some(function(e){return e.profesor_id===yo;}))return;pon(c.profesor_id,a);L.forEach(function(e){pon(e.profesor_id,a+(e.activo===false?' (acceso en pausa)':''),e.email);});});
+  Q.forEach(function(q){var a='Comparten «'+q.titulo+'»',L=X.filter(function(x){return x.examen_id===q.id;});
+    if(q.profesor_id===yo)L.forEach(function(x){pon(x.profesor_id,a,x.email);});else if(L.some(function(x){return x.profesor_id===yo;}))pon(q.profesor_id,a);});
+  return Object.keys(V).map(function(k){return V[k];}).sort(function(a,b){return a.nombre.localeCompare(b.nombre,'es');});}
+function cuDeQuien(){var c=cuentaLee();return c?(c.nombre||c.correo):'';}
+function cuAulas(){if(cuDatos){cuVerAulas();return;}cuPinta('Mis grupos',cuDeQuien());
+  cuTrae(function(){var id=cuentaLee();if(!id)return Promise.reject(exaError('fuera',''));id=id.id;
+    return Promise.all([exaTodo('profesores?select=id,nombre&order=nombre,id'),
+      exaTodo('cursos?select=id,profesor_id,nombre,asignatura:asignaturas(nombre,carrera:carreras(nombre))&order=creado_en.desc,id'),
+      exaTodo('grupos?select=id,curso_id,nombre&order=nombre,id'),exaTodo('estudiantes?select=grupo_id&activo=eq.true&order=id'),
+      exaTodo('curso_equipo?select=curso_id,profesor_id,email,activo&order=curso_id,profesor_id'),exaTodo('examen_colaboradores?select=examen_id,profesor_id,email&order=examen_id,profesor_id'),exaTodo('examenes?select=id,profesor_id,titulo&order=id')]).then(function(r){
+        var c=cuentaLee();if(!c||c.id!==id)throw exaError('fuera','');var yo=r[0].filter(function(p){return p.id===id;})[0];c.nombre=yo&&yo.nombre||'';cuentaPone(c);
+        var n={};r[3].forEach(function(e){n[e.grupo_id]=(n[e.grupo_id]||0)+1;});return cuDatos={id:id,cursos:r[1],grupos:r[2],n:n,con:cuVinculados(id,r[0],r[1],r[4],r[5],r[6])};});},
+    cuVerAulas,function(){cuAulas();});}
+function cuVerAulas(){var D=cuDatos;cuPinta('Mis grupos',cuDeQuien());var L=hx('div','cu-lista',cuEl);
+  D.cursos.forEach(function(c){var a=c.asignatura||{},G=D.grupos.filter(function(g){return g.curso_id===c.id;});
+    hx('h3','cu-curso',L,a.nombre||c.nombre);hx('p','op-que cu-sub',L,[a.carrera&&a.carrera.nombre,c.nombre,c.profesor_id!==D.id?'eres del equipo':''].filter(Boolean).join(' · '));
+    G.forEach(function(g){cuFilaDe(L,g.nombre,null,cuN(D.n[g.id]||0,'alumno','alumnos'),function(){cuGrupo(g,a.nombre||c.nombre);});});
+    if(!G.length)hx('p','op-que cu-sub',L,'Todavía no tiene grupos.');});
+  if(!D.cursos.length)hx('p','cu-nada',L,'Todavía no tienes cursos. Se crean en Exa.');
+  if(D.con.length){hx('h3','cu-curso',L,'Profesores contigo');D.con.forEach(function(p){cuFilaDe(L,p.nombre||'Sin nombre',p.por.join(' · '));});}
+  hx('p','op-que cu-solo',cuEl,'Aquí solo se ve. Los cambios se hacen en Exa.');cuPie(true);if(cuAbierta)cuCaja.focus({preventScroll:true});}
+function cuGrupo(g,asig){var pinta=function(){cuPinta(g.nombre,asig,{t:'Mis grupos',f:cuVerAulas});};pinta();
+  cuTrae(function(){return exaTodo('estudiantes?select=id,nombre,numero&activo=eq.true&grupo_id=eq.'+encodeURIComponent(g.id)+'&order=numero.asc.nullslast,nombre,id');},function(E){pinta();
+    var L=hx('ul','cu-lista cu-nombres',cuEl);E.forEach(function(e){var li=hx('li',null,L);hx('span','op-cuenta',li,e.numero!=null?e.numero:'');hx('span',null,li,e.nombre);});
+    if(!E.length)hx('p','cu-nada',cuEl,'Este grupo no tiene alumnos.');cuPie(true);if(cuAbierta)cuCaja.focus({preventScroll:true});},function(){cuGrupo(g,asig);});}
+// Desde el mapa, primero se abre la portada, con el viaje de siempre, y al cerrar se vuelve a donde se estaba
+function abrirCuenta(){if(cuAbierta||VM)return;cuAbierta=true;cuDatos=null;cuDesdeMapa=!poAbierta;if(cuDesdeMapa)abrirPortada();else{PO.classList.remove('entra');PO.classList.add('con-cuenta');}
+  if(cuentaLee())cuAulas();else cuEntrar();}
+// Al cerrar se borra de la pantalla lo que hubiera (nombres, contraseña a medias)
+function cerrarCuenta(){if(!cuAbierta||VM)return;cuAbierta=false;cuVez++;cuDatos=null;var vez=cuVez,limpia=function(){if(cuVez===vez)cuEl.textContent='';};
+  if(cuDesdeMapa){cerrarPortada();setTimeout(limpia,240);}else{limpia();PO.classList.remove('con-cuenta');PO.scrollTop=0;try{$('po-cuenta').focus();}catch(e){}}}
+CU.addEventListener('click',function(e){if(e.target.closest('[data-cerrar]'))cerrarCuenta();});
+$('b-cuenta').addEventListener('click',abrirCuenta);
+$('op-entrar').addEventListener('click',function(){cerrarOpciones(false);abrirCuenta();});
+cuFila();
+
 /* ---- Lo que pide la app de Android ---- */
 var avisoEl=null,tAviso=0;
 // alto: en el teléfono, por encima de Mapa e Índice, para no taparlos
@@ -20371,6 +20544,7 @@ window.orbitaNueva=function(si){nuevaVersion(si);};
 // Atrás: cierra lo que esté abierto o sube un nivel; en Lo social completo, 'salir' deja la app
 window.orbitaAtras=function(){
   if(acAbierta){cerrarAcerca();return 'ok';}
+  if(cuAbierta){var cv=cuEl.querySelector('.cu-volver');if(cv)cv.click();else cerrarCuenta();return 'ok';}
   if(heAbierta){atrasHerramienta();return 'ok';}
   if(opAbierto){cerrarOpciones(false);return 'ok';}
   if(mbAbierto){cerrarMenu(false);return 'ok';}
@@ -20697,7 +20871,7 @@ bres.addEventListener('pointermove',function(e){var o=e.target.closest('.busca-o
 document.addEventListener('pointerdown',function(e){if(buAbierta&&!BQ.contains(e.target)&&!bBus.contains(e.target))cerrarBusca(false);},true);
 BQ.addEventListener('focusout',function(e){var r=e.relatedTarget;if(buAbierta&&r&&!BQ.contains(r)&&r!==bBus)cerrarBusca(false);});
 document.addEventListener('keydown',function(e){
-  if(poAbierta||acAbierta||buAbierta||heAbierta)return;var tg=e.target.tagName;if(tg==='INPUT'||tg==='TEXTAREA'||tg==='SELECT'||e.target.isContentEditable)return;
+  if(poAbierta||acAbierta||cuAbierta||buAbierta||heAbierta)return;var tg=e.target.tagName;if(tg==='INPUT'||tg==='TEXTAREA'||tg==='SELECT'||e.target.isContentEditable)return;
   if((e.key==='/'&&!e.ctrlKey&&!e.metaKey&&!e.altKey)||((e.ctrlKey||e.metaKey)&&!e.altKey&&(e.key==='k'||e.key==='K'))){e.preventDefault();abrirBusca();}
 });
 
@@ -20738,7 +20912,8 @@ function armarPortada(){
     '<div class="po-cuerpo"><h2 class="po-nombre" id="po-t">Bivoo</h2>'+
     '<p class="po-tag">Mapas para explorar un tema por dentro: entrar es acercarse.</p>'+
     '<h3 class="po-elige" id="po-elige">Elige un tema</h3><div class="po-lista"><ul class="po-temas" aria-labelledby="po-elige"></ul><svg class="po-riel" aria-hidden="true"></svg></div></div>'+
-    '<button type="button" class="po-volver" id="po-volver"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg><span>Volver al mapa</span></button>';
+    '<button type="button" class="po-volver" id="po-volver"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg><span>Volver al mapa</span></button><button type="button" class="cu-ir" id="po-cuenta"></button>';
+  PO.appendChild(CU);cuFila();
   var ul=PO.querySelector('.po-temas');
   ids.forEach(function(id){var T=TEMAS[id],li=hx('li',null,ul),b=hx('button','po-tema',li);b.type='button';b.setAttribute('data-tema',id);
     hx('span','po-tema-n',b,T.nombre||id);
@@ -20772,9 +20947,9 @@ function yoEn(Y,q){var z=q.r/Y.r;moverYo(Y,{z:z,x:q.x-Y.x*z,y:q.y-Y.y*z});}
 // ya: sin viaje (al empezar, o al llegar de otro mapa)
 function abrirPortada(ya){if(poAbierta||VM)return;ya=ya===true;cerrarOpciones(false);cerrarBusca(false);
   var viaja=!ya&&!reducir&&C3&&!(IX&&IX.on)&&!heAbierta;if(viaja)empezarViaje();
-  poAbierta=true;armarPortada();POC.innerHTML=$('fondo').innerHTML;PO.className='portada'+(reducir?'':' entra');PO.hidden=false;PO.scrollTop=0;barraPortada();
+  poAbierta=true;armarPortada();POC.innerHTML=$('fondo').innerHTML;PO.className='portada'+(reducir?'':' entra')+(cuAbierta?' con-cuenta':'');PO.hidden=false;PO.scrollTop=0;barraPortada();
   [].forEach.call(PO.querySelectorAll('.po-tema'),function(b,i){b.style.setProperty('--d',(.52+.05*Math.min(i,8))+'s');});
-  var c=PO.querySelector('.po-tema[aria-current]')||PO.querySelector('.po-tema');if(c)c.focus();
+  var c=PO.querySelector('.po-tema[aria-current]')||PO.querySelector('.po-tema');if(c)c.focus({preventScroll:true});
   var C=viaja?campoAhora():null;POC.hidden=!!C;if(!C){if(viaja)acabarViaje();return;}
   var B=C3,Y=yoPortada();PO.classList.add('viaja');Y.a.style.opacity='0';yoEn(Y,C);solEn(C,DT);
   moverViaje(durDe(Y.r/C.r)*1.15,function(t){var q=entre(C,Y,curvaAB(t,.5,0));solEn(q,DT);campoEn(B,C,q,Y);yoEn(Y,q);
@@ -20800,6 +20975,7 @@ function elegirTemaPortada(id){if(id===TEMA_ID){cerrarPortada();return;}guardar(
   if(window.ORBITA_REARMAR&&ORBITA_REARMAR.rearmar())return;
   if(APP&&typeof APP.recargar==='function'){APP.recargar();return;}location.reload();}
 PO.addEventListener('click',function(e){if(e.target.closest('#po-volver')){cerrarPortada();return;}
+  if(e.target.closest('#po-cuenta')){abrirCuenta();return;}
   // Tocar su bola en el Yo entra igual que tocar su nombre
   var b=e.target.closest('.po-tema,.po-bola'),id=b&&b.getAttribute('data-tema');if(id&&TEMAS[id].listo)viajarPortada(id);});
 // Al pasar por un nombre se enciende su bola, y al revés: así se sabe qué es cada ícono
@@ -21015,6 +21191,7 @@ function cerrarFichaEncima(f){var v=f.vuelta;cerrarFicha(f);try{if(v&&document.c
 // Las teclas, con algo abierto encima: Esc lo cierra y Tab no sale de ello; nada llega al mapa
 window.addEventListener('keydown',function(e){
   if(acAbierta){if(e.key==='Escape'){e.preventDefault();cerrarAcerca();}else if(e.key==='Tab')encerrar(acCaja,e);e.stopImmediatePropagation();return;}
+  if(cuAbierta){if(e.key==='Escape'){e.preventDefault();cerrarCuenta();}else if(e.key==='Tab')encerrar(cuCaja,e,'button:not(:disabled),a[href],input');e.stopImmediatePropagation();return;}
   // Con una herramienta abierta, el resto de teclas llegan a ella (el mapa no las oye: ver su keydown)
   if(heAbierta){if(e.key==='Escape'){e.preventDefault();atrasHerramienta();e.stopImmediatePropagation();}
     else if(e.key==='Tab')encerrar(HEC,e,'button:not(:disabled),a[href],input,select,[tabindex="0"]');return;}
