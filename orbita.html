@@ -15158,7 +15158,7 @@ var MED={};MEDIDAS.forEach(function(m){MED[m.n]=m;});
 var TIPOS=[
  {n:'titulo-ficha',fs:22,lh:28,fw:600,fam:'mapa',min:14,max:40,uso:'Nombre de la bola en su ficha, debajo del nombre de su madre (de dónde viene): los dos juntos miden lo que el disco.'},
  {n:'titulo-escena',fs:32,lh:38,fw:600,fam:'mapa',min:18,max:48,uso:'Nombre de la bola en la que estás, escrito en su centro, debajo de su ícono. En Lo social y en el Yo, que no tienen el centro libre, va arriba a la izquierda.'},
- {n:'etiqueta-nodo',fs:15,lh:18,fw:600,fam:'mapa',min:9,max:28,uso:'Nombre de un nodo, dentro de él (hasta tres líneas) o debajo con halo de papel.'},
+ {n:'etiqueta-nodo',fs:15,lh:18,fw:600,fam:'mapa',min:9,max:28,uso:'Nombre de un nodo, dentro de él (hasta dos líneas) o debajo con halo de papel.'},
  {n:'etiqueta-satelite',fs:13,lh:16,fw:500,fam:'mapa',min:9,max:22,uso:'Nombre de un satélite o de un ícono en leyendas. Es el texto más pequeño permitido.'},
  {n:'miga',fs:14,lh:20,fw:400,fam:'mapa',min:9,max:22,uso:'Migas de pan y controles de navegación.'},
  {n:'ficha-lista',fs:14,lh:21,fw:400,fam:'mapa',min:9,max:22,uso:'Listas dentro de fichas.'},
@@ -15551,6 +15551,20 @@ function lineas(txt,st,maxW,fw){
   txt.split('\n').forEach(function(tr,i){var cur='';if(i)corte=out.length;tr.split(' ').forEach(function(w){var t=cur?cur+' '+w:w;if(!cur||ctx.measureText(t).width<=maxW)cur=t;else{out.push(cur);cur=w;}});if(cur)out.push(cur);});
   var wMax=0;out.forEach(function(l){wMax=Math.max(wMax,ctx.measureText(l).width);});
   return CACHE[key]={lines:out,n:out.length,wMax:wMax,key:key,corte:corte};
+}
+/* Ningún nombre ocupa tres renglones (lo pidió la usuaria, 2026-12-25). lineas2: por fuera hay sitio, así que se ensancha hasta que
+   queda en dos. enDos: dentro de una bola, se parte por donde quepa con la letra más grande (de etiqueta-nodo a 10,5 px), mirando
+   cada renglón a su altura en el círculo. ih: su ícono; off y a0: lo que el centro de una flor lo corre hacia fuera; pc: por dónde
+   se partió la última vez, que se queda mientras quepa */
+function lineas2(txt,st,maxW,fw){var L=lineas(txt,st,maxW,fw);while(L.n>2&&maxW<480)L=lineas(txt,st,maxW+=16,fw);return L;}
+function enDos(txt,ih,D,Df,off,a0,pc){
+  var W=txt.split(' '),R=D/2-Math.max(5,D*.06),ox=off*Math.cos(a0),oy=off*Math.sin(a0),ux=Math.abs(Math.cos(a0)),uy=Math.abs(Math.sin(a0)),T=V.tipo['etiqueta-nodo'],fw=600,C=[],i;
+  for(i=1;i<W.length;i++){var q=[W.slice(0,i).join(' '),W.slice(i).join(' ')];C.push({i:i,q:q,w:q.map(function(t){return lineas(t,{fs:100},1e5,fw).wMax/100;})});}
+  function va2(c,f){var lh=f*1.2,h=ih+2*lh,m=Math.max(c.w[0],c.w[1])*f;if(h>D*.8||(off&&(ux*m+uy*h)>Df-2))return false;
+    return c.w.every(function(w,j){var y0=-h/2+ih+j*lh+lh*.12,y1=y0+lh*.8;return [[-1,y0],[1,y0],[-1,y1],[1,y1]].every(function(k){return Math.hypot(ox+k[0]*w*f/2,oy+k[1])<=R;});});}
+  function letra(c){for(var f=T.fs;f>=10.5;f-=.25)if(va2(c,f))return f;return 0;}
+  var b=null,bf=0;C.forEach(function(c){var f=letra(c);if(f&&c.i===pc)f+=100;if(f>bf){bf=f;b=c;}});if(!b)return null;if(bf>99)bf-=100;
+  return {L:{lines:b.q,n:2,wMax:Math.max(b.w[0],b.w[1])*bf,key:'dos|'+txt+'|'+b.i,corte:0},st:{fs:bf,lh:bf*1.2},i:b.i};
 }
 // El nombre de una bola en el mapa, con su pregunta debajo si la tiene y cabe(L, medida); los renglones de la pregunta, más finos
 function conPregunta(n,st,maxW,fw,vale){if(!n.pregunta||n.pregunta===n.nombre)return n.nombre;var t=n.nombre+'\n'+n.pregunta;return vale(lineas(t,st,maxW,fw))?t:n.nombre;}
@@ -16557,7 +16571,7 @@ function nombresSat(){
       !puestos.some(function(q){return x0<q[2]+p&&x1>q[0]-p&&top<q[3]+p&&y1>q[1]-p;});
   };
   CAND.forEach(function(k){
-    var se=k.se,st=k.nodo?et:es,L=lineas(k.nodo?k.nodo.nombre:se.st.h.nombre,st,128,k.nodo?600:500),ux=k.x-k.px,uy=k.y-k.py,ul=Math.hypot(ux,uy)||1;ux/=ul;uy/=ul;
+    var se=k.se,st=k.nodo?et:es,L=lineas2(k.nodo?k.nodo.nombre:se.st.h.nombre,st,128,k.nodo?600:500),ux=k.x-k.px,uy=k.y-k.py,ul=Math.hypot(ux,uy)||1;ux/=ul;uy/=ul;
     if(k.nodo){ux=-ux;uy=-uy;}
     // Si junto a la bola no hay hueco, su nombre puede ir justo después del anillo de sus satélites (del lado de fuera, donde están)
     var giros=k.nodo?GIROS:[0],di=se.di||0,orden=[];[0,1].forEach(function(lj){if(lj&&!(k.nodo&&k.rs>0))return;giros.forEach(function(g,i){if(!lj||Math.abs(g)>=90)orden.push(i+lj*giros.length);});});
@@ -16608,8 +16622,10 @@ function rotuloCentro(n,a,Dfin){
   var Dv=n._D0||n._D,arriba=!!n.flor,sale=!!(VIAJE&&VIAJE.sn===n),fijo=Dfin||(n._DlayW===ancho+'x'+alto&&(n===actual||sale)?n._Dlay:0),D=fijo||Dv,Dl=D*0.8,op=n===actual||sale?['titulo-escena','etiqueta-nodo','etiqueta-satelite']:['etiqueta-nodo','etiqueta-satelite'],L=null,st,cls,it=0,IH=0;
   for(var i=0;i<op.length&&!L;i++){
     var s0=V.tipo[op[i]],fw=op[i]==='etiqueta-satelite'?500:600,t0=n.ico&&!arriba?(op[i]==='titulo-escena'?Math.round(s0.fs*1.25):22):0,ih=t0?t0+Math.round(s0.fs*0.25):0;
-    var mw=Math.min(Math.floor(Dl*0.72/8)*8,Math.round(s0.fs*13)),L0=lineas(conPregunta(n,s0,mw,fw,function(q){return q.n<=3&&q.wMax<=mw+0.5&&ih+q.n*s0.lh<=Dl*0.62;}),s0,mw,fw);
-    if(L0.n<=3&&L0.wMax<=mw+0.5&&ih+L0.n*s0.lh<=Dl*0.62){L=L0;st=s0;cls=op[i];it=t0;IH=ih;}
+    // De estrecho a ancho, hasta que quede en dos renglones
+    for(var an=0.72;an<0.95&&!L;an+=0.1){
+      var mw=Math.min(Math.floor(Dl*an/8)*8,Math.round(s0.fs*(13+(an-0.72)*25))),L0=lineas(conPregunta(n,s0,mw,fw,function(q){return q.n<=2&&q.wMax<=mw+0.5&&ih+q.n*s0.lh<=Dl*0.62;}),s0,mw,fw);
+      if(L0.n<=2&&L0.wMax<=mw+0.5&&ih+L0.n*s0.lh<=Dl*0.62){L=L0;st=s0;cls=op[i];it=t0;IH=ih;}}
   }
   // Con la forma fijada, el nombre sale cuando cabe en la bola tal como está ahora; si al llegar ya no cabe, se vuelve a elegir
   if(fijo&&L){var cb=c01((Dv*0.8-L.wMax)/8)*c01((Dv*0.62-IH-L.n*st.lh)/8);if(Dfin){a*=cb;n._cb=cb;}else if(sale)a*=cb;else if(cb<1){n._Dlay=0;return rotuloCentro(n,a);}}
@@ -16654,7 +16670,7 @@ function formaCerrada(n,D){
 // sus bolitas, no vale, y el nombre va solo y centrado
 function cabe(L,st,maxW,ih,D,cu){
   if(cu&&L.n===1){var yb=(ih+st.fs)/2,R=D/2;return yb<R&&L.wMax<=2*Math.sqrt(R*R-yb*yb)-6&&!(ih&&pisanNombre(cu,L.wMax/2,(ih-st.fs)/2,yb,R));}
-  return L.n<=3&&L.wMax<=maxW+0.5&&ih+L.n*st.lh<=D*0.72;}
+  return L.n<=2&&L.wMax<=maxW+0.5&&ih+L.n*st.lh<=D*0.72;}
 /* Los pétalos con pregunta (las cuatro del Yo) escriben todos con la misma letra y el mismo ícono, a la medida de su bola: así
    concuerdan entre sí y crecen con ella. De cerca, nombre y pregunta; más lejos, solo el nombre; si la letra bajaría de 10,5 px,
    solo el ícono. Cuando asoman sus bolitas, que entran en ella, se recoge para no tocarlas. La medida es la mayor con la que caben los de todos los hermanos. D: lo que se ve de la bola; Do: la entera */
@@ -16672,14 +16688,14 @@ function tallaFlor(n,D,Do){
 }
 // De cerca la letra crece más despacio que la bola, para que no la llene (la usuaria los vio grandes, 2026-12-24)
 function letraFlor(f){return f<=10.5?f:Math.min(17,10.5+(f-10.5)*.4);}
-function textoFlor(n,k,q){return lineas(q?n.nombre+'\n'+n.pregunta:n.nombre,{fs:100,lh:124},.8*100/k,600);}
+function textoFlor(n,k,q){return lineas(q?n.nombre+'\n'+n.pregunta:n.nombre,{fs:100,lh:124},.9*100/k,600);}
 // ¿Cabe en una bola de diámetro 1 con letra k? lib: la parte del radio que queda libre
 function enBola(L,f,lib){var R=lib/2,y=-(2*f+L.n*1.24*f)/2+2*f;
-  return L.n<=3&&Math.hypot(.83*f,y-2*f)<R*.92&&L.lines.every(function(l,i){var w=lineas(l,{fs:100,lh:124},1e4,600).wMax*f/200,a=Math.max(Math.abs(y+i*1.24*f),Math.abs(y+(i+1)*1.24*f-.2*f));return a<R&&w<=Math.sqrt(R*R-a*a)*.9;});}
+  return L.n<=2&&Math.hypot(.83*f,y-2*f)<R*.92&&L.lines.every(function(l,i){var w=lineas(l,{fs:100,lh:124},1e4,600).wMax*f/200,a=Math.max(Math.abs(y+i*1.24*f),Math.abs(y+(i+1)*1.24*f-.2*f));return a<R&&w<=Math.sqrt(R*R-a*a)*.94;});}
 // ¿Cabe en el círculo, con 5 px de aire a cada lado? Se mira cada renglón a su altura
 function enCirculo(L,st,ih,D){
   var R=D/2,y=-(ih+L.n*st.lh)/2+ih;
-  return L.n<=3&&L.lines.every(function(l,i){var w=lineas(l,st,1e4,500).wMax/2+5,a=Math.max(Math.abs(y+i*st.lh+2),Math.abs(y+(i+1)*st.lh-3));return a<R&&w<=Math.sqrt(R*R-a*a);});
+  return L.n<=2&&L.lines.every(function(l,i){var w=lineas(l,st,1e4,500).wMax/2+5,a=Math.max(Math.abs(y+i*st.lh+2),Math.abs(y+(i+1)*st.lh-3));return a<R&&w<=Math.sqrt(R*R-a*a);});
 }
 // Hasta dónde llega una bola con sus bolitas por el lado del nombre (s: 1 abajo, -1 arriba): solo cuentan las que lo pisarían
 function libraSats(n,s,hw,R){
@@ -16817,13 +16833,13 @@ function rotulo(n,vis,ca,E){
   if(n._ladoQ!==undefined){if(n._nomV<=0.01){n._lado=n._ladoQ;n._ladoQ=undefined;}else n._nomQ=0;}
   // Mientras su bola crece al abrirse la que la lleva, el nombre espera a que quepa
   var lab=anc?0:vis*suave(n._nomV)*(n._enc<1?c01((n._enc-0.7)/0.3):1);
-  var modo,L,st=et,ih=(n.ico&&D>=36)?26:0,off=0,sinIco=false;
+  var modo,L,st=et,ih=(n.ico&&D>=36)?26:0,off=0,sinIco=false,d2=null;
   if(n.forma==='Campo'){modo=ca<0.5?'dentro':'arriba';L=lineas(n.nombre,et,9999);}
   // En el teléfono, las quietas de encima y debajo de los ejes: su nombre va por fuera, hacia donde no hay nada
-  else if(enVert&&n.vertical&&D<0.9*E){modo='fuera';L=lineas(n.nombre,et,144);}
-  else if(enVert&&NOMBRES_FUERA&&esPersp(n)&&D<0.9*E){modo='fuera';L=lineas(n.nombre,es,96,500);st=es;}
+  else if(enVert&&n.vertical&&D<0.9*E){modo='fuera';L=lineas2(n.nombre,et,144);}
+  else if(enVert&&NOMBRES_FUERA&&esPersp(n)&&D<0.9*E){modo='fuera';L=lineas2(n.nombre,es,96,500);st=es;}
   // Los hijos de una zona escriben su nombre debajo, como las bolas sueltas: alrededor de ellos hay sitio
-  else if(n.padre._zs){modo='fuera';L=lineas(n.nombre,et,Math.max(88,Math.floor(D*1.4/8)*8));}
+  else if(n.padre._zs){modo='fuera';L=lineas2(n.nombre,et,Math.max(88,Math.floor(D*1.4/8)*8));}
   else{
     // En la flor, el centro tapa parte del pétalo: el nombre usa solo la franja que queda a la vista
     var Df=D,cen=n.padre&&n.padre.flor?NODOS[n.padre.centro]:null;
@@ -16831,10 +16847,13 @@ function rotulo(n,vis,ca,E){
     var tf=tallaFlor(n,Df,D),maxW=Math.max(8,Math.floor(Df*0.74/8)*8),pv=n._lc,Lp=null,ihp=ih,cu=CENTRO_ABAJO&&cen?n:null,nq=conPregunta(n,es,maxW,500,function(q){return cabe(q,es,maxW,ih,Df,cu);});
     // Un nombre no se reacomoda mientras quepa: al crecer su bola (al acercarte) guarda sus líneas y su letra, y solo cambia
     // cuando ya no cabe. Se elige de nuevo al reaparecer o si cambia el tamaño de la pantalla
-    if(pv&&pv.w===ancho+'x'+alto&&pv.mw<=maxW){var sp=pv.es?es:et;Lp=lineas(nq,sp,pv.mw,pv.es?500:undefined);
+    var pv2=pv&&pv.dos&&pv.w===ancho+'x'+alto?pv.dos:0,parte=n.nombre.indexOf(' ')>0,dos=function(i,pc){return parte?enDos(n.nombre,i,D,Df,off,n.a0||0,pc):null;};
+    if(pv2&&!tf)d2=dos(ih,pv2);
+    if(pv&&!pv.dos&&pv.w===ancho+'x'+alto&&pv.mw<=maxW){var sp=pv.es?es:et;Lp=lineas(nq,sp,pv.mw,pv.es?500:undefined);
       if(pv.sin&&!cabe(Lp,sp,maxW,ih,Df,cu))ihp=0;
       if(!cabe(Lp,sp,maxW,ihp,Df,cu))Lp=null;}
     if(tf){modo=tf.nada?'nada':'flor';L=tf.L;st=tf.st||es;ih=tf.ih;}
+    else if(d2){modo='dos';L=d2.L;st=d2.st;}
     else if(Lp){L=Lp;modo=pv.es?'chico':'dentro';if(pv.es)st=es;if(!ihp&&ih){ih=0;sinIco=true;}}
     else{
     L=lineas(nq,et,maxW);
@@ -16842,9 +16861,13 @@ function rotulo(n,vis,ca,E){
     else{
       // Si no cabe en etiqueta-nodo, prueba en etiqueta-satelite antes de esconderla
       var L2=lineas(nq,es,maxW,500);
-      if(cabe(L2,es,maxW,ih,Df,cu)){modo='chico';L=L2;st=es;}
+      d2=dos(ih);
+      if(d2&&d2.st.fs>es.fs){modo='dos';L=d2.L;st=d2.st;}
+      else if(cabe(L2,es,maxW,ih,Df,cu)){modo='chico';L=L2;st=es;}
+      else if(d2&&d2.st.fs>=11.5){modo='dos';L=d2.L;st=d2.st;}
       else if(cabe(L2,es,maxW,0,Df,cu)){modo='chico';L=L2;st=es;ih=0;sinIco=true;}
-      else if(n.padre===RAIZ){modo='fuera';L=lineas(n.nombre,et,Math.max(140,Math.floor(D*1.4/8)*8));}
+      else if(ih&&(d2=dos(0))){modo='dos';L=d2.L;st=d2.st;ih=0;sinIco=true;}
+      else if(n.padre===RAIZ){modo='fuera';L=lineas2(n.nombre,et,Math.max(140,Math.floor(D*1.4/8)*8));}
       // Una hoja no lleva nada en su borde: su nombre puede llegar cerca de él, renglón a renglón, con su ícono encima
       else if(!n.hijos.length&&Df===D&&enCirculo(L2=lineas(n.nombre,es,Math.floor(D*0.86/8)*8,500),es,ih,D)){modo='chico';L=L2;st=es;}
       // El centro de la flor sin ícono ni signo (¿Quién soy?) no se queda vacío: su nombre, a la medida de la bola
@@ -16852,7 +16875,7 @@ function rotulo(n,vis,ca,E){
       else modo='nada';
     }
     }
-    n._lc=modo==='dentro'||modo==='chico'?{mw:Lp?pv.mw:maxW,es:st===es,sin:sinIco,w:ancho+'x'+alto}:null;
+    n._lc=modo==='dentro'||modo==='chico'?{mw:Lp?pv.mw:maxW,es:st===es,sin:sinIco,w:ancho+'x'+alto}:modo==='dos'&&!sinIco?{dos:d2.i,w:ancho+'x'+alto}:null;
   }
   var la=modo==='nada'?0:n.forma==='Campo'?lab:lab*cf;
   if(la<0.01&&!(VIAJE&&VIAJE.sn===n))n._lc=null;
@@ -16871,13 +16894,13 @@ function rotulo(n,vis,ca,E){
     if(n._k!==key){
       n._k=key;n.txt.textContent='';
       renglones(L,n.txt);n.txt.style.fontSize='';
-      if(modo==='flor'){n.txt.setAttribute('class','etiqueta-nodo '+rotCls(n));retok(n.txt,[rotTok(n),'familia-mapa','umbral-etiqueta']);}
+      if(modo==='flor'||modo==='dos'){n.txt.setAttribute('class','etiqueta-nodo '+rotCls(n));retok(n.txt,[rotTok(n),'familia-mapa','umbral-etiqueta']);}
       else if(modo==='dentro'){n.txt.setAttribute('class','etiqueta-nodo '+rotCls(n));retok(n.txt,['etiqueta-nodo',rotTok(n),'umbral-etiqueta']);}
       else if(modo==='chico'){n.txt.setAttribute('class','etiqueta-satelite '+rotCls(n));retok(n.txt,['etiqueta-satelite',rotTok(n),'umbral-etiqueta']);}
       else{n.txt.setAttribute('class','etiqueta-nodo t-tinta o-halo');retok(n.txt,['etiqueta-nodo','tinta','papel','espacio-2','umbral-etiqueta']);}
     }
-    if(modo==='flor')n.txt.style.fontSize=st.fs.toFixed(2)+'px';
-    var dentro=modo==='dentro'||modo==='chico'||modo==='flor',lh=st.lh,bo=(lh-st.fs)/2+st.fs*0.8,top;
+    if(modo==='flor'||modo==='dos')n.txt.style.fontSize=st.fs.toFixed(2)+'px';
+    var dentro=modo==='dentro'||modo==='chico'||modo==='flor'||modo==='dos',lh=st.lh,bo=(lh-st.fs)/2+st.fs*0.8,top;
     if(dentro)top=-(ih+L.n*lh)/2+ih;
     // Fuera va debajo; si los satélites del nodo miran hacia abajo, encima, para no taparlos
     // Las que viajan por un eje lo llevan en el lado que tengan libre (ver ladoLibre)
@@ -16889,7 +16912,7 @@ function rotulo(n,vis,ca,E){
     var tsp=n.txt.childNodes;for(var i=0;i<tsp.length;i++)tsp[i].setAttribute('y',r1(top+i*lh+bo));
   }
   if(n.ico&&va(n.ico,ia)){
-    var iy=-11;if(tf){iy=tf.nada?-tf.it/2:-tf.it/2+(-(ih+L.n*st.lh)/2+tf.it/2)*c01(la/Math.max(vis*cf,0.001));}else if(modo==='dentro'||modo==='chico')iy=-11+(-(ih+L.n*st.lh)/2+11)*c01(la/Math.max(vis*cf,0.001));
+    var iy=-11;if(tf){iy=tf.nada?-tf.it/2:-tf.it/2+(-(ih+L.n*st.lh)/2+tf.it/2)*c01(la/Math.max(vis*cf,0.001));}else if(modo==='dentro'||modo==='chico'||modo==='dos')iy=-11+(-(ih+L.n*st.lh)/2+11)*c01(la/Math.max(vis*cf,0.001));
     // Una materia (anillo:true) enseña su ícono también de lejos, a la medida de su bola
     var ti=tf?tf.it:n.anillo?Math.min(22,D*0.56):22;
     if(tf||ti<22){n._it=ti;n.ico.setAttribute('width',r1(ti));n.ico.setAttribute('height',r1(ti));if(iy===-11)iy=-ti/2;}
@@ -17515,7 +17538,7 @@ function pesosAire(n,L){
       if(ab){if(PF&&!campo&&!k._zs)pon(q.x-r*0.5,q.y-r*0.3,q.x+r*0.5,q.y+r*0.3,AIRE.nombre);ver(k);}
       else k.hijos.forEach(function(s){var u=PF?verEn(s,PF):null,w=!PF&&pos3(s);if(w)u={x:w.x,y:w.y,D:2*s.r*w.k};if(u&&(u.D>=20||s===n))bola(u.x,u.y,u.D/2+(s===n?8:0),s===n?AIRE.propia:suya?AIRE.familia:AIRE.bola);});
       // En pleno viaje aún no se sabe dónde caerá cada nombre: el de una bola suelta va debajo
-      if(PF&&!campo&&m===RAIZ&&q.D<140){var N=lineas(k.nombre,et,Math.max(140,Math.floor(q.D*1.4/8)*8));pon(q.x-N.wMax/2,q.y+r,q.x+N.wMax/2,q.y+r+16+N.n*et.lh,AIRE.nombre);}
+      if(PF&&!campo&&m===RAIZ&&q.D<140){var N=lineas2(k.nombre,et,Math.max(140,Math.floor(q.D*1.4/8)*8));pon(q.x-N.wMax/2,q.y+r,q.x+N.wMax/2,q.y+r+16+N.n*et.lh,AIRE.nombre);}
     });})(RAIZ);
   }finally{PJ=PJ0;}
   // Los nombres que se leen ahora, donde están; los de los ejes van en curva y su caja tiene mucho vacío
