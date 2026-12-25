@@ -13246,7 +13246,7 @@ function fmtNum(v){return String(Math.round(v*100)/100);}
 var ICONOS={};
 (function(){
   if(!window.lucide)return;
-  var nombres=['arrow-left','scan-search','rotate-ccw','save','sun','moon','crosshair','x','chevron-down','play','map-pin','undo-2','triangle-alert','lock','move-right','trash-2','book-open','pen-line','zoom-in','pin','arrow-up-to-line','move','map','pointer'];
+  var nombres=['arrow-left','scan-search','rotate-ccw','save','sun','moon','crosshair','x','chevron-down','play','map-pin','undo-2','triangle-alert','lock','move-right','trash-2','book-open','pen-line','zoom-in','pin','arrow-up-to-line','move','map','pointer','star'];
   [RAIZ].concat(LISTA,SUELTAS).forEach(function(n){if(n.icono&&nombres.indexOf(n.icono)<0)nombres.push(n.icono);});
   // El de cada tema, para su bola de la portada
   Object.keys(TEMAS).forEach(function(k){var i=TEMAS[k].icono;if(i&&nombres.indexOf(i)<0)nombres.push(i);});
@@ -14750,8 +14750,8 @@ function animar(fin,dur){return animar3(fin,dur,planCamara(null,C3||poseDe(actua
 // Cada vista: inclinación (grados desde la vertical), lente (el foco, en veces el lado mayor de la pantalla; 0: la de a ras),
 // escala (respecto al encuadre plano: menos de 1 abre el plano para que se vea alrededor) y dónde queda la bola en pantalla
 // (desplazamiento vertical, en fracciones del alto del área: + más abajo)
-var VISTA={social:[0,2,1,0],yo:[0,1.5,.8,0],bola:[30,.45,.55,-.06],ras:[76,0,.5,.16],dentro:[34,.5,1,0],frente:[0,1.5,1,0]};
-var RAS=[34,26];
+var VISTA={social:[0,2,1,0],yo:[0,1.5,.8,0],bola:[30,.45,.55,-.06],ras:[76,0,.5,.16],dentro:[34,.5,.5,0],frente:[0,1.5,1,0]};
+var RAS=[34,26],HIJO_NOMBRE=96;
 function foco3(tipo){return tipo==='ras'?Math.max(0.38*ancho,0.76*alto):0.38*Math.max(ancho,alto);}
 function cimaDe(n){while(n.padre&&n.padre!==RAIZ)n=n.padre;return n;}
 // La bola que lleva dentro las aplicaciones
@@ -14765,7 +14765,7 @@ function vistaDe(n){
   // Una hoja se ve a su tamaño, junto a su ficha
   var hoja=n!==RAIZ&&!n.hijos.length;
   // En el móvil, el Yo no abre el plano: va a su tamaño para que se lean sus pétalos
-  var r={incl:v[0]*Math.PI/180,f:v[1],z:hoja||(v===VISTA.yo&&movil())?1:v[2],dy:hoja?0:v[3],yaw:n!==RAIZ&&v!==VISTA.frente&&esPersp(c)?rumboRas(c):0,lente:1,flor:0,vol:0,som:0};
+  var r={incl:v[0]*Math.PI/180,f:v[1],z:hoja||(v===VISTA.yo&&movil())?1:v[2],dy:hoja?0:v[3],yaw:n!==RAIZ&&v!==VISTA.frente&&esPersp(c)?rumboRas(c):0,lente:1,flor:0,vol:0,som:0,dentro:v===VISTA.dentro};
   // Dentro de una bola, la cámara elegida en el laboratorio (ver TOMAS). Lo social y el Yo no cambian
   if(v!==VISTA.social&&v!==VISTA.yo&&v!==VISTA.frente){var K=V.cam,g=Math.PI/180;
     if(K.incl!=null)r.incl=K.incl*g;
@@ -14786,6 +14786,9 @@ function poseDe(n,c){
   var F=(v.f?v.f*Math.max(ancho,alto):foco3('ras'))*(v.lente||1),z=v.z;
   // El plano se abre, pero la bola en la que estás sigue abierta: sus hijos miden al menos umbral-contenido
   if(n!==RAIZ&&n.hijos.length&&n.forma!=='Campo')z=Math.max(z,Math.min(1,1.08*umbralAbre()/((vivoDe(n)?(movil()?.195:.17):propHijo(n))*2*n.r*c.s)));
+  // Lo de más adentro también se abre: queda del tamaño de la bola que lo lleva, no el doble (lo pidió la usuaria, 2026-12-25). En
+  // pantallas chicas se acerca lo que haga falta para que sus bolitas lleven nombre
+  if(n!==RAIZ&&n.hijos.length&&v.dentro)z=Math.max(z,Math.min(1,HIJO_NOMBRE/((vivoDe(n)?(movil()?.195:.17):propHijo(n))*2*n.r*c.s)));
   // Lo social se ve recto, desde arriba y con la cámara justo encima del Yo: el Yo y sus ejes quedan redondos y concéntricos
   if(n===RAIZ){var P=colocar({T:{x:SJ.x,y:SJ.y,h:0},D:F/(c.s*z),F:F,incl:v.incl,yaw:v.yaw,ox:SJ.x*c.s+c.tx,oy:SJ.y*c.s+c.ty+v.dy*A.h});
     if(!cercaRaiz())encajar(P,A);return P;}
@@ -15364,7 +15367,7 @@ function centrarEnHueco(m,alLado,peso,B,cx){
     // Los botones de acercar y alejar, abajo a la derecha
     var tapa=q.x+m.w>W-58&&y+m.h>alto-130;
     if(b-a-m.w>=2*B.m&&!tapa){m.x=q.x;m.y=q.y;return true;}
-    if(!otra&&!tapa)otra=q;
+    if(!otra&&!tapa&&peso.libre(q.x-8,y,q.x+m.w+8,y+m.h))otra=q;
   }
   if(otra){m.x=otra.x;m.y=otra.y;}
   return !!otra;
@@ -17968,6 +17971,7 @@ function filasMenu(n){
     if(!ix&&movible(n)){G.push(g=[]);
       pon(ic('move',18),'Moverla de sitio',function(){ponerAcomodo(true,n);});
       if(estaMovida(n))pon(ic('undo-2',18),'Devolverla a su sitio',function(){sitioDeTema(n.id);});}
+    if(editable(n)){G.push(g=[]);pon(ic('pen-line',18),'Editar',function(){editarBola(n);});}
     if(window.ORBITA_MENU){G.push(g=[]);window.ORBITA_MENU(n).forEach(function(q){pon(q[0].nodeType?q[0]:ic(q[0],18),q[1],q[2]);});}
   }else{
     G.push(g=[]);
@@ -18167,6 +18171,24 @@ function bajarMapa(n){
     acDecir(e.message==='todavia'?'GitHub todavía está preparando la versión nueva. Prueba otra vez en unos minutos.':
       e.message==='espacio'?'No hay sitio para guardar el mapa nuevo.':'No pude conectar con GitHub. Revisa la conexión y vuelve a probar.',true);});
 }
+/* ---- Editar una bola, desde Orbita.exe ----
+   El programa, si está en la carpeta del proyecto, deja la administración (admin/servidor.js) lista en segundo plano y lo dice con
+   ESCR.editar. «Editar», en el menú de una bola, la abre en otra ventana, ya en la ficha de esa bola; las traídas por Puentes, en
+   su propio mapa. La administración se cierra sola cuando deja de recibir estos avisos */
+// Su puerto es el 4173 o, si lo tiene otro programa, el primero libre después: se prueban unos cuantos y vale el que conteste
+var EDITOR=null;
+function editable(n){return !!(ESCR&&ESCR.editar)&&n!==RAIZ&&!n.app;}
+function avisarEditor(bien,mal){
+  function uno(d,si,no){var i=new Image();i.onload=si;i.onerror=no;i.src=d+'vivo?'+Date.now();}
+  function buscar(){var quedan=12,ya=false;EDITOR=null;for(var p=4173;p<4185;p++)(function(d){uno(d,function(){if(ya)return;ya=true;EDITOR=d;if(bien)bien();},function(){if(!--quedan&&!ya&&mal)mal();});})('http://127.0.0.1:'+p+'/');}
+  if(EDITOR)uno(EDITOR,bien||null,buscar);else buscar();}
+function editarBola(n){
+  var t=n._pte?n._pte.t:TEMA_ID,b=n._pte?n._pte.id:n.id;
+  avisarEditor(function(){
+    var w=window.open(EDITOR+'?tema='+encodeURIComponent(t)+'&bola='+encodeURIComponent(b),'orbita-editar','popup,width='+screen.availWidth+',height='+screen.availHeight+',left=0,top=0');
+    if(w)w.focus();else tostada('El navegador no dejó abrir la ventana de editar. Prueba otra vez.',true);
+  },function(){tostada('El panel de edición está cerrado. Cierra Órbita y vuelve a abrirla.',true);});}
+if(ESCR&&ESCR.editar){setTimeout(function(){avisarEditor();},2500);setInterval(function(){avisarEditor();},60000);}
 // Al abrir, mira en silencio si hay algo nuevo (como mucho cada 3 horas) y marca el engranaje
 function revisarEscritorio(){if(!ESCR||!window.fetch)return;
   if((+leer('orbita-remota')||0)>(ESCR.pagina||0))nuevaVersion(true);
