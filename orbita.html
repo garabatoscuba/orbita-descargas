@@ -505,15 +505,21 @@ html.redimensionando,html.redimensionando *{cursor:var(--cursor-tam,nwse-resize)
 .f-dibujo{margin:var(--espacio-1) 0 var(--espacio-4);max-width:440px}
 .f-dibujo svg{display:block;width:100%;height:auto;font-family:var(--font-mapa);font-size:12px;fill:var(--tinta-suave);stroke-linecap:round;stroke-linejoin:round}
 .hoja dd ul{margin:2px 0 0;padding-left:1.2em}
-.h-pleg{display:flex;align-items:center;gap:var(--espacio-2);width:100%;font:inherit;color:var(--tinta);text-align:left;background:none;border:1px solid var(--hilo);border-radius:12px;margin:4px 0 0;padding:8px 12px;cursor:pointer}
+.h-caja{border:1px solid var(--hilo);border-radius:12px;margin:4px 0 0}
+.h-caja:hover,.h-caja.abierta{border-color:var(--contorno)}
+.h-pleg{display:flex;align-items:center;gap:var(--espacio-2);width:100%;min-height:44px;font:inherit;color:var(--tinta);text-align:left;background:none;border:0;border-radius:11px;margin:0;padding:8px 12px;cursor:pointer}
 .h-pleg span{flex:1}
+.h-pleg b{display:block;font-weight:inherit}
+.h-caja.abierta .h-pleg b{font-weight:600}
+.h-pleg small{display:block;font-size:12px;line-height:1.4;color:var(--tinta-suave)}
 .h-pleg svg{flex:none;transition:transform .16s}
-.h-pleg:hover{border-color:var(--contorno)}
 .h-pleg:focus-visible{outline:var(--trazo-foco,2px) solid var(--foco);outline-offset:2px}
 .h-pleg[aria-expanded="true"] svg{transform:rotate(180deg)}
-.hoja .h-pasos{margin:var(--espacio-3) 0 0;padding-left:1.4em}
-.h-pasos[hidden]{display:none}
+.hoja .h-pasos{margin:0 12px;padding:var(--espacio-3) 0 0 1.4em;border-top:1px solid var(--hilo)}
+.h-pasos[hidden],.h-recoger[hidden]{display:none}
 .hoja .h-pasos li{margin:0 0 var(--espacio-3)}
+.h-caja .h-recoger{display:block;min-height:36px;margin:0 12px 4px}
+.h-caja .h-recoger[hidden]{display:none}
 .hoja dd li{margin:0 0 2px}
 .h-ir{font:inherit;color:var(--tinta);background:none;border:0;padding:0;margin:0;cursor:pointer;text-decoration:underline;text-decoration-color:var(--contorno);text-underline-offset:3px}
 .h-ir:hover{text-decoration-color:var(--tinta)}
@@ -18273,8 +18279,11 @@ function ponerRevision(si){RVON=si;guardar('orbita-revisando',si?'1':'0');$('op-
   construir();if(IX&&IX.hecho)pintarPracIndice();if(hojaVisible){pintarRevision(hoja,hojaN);remedirFicha(hoja);}(FICHAS||[]).forEach(function(f){if(f.app)return;pintarRevision(f.el,f.n);remedirFicha(f.el);});dibujar();}
 // Una ficha que ha cambiado de alto: la pegada se vuelve a medir y a colocar junto a su bola; la suelta se queda donde está
 function remedirFicha(a){
+  // Al medirla se queda un momento sin alto máximo y el texto volvía al principio: se deja donde se estaba leyendo
+  var cu=hq(a,'cuerpo'),st=cu?cu.scrollTop:0;
   if(a===hoja){if(hojaVisible&&hoja._L){hoja._h0=null;colocarHoja(hoja._L);}}
   else if(a._f){var f=a._f;f.el.style.maxHeight='none';f.h0=f.el.offsetHeight;f.mhv=0;if(f.modo==='libre')ponerFicha(f,f.x,f.y);else f.el.style.maxHeight=altoLibre()+'px';}
+  if(cu&&cu.scrollTop!==st)cu.scrollTop=st;
 }
 // Lo que se toca dentro de Practicar, en cualquier ficha (la pegada o una suelta)
 function accionPractica(a,n,k,id,foco){
@@ -18290,7 +18299,7 @@ function accionPractica(a,n,k,id,foco){
     else if(k==='otro')caso(x.p,true);}
   var sc=hq(a,'cuerpo'),top=sc?sc.scrollTop:0;
   pintarPestanas(a,n);pintarRevision(a,n);remedirFicha(a);
-  if(sc&&k!=='abrir'&&k!=='lista'&&k!=='leer'&&k!=='practicar')sc.scrollTop=top;
+  if(sc)sc.scrollTop=k!=='abrir'&&k!=='lista'&&k!=='leer'&&k!=='practicar'?top:0;
   pedir();
   var el=foco==='campo'?a.querySelector('.pr-campo'):k==='abrir'||k==='otro'?a.querySelector('.pr-tit'):k==='lista'?a.querySelector('.pr-item[data-id="'+id+'"]')||a.querySelector('.pr-item'):
     k==='leer'||k==='practicar'?a.querySelector('[data-pest="'+k+'"]'):k==='op'||k==='nivel'?a.querySelector('[data-p="'+k+'"][data-id="'+id+'"]'):a.querySelector('[data-p="'+k+'"]')||a.querySelector('[data-p="comprobar"]');
@@ -18412,11 +18421,17 @@ function llenarFicha(r,n){dejarPersona(r,true);ponerGente(r,n);hq(r,'donde').tex
 }
 // Un apartado plegado: lo que explica, en un botón, y sus pasos debajo cuando se abre. Se queda como lo dejaste
 function ponerPlegado(r,n,dl,d){
-  hx('dt',null,dl,d[0]);var dd=hx('dd',null,dl),b=hx('button','h-pleg',dd),ol=hx('ol','h-pasos',dd);dd.setAttribute('data-campo',d[2]);b.type='button';
-  texto(hx('span',null,b),d[1].que);b.appendChild(ic('chevron-down',16));d[1].pasos.forEach(function(s){texto(hx('li',null,ol),s);});
-  function poner(si){ol.hidden=!si;b.setAttribute('aria-expanded',si?'true':'false');}
+  hx('dt',null,dl,d[0]);var dd=hx('dd',null,dl),cj=hx('div','h-caja',dd),b=hx('button','h-pleg',cj),tx=hx('span',null,b),q=d[1].pasos.length,
+    ol=hx('ol','h-pasos',cj),fin=hx('button','h-ir h-recoger',cj,'Ocultar los pasos');dd.setAttribute('data-campo',d[2]);b.type=fin.type='button';
+  texto(hx('b',null,tx),d[1].que);var ay=hx('small',null,tx);b.appendChild(ic('chevron-down',16));d[1].pasos.forEach(function(s){texto(hx('li',null,ol),s);});
+  function poner(si){ol.hidden=fin.hidden=!si;cj.classList.toggle('abierta',si);b.setAttribute('aria-expanded',si?'true':'false');ay.textContent=si?'Ocultar los pasos':q>1?'Ver los '+q+' pasos':'Ver el paso';}
+  function cambiar(si){(n._abiertos=n._abiertos||{})[d[2]]=si;poner(si);remedirFicha(r);}
+  // Lo que hay que bajar para que se vea lo que se acaba de abrir, sin perder de vista su título; al recoger desde abajo, vuelve a él
+  function verCaja(ya){var c=hq(r,'cuerpo'),C=c.getBoundingClientRect(),K=cj.getBoundingClientRect(),z=C.height/c.offsetHeight||1,a=K.top-C.top-12*z,y=a<0?a:Math.min(a,Math.max(0,K.bottom-C.bottom+24*z));
+    if(Math.abs(y)>1)c.scrollBy({top:y/z,behavior:ya||reducir?'auto':'smooth'});}
   poner(!!n._abiertos&&n._abiertos[d[2]]);
-  b.addEventListener('click',function(){var si=ol.hidden;(n._abiertos=n._abiertos||{})[d[2]]=si;poner(si);remedirFicha(r);});
+  b.addEventListener('click',function(e){var si=ol.hidden;cambiar(si);if(si&&e.isTrusted)verCaja();});
+  fin.addEventListener('click',function(){cambiar(false);verCaja(true);try{b.focus({preventScroll:true});}catch(e){}});
 }
 function mostrarHoja(n,quieta){if(window.ORBITA_AL_ELEGIR)window.ORBITA_AL_ELEGIR(n);
   // Si esta bola ya tiene una ficha suelta (o arriba), es esa la que vuelve
