@@ -17,7 +17,7 @@
   ['setTimeout','requestAnimationFrame'].forEach(function(k){var de=window[k];window[k]=function(f,ms){if(typeof f!=='function')return de.apply(window,arguments);
     var v=vuelta;return de.call(window,function(t){if(v===vuelta)f(t);},ms);};});
   var RO=window.ResizeObserver;if(RO){window.ResizeObserver=function(f){var o=new RO(f);obs.push(o);return o;};window.ResizeObserver.prototype=RO.prototype;}
-  function guardar(){if(M)return;var b=document.body.cloneNode(true);[].forEach.call(b.querySelectorAll('script,.sigue,.fondo~.sol'),function(x){x.remove();});b.querySelector('#fondo').innerHTML='';
+  function guardar(){if(M)return;var b=document.body.cloneNode(true);[].forEach.call(b.querySelectorAll('script,.fondo~.sol'),function(x){x.remove();});b.querySelector('#fondo').innerHTML='';
     M={cuerpo:b,clase:h.className.replace(/\b(de-viaje|llega)\b/g,'').trim(),codigo:[].filter.call(document.scripts,function(x){return !x.src&&!x.hasAttribute('data-una');}).map(function(x){return x.textContent;})};}
   function rearmar(){if(!M||window.ORBITA_ADMIN_DATOS&&!window.ORBITA_ADMIN_DATOS.mio)return false;vuelta++;window.ORBITA_LISTO=false;
     avisos.splice(0).forEach(function(a){a[0].removeEventListener(a[1],a[2],a[3]);});obs.splice(0).forEach(function(o){o.disconnect();});
@@ -360,15 +360,15 @@ button.mi-b{cursor:pointer}button.mi-b:hover{color:var(--po-aqui)}
 .po-arte{position:absolute;top:0;right:252px;left:300px;height:100%;min-height:480px;box-sizing:border-box;padding:32px 20px;display:flex;align-items:center;justify-content:center;pointer-events:none}
 .po-arte>svg{display:block;width:100%;height:100%;max-width:1100px;max-height:1100px}
 .po-arte>svg{transform-origin:0 0}
+/* Con sitio a los lados, lo coloca colocarPortada: el núcleo, donde está en los mapas */
+.po-arte.fija{right:auto;min-height:0;padding:0}.po-arte.fija>svg{max-width:none;max-height:none}
 .portada.viaja{overflow:hidden;pointer-events:none}.portada.viaja .po-bola,.portada.viaja .po-mapa{pointer-events:none}
 /* Los textos entran cada uno por su lado, tu espacio por la izquierda y el temario por la derecha, mientras el Yo se coloca; al salir se van a la vez */
-.portada.entra .po-nombre,.portada.entra .po-tag,.portada.entra .po-mio,.portada.entra .mi-pie,.portada.entra .po-cuerpo .po-elige,.portada.entra .po-tema,.portada.entra .po-riel,.portada.entra .po-volver{animation:po-entra .5s cubic-bezier(.2,.7,.2,1) both;animation-delay:var(--d,.3s)}
-.portada.entra .po-tag{--d:.38s}.portada.entra .po-elige,.portada.entra .po-mio{--d:.46s}.portada.entra .po-riel,.portada.entra .po-volver,.portada.entra .mi-pie{--d:.8s}.portada .po-cuerpo,.portada .po-volver{--dx:28px}
+.portada.entra .po-nombre,.portada.entra .mi-tabs,.portada.entra .po-tag,.portada.entra .po-mio,.portada.entra .mi-pie,.portada.entra .po-cuerpo .po-elige,.portada.entra .po-tema,.portada.entra .po-riel,.portada.entra .po-volver{animation:po-entra .5s cubic-bezier(.2,.7,.2,1) both;animation-delay:var(--d,.3s)}
+.portada.entra .po-tag,.portada.entra .mi-tabs{--d:.38s}.portada.entra .po-elige,.portada.entra .po-mio{--d:.46s}.portada.entra .po-riel,.portada.entra .po-volver,.portada.entra .mi-pie{--d:.8s}.portada .po-cuerpo,.portada .po-volver{--dx:28px}
 @keyframes po-entra{from{opacity:0;transform:translateX(var(--dx,-28px))}}
 .po-cuerpo,.po-volver,.po-cab,.po-mio,.mi-pie{transition:opacity .22s ease,transform .22s ease}
 .portada.sale .po-cuerpo,.portada.sale .po-volver{opacity:0;transform:translateX(20px)}.portada.sale .po-cab,.portada.sale .po-mio,.portada.sale .mi-pie,.portada.sale .mi-tabs{opacity:0;transform:translateX(-20px)}
-/* El Yo de la portada, traído de la página anterior mientras se arma esta */
-.portada.sigue{z-index:0;pointer-events:none;overflow:hidden}
 /* El Yo de la portada: el del mapa, dibujado con sus colores (ver artePortada) */
 .po-eje{fill:none;stroke:var(--estructura);stroke-width:1.5px}
 .po-hilo{fill:none;stroke:var(--hilo);stroke-width:2px}
@@ -426,14 +426,13 @@ button.mi-b{cursor:pointer}button.mi-b:hover{color:var(--po-aqui)}
 /* La tableta de pie: el Yo arriba y, debajo, las dos columnas */
 @media (min-width:700px) and (max-width:1099px) and (orientation:portrait){
   .portada:not([hidden]){display:grid;grid-template-columns:1fr 1fr;grid-template-rows:112px auto 1fr auto;align-items:start}
-  .portada.sigue:not([hidden]){display:block;padding-top:112px}
   .po-cab,.po-arte,.po-mio,.po-cuerpo{position:relative;left:auto;right:auto;top:auto;bottom:auto}
   .po-cab{grid-area:1/1/2/3;width:auto;padding:24px 0 0 48px}.po-arte{grid-area:2/1/3/3;height:50vh;min-height:0}
   .po-mio{grid-area:3/1;width:100%;padding:24px 24px 72px 48px;overflow:visible}.po-cuerpo{grid-area:3/2;width:100%;height:auto;min-height:0;padding:24px 40px 72px 24px}
   .po-temas{max-height:none}.mi-pie{grid-area:4/1/5/3;position:static;padding:0 0 24px 48px}
 }
 @media (max-width:699px){
-  .portada:not([hidden]){display:flex;flex-direction:column}.portada.sigue:not([hidden]){padding-top:64px}
+  .portada:not([hidden]){display:flex;flex-direction:column}
   .po-cab,.po-arte,.po-mio,.po-cuerpo,.mi-pie{position:relative;left:auto;right:auto;top:auto;bottom:auto;flex:none}
   .po-cab{order:1;width:auto;height:64px;box-sizing:border-box;padding:14px 0 0 16px}.po-cab .logo-bivoo{height:42.8px}.po-tag{display:none}
   .po-arte{order:2;width:100%;height:min(92vw,46vh);min-height:220px;padding:4px}
@@ -17538,7 +17537,7 @@ function poseDe(n,c){
 }
 // Lo social entero cabe en el cuadro aunque sus pisos estén a distinta altura. La cámara sigue encima del Yo:
 // se ajustan la distancia y el sitio de la pantalla donde cae el Yo
-var SOL_X=.16,SOL_Y=.565,SOL_R=.13; // dónde va el núcleo: a la derecha del medio (en veces el alto) y, en vertical, a qué altura y con qué radio
+var SOL_X=.17,SOL_Y=.565,SOL_R=.13; // dónde va el núcleo: a la derecha del medio (en veces el alto) y, en vertical, a qué altura y con qué radio
 function encajar(P,A){
   var pts=[],hs=hPiso('soc'),ho=hPiso('obj');
   ZONAS.forEach(function(z){z.pts.forEach(function(q){pts.push([q[0],q[1],hs]);});
@@ -19312,7 +19311,8 @@ var TQ=null,DOBLE_MS=400;
    Lo que une el Yo, cada materia y la portada es el sol: el campo amarillo del mapa. Nunca desaparece (lo pidió la usuaria, 2026-12-23).
    Entre mapas, el Giro (lo eligió ella entre cuatro, 2026-12-24): el sol se queda quieto en su sitio, el mismo en todos los mapas (ver encajar), y lo de alrededor gira y se cambia, como una rueda.
    La vuelta gira al revés. Cada bola va por su arco sin torcerse, y giran los ejes con sus nombres.
-   A la portada (la casita) y de vuelta: el campo del mapa va hasta el sitio del Yo de la portada, y uno se convierte en otro.
+   La portada (la casita) también gira, y con profundidad (hondo; lo pidió la usuaria, 2026-12-26): al entrar, lo suyo pasa hacia quien mira y
+   el mapa sale del fondo, de detrás del sol; al volver, al revés. Desde dentro de una bola, donde no hay rueda, el campo va hasta su sitio.
    Armar el otro mapa ocupa la página entre una décima y un segundo (ver elegirTemaPortada). Por eso el mapa se parte en piezas
    (PIEZAS) y las mueve la gráfica sola: lo que se va gira mientras se arma lo que llega. Si tarda, el sol espera en su sitio y los ejes
    siguen dando la vuelta, así nunca está parado. orbita-viaje guarda de dónde se viene, por si la página se abre de nuevo, y solo vale
@@ -19349,7 +19349,7 @@ function partir(grupos,C){
     if(o.x+o.w/2<-20||o.x-o.w/2>ancho+20||o.y+o.h/2<-20||o.y-o.h/2>alto+20)return;
     o.d=Math.hypot(o.x-C.x,o.y-C.y);L.push(o);
     if(PZ_BOLA.test(c)&&!(o.w>C.r*1.8&&o.d<C.r*.3))B.push({k:'b'+B.length,x:o.x,y:o.y,r:Math.max(o.w,o.h)/2,d:o.d});});});
-  L.forEach(function(o){var m=null,md=1e9,p,t,x=o.x,y=o.y,k;if(/po-cara/.test(o.c)){R.push({t:'cara',x:C.x,y:C.y,b:[x-o.w/2,y-o.h/2,x+o.w/2,y+o.h/2],L:[o]});return;}
+  L.forEach(function(o){var m=null,md=1e9,p,t,x=o.x,y=o.y,k;if(/po-cara/.test(o.c)){[['disco','.ojo-bivoo'],['cara','circle']].forEach(function(q){R.push({t:q[0],x:C.x,y:C.y,b:[x-o.w/2,y-o.h/2,x+o.w/2,y+o.h/2],L:[{e:o.e,c:o.c,menos:q[1]}]});});return;} // el disco se queda en su sitio; el ojo se acerca
     B.forEach(function(b){var d=Math.hypot(b.x-o.x,b.y-o.y)-b.r;if(d<md){md=d;m=b;}});
     if(o.d<C.r*.3&&o.w>C.r*2.1||o.h>C.r*2&&o.w>C.r){t='eje';k='e'+Math.round(o.w/40);x=C.x;y=C.y;}
     else if(!m||o.y<C.y-C.r*.95&&Math.abs(o.x-C.x)<C.r*.45&&md>14&&!PZ_BOLA.test(o.c)){t='letra';k='l'+Math.round(o.y);x=C.x;y=C.y;}
@@ -19361,7 +19361,7 @@ function partir(grupos,C){
     p.e=sv('svg',{class:'pieza',width:w,height:h,viewBox:[(b[0]-ox)/k,(b[1]-oy)/k,w/k,h/k].join(' ')});
     p.e.style.cssText='left:'+b[0]+'px;top:'+b[1]+'px;transform-origin:'+(p.x-b[0]).toFixed(2)+'px '+(p.y-b[1]).toFixed(2)+'px';
     p.L.forEach(function(o){var pa=o.e.parentNode,c=o.e.cloneNode(true);if(pa!==de){de=pa;g=sv('g',{'class':pa.getAttribute('class')||''},p.e);}
-      if(/po-gira/.test(o.c)){c.style.transform=getComputedStyle(o.e).transform;c.style.animation='none';}g.appendChild(c);});
+      if(/po-gira/.test(o.c)){c.style.transform=getComputedStyle(o.e).transform;c.style.animation='none';}if(o.menos)c.querySelector(o.menos).remove();g.appendChild(c);});
     p.L=null;});
   return R;
 }
@@ -19382,8 +19382,8 @@ function cuadros(p,dur,n,f){var L=[],i,q;for(i=0;i<=n;i++){q=f(dur*i/n);L.push({
 function girado(p,A,Q,g){var a=g*Math.PI/180,c=Math.cos(a),s=Math.sin(a),u=p.x-A.x,v=p.y-A.y;return [Q.x+u*c-v*s,Q.y+u*s+v*c];}
 /* La ida: gira y se va lo de A. A: el sol de ahora; X: el del otro mapa; lista: las piezas; resto: una copia de todo, cuando se está muy
    cerca y no hay rueda que girar; sale: el sol no se veía y aparece; quita: esconde el dibujo de verdad */
-function girarFuera(A,X,sen,lista,resto,sale,quita,sigue){
-  var M=mapa.getBoundingClientRect(),o=document.createElement('div'),D=3,T=GIRO_MS/1000,P={el:o,L:lista},an=[];
+function girarFuera(A,X,sen,lista,resto,sale,quita,sigue,hondo){hondo=hondo||0;
+  var M=mapa.getBoundingClientRect(),o=document.createElement('div'),D=3,T=GIRO_MS/1000,P={el:o,L:lista,sen:sen,hondo:hondo},an=[];
   function mueve(){an.push(cuadros.apply(null,arguments));}
   function Q(s){var e=suave(c01(s/T));return {x:A.x+(X.x-A.x)*e,y:A.y+(X.y-A.y)*e,r:A.r+(X.r-A.r)*e};}
   o.setAttribute('aria-hidden','true');o.className=mapa.className+' puente';
@@ -19395,12 +19395,12 @@ function girarFuera(A,X,sen,lista,resto,sale,quita,sigue){
   mueve(sol,T,60,function(s){var q=Q(s);return {x:q.x,y:q.y,z:q.r/R,o:sale?tramo(s/T,0,.3):1};});P.Q=Q;P.X=X;P.asol=an[an.length-1];
   if(resto)mueve({x:A.x,y:A.y,e:resto.e},T,20,function(s){return {x:A.x,y:A.y,z:1+.05*c01(s/T/.4),o:1-tramo(s/T,.02,.36)};});
   lista.forEach(function(p){
-    if(p.t==='cara'){mueve(p,T,20,function(s){var q=Q(s);return {x:q.x,y:q.y,z:q.r/A.r,o:1-tramo(s/T,0,.34)};});return;}
+    if(p.t==='cara'||p.t==='disco'){mueve(p,T,20,function(s){var q=Q(s);return {x:q.x,y:q.y,z:q.r/A.r*(1+(p.t==='cara'?.6*hondo:0)*suave(c01(s/T/.4))),o:1-tramo(s/T,0,.34)};});return;}
     if(p.t==='eje'||p.t==='letra'){var t1=.63,w0=2*GIRO_G/.6,w1=26,ta=.2;
       mueve(p,D,144,function(s){var t=s/T,u=c01((t-.03)/.6),b=Math.max(0,t-t1),q=Q(s);
-        return {x:q.x,y:q.y,z:1,g:sen*(GIRO_G*u*u+(b?w1*b+(w0-w1)*ta*(1-Math.exp(-b/ta)):0)),o:1-(p.t==='eje'?.62:1)*tramo(t,.1,.5)};});return;}
+        return {x:q.x,y:q.y,z:1+.24*hondo*u*u,g:sen*(GIRO_G*u*u+(b?w1*b+(w0-w1)*ta*(1-Math.exp(-b/ta)):0)),o:1-(p.t==='eje'?.62:1)*tramo(t,.1,.5)};});return;}
     var i=p.t==='fuera'?0:.06;
-    mueve(p,T,48,function(s){var t=s/T,u=c01((t-i)/.6);u*=u;var q=girado(p,A,Q(s),sen*GIRO_G*u);return {x:q[0],y:q[1],z:1-.25*u,o:1-tramo(t,i+.1,i+.46)};});});
+    mueve(p,T,48,function(s){var t=s/T,u=c01((t-i)/.6);u*=u;var O=Q(s),q=girado(p,A,O,sen*GIRO_G*u),e=1+.5*hondo*u;return {x:O.x+(q[0]-O.x)*e,y:O.y+(q[1]-O.y)*e,z:hondo?1+.45*hondo*u:1-.25*u,o:1-tramo(t,i+.1,i+.46)};});});
   window.ORBITA_PUENTE=P;an.forEach(function(a){a.pause();});o.style.opacity='.012';
   // Parado y casi invisible hasta que la gráfica lo ha dibujado; entonces releva al mapa (quita) y echa a andar. Y antes de ocupar la
   // página, tiene que llevarlo ella
@@ -19411,8 +19411,8 @@ function girarFuera(A,X,sen,lista,resto,sale,quita,sigue){
 }
 /* La llegada: entra girando lo de este mapa, con su sol C. El cielo y el sol de la ida siguen puestos todo el rato: lo nuevo se cuelga
    encima, parado y casi invisible, y no arranca hasta que la gráfica lo ha dibujado (cuadros a tiempo), para que no salte */
-function girarDentro(C,sen,P,de,fin){
-  var o=document.createElement('div'),T=GIRO_MS/1000,D=.68*T,L=partir([capaEst,capaNod,capaRot,frenteNod,frenteRot,capaEnc],C),an=[],k=0,u=0,bien=0;
+function girarDentro(C,sen,P,de,fin,grupos){var hondo=P&&P.hondo||0;
+  var o=document.createElement('div'),T=GIRO_MS/1000,D=.68*T,L=partir(grupos||[capaEst,capaNod,capaRot,frenteNod,frenteRot,capaEnc],C),an=[],k=0,u=0,bien=0;
   if(!P){P={el:mapa,L:[],sol:{x:de.x,y:de.y,e:solNuevo(de,DT)},Q:function(){return de;},t0:-1e5};mapa.appendChild(P.sol.e);}
   o.className=mapa.className+' giro';o.style.cssText=document.documentElement.style.cssText;o.setAttribute('aria-hidden','true');
   L.forEach(function(q){o.appendChild(q.e);q.e.style.opacity='.012';});P.el.appendChild(o);VM.giro=o;VM.sol=P.sol.e;
@@ -19426,8 +19426,8 @@ function girarDentro(C,sen,P,de,fin){
     function Q(s){var q=P.Q(s0+s),e=suave(c01(s/D));return {x:q.x+dx*e,y:q.y+dy*e,r:q.r+dr*e};}
     function pon(a){a.startTime=ya;an.push(a);}
     if(Math.abs(dx)+Math.abs(dy)+Math.abs(dr)>.3||!P.asol)pon(cuadros(P.sol,D,60,function(s){var q=Q(s);return {x:q.x,y:q.y,z:q.r/R,o:1};}));else an.push(P.asol);
-    L.forEach(function(q){var i=q.t==='dentro'?.34:q.t==='eje'||q.t==='letra'?.32:.38,eje=i===.32;q.e.style.opacity='';
-      pon(cuadros(q,D,48,function(s){var t=.32+.68*c01(s/D),w=1-c01((t-i)/(1-i)),u=w*w*w,O=Q(s),m=O.r/C.r,r=eje?[O.x,O.y]:girado({x:C.x+(q.x-C.x)*m,y:C.y+(q.y-C.y)*m},C,O,-sen*GIRO_G*u);return {x:r[0],y:r[1],z:m*(eje?1:1-.25*u),g:eje?-sen*GIRO_G*u:0,o:Math.max(.012,tramo(t,i,i+.34))};}));});
+    L.forEach(function(q){var i=q.t==='dentro'?.34:q.t==='eje'||q.t==='letra'?.32:.38,eje=i===.32,fijo=q.t==='disco';q.e.style.opacity='';
+      pon(cuadros(q,D,48,function(s){var t=.32+.68*c01(s/D),w=1-c01((t-i)/(1-i)),u=w*w*w,O=Q(s),m=O.r/C.r,r=eje?[O.x,O.y]:girado({x:C.x+(q.x-C.x)*m,y:C.y+(q.y-C.y)*m},C,O,-sen*GIRO_G*u),e=eje?1:1-.5*hondo*u;if(fijo)return {x:O.x,y:O.y,z:m,o:Math.max(.012,tramo(t,i,i+.34))};return {x:O.x+(r[0]-O.x)*e,y:O.y+(r[1]-O.y)*e,z:m*(eje?1-.3*hondo*u:hondo?1-.5*hondo*u:1-.25*u),g:eje?-sen*GIRO_G*u:0,o:Math.max(.012,tramo(t,i,i+.34))};}));});
     // Lo de la ida que aún se vea acaba de irse
     P.L.forEach(function(q){if(q.t==='eje')q.e.animate([{opacity:getComputedStyle(q.e).opacity},{opacity:0}],{duration:260,fill:'forwards'});});
     moverViaje(D*1000,function(t){if(t>.55&&P.cielo){P.cielo.remove();P.cielo=null;document.documentElement.classList.remove('de-viaje','llega');}},function(){
@@ -19463,11 +19463,10 @@ function moverViaje(dur,cada,fin){var t0=null;
 // Más lejos, un poco más de tiempo: la velocidad del acercamiento es parecida siempre
 function durDe(z){return Math.min(1500,650+190*Math.abs(Math.log(z)));}
 function empezarViaje(){parar();limpiarViaje();dibujar();VM={};soltarAP();document.documentElement.classList.add('de-viaje');}
-// Se cambia de página con lo que se ve ahora. q: hay un sol en q; sin él, sigue el Yo de la portada
-function cambiarMapa(id,q){var cs=getComputedStyle(mapa),g=function(k){return cs.getPropertyValue(k).trim();},vars={},h='';
+// Se cambia de página con lo que se ve ahora. q: dónde está el sol
+function cambiarMapa(id,q){var cs=getComputedStyle(mapa),g=function(k){return cs.getPropertyValue(k).trim();},vars={};
   ['--contorno','--estructura','--hilo','--papel-alto','--tinta','--font-mapa','--trazo-nodo'].forEach(function(k){vars[k]=g(k);});
-  if(q)h=solNuevo(q,DT).outerHTML;else h='<div class="portada sigue" aria-hidden="true">'+PO.querySelector('.po-arte').outerHTML+'</div>';
-  guardar('orbita-viaje',JSON.stringify({t:Date.now(),de:TEMA_ID,a:id,papel:g('--papel'),polvo:g('--polvo'),cielo:$('fondo').innerHTML,vars:vars,html:h,sol:q||null}));
+  guardar('orbita-viaje',JSON.stringify({t:Date.now(),de:TEMA_ID,a:id,papel:g('--papel'),polvo:g('--polvo'),cielo:$('fondo').innerHTML,vars:vars,html:solNuevo(q,DT).outerHTML,sol:q}));
   // Si la página no llegara a cambiar, el mapa no se queda a oscuras. Antes de cambiar: lo que se pone después ya cuenta como del mapa nuevo
   setTimeout(function(){if(poAbierta){poAbierta=false;PO.hidden=true;POC.hidden=true;}acabarViaje();},6000);
   elegirTemaPortada(id);}
@@ -19495,16 +19494,15 @@ function viajarA(id,H){
 function acabarViaje(){quitarPuente();if(!VM)return;['cubre','sol','giro'].forEach(function(k){if(VM[k]&&VM[k].remove)VM[k].remove();});VM=null;if(PRF)encenderPrf(0);if(anim){cancelAnimationFrame(anim);anim=0;}lienzo.style.opacity=lienzo.style.transform='';document.documentElement.classList.remove('de-viaje','llega');dibujar();}
 // La segunda mitad, nada más armarse este mapa
 function llegarDeViaje(){
-  var v=null,traido=[].slice.call(mapa.querySelectorAll('.sigue,.fondo~.sol')),quita=function(){traido.forEach(function(x){x.remove();});},P=window.ORBITA_PUENTE;
+  var v=null,traido=[].slice.call(mapa.querySelectorAll('.fondo~.sol')),quita=function(){traido.forEach(function(x){x.remove();});},P=window.ORBITA_PUENTE;
   try{v=JSON.parse(leer('orbita-viaje')||'null');localStorage.removeItem('orbita-viaje');}catch(e){}
   if(!v||v.a!==TEMA_ID||reducir||!C3||poAbierta||!(Math.abs(Date.now()-v.t)<20000)){quita();quitarPuente();document.documentElement.classList.remove('de-viaje','llega');return;}
   // Con el índice (se abre en el primer cuadro) no hay mapa que mover: lo de la ida se apaga encima
   if(v.sol&&(IX&&IX.on||leer('orbita-vista')==='indice')){quita();VM={};var j=4;requestAnimationFrame(function paso(){if(--j){requestAnimationFrame(paso);return;}
     window.ORBITA_PUENTE=null;acabarViaje();if(P)P.el.animate([{opacity:1},{opacity:0}],{duration:260,fill:'forwards'}).onfinish=function(){P.el.remove();};});return;}
   VM={};var va;
-  if(!v.sol){VM=null;abrirPortada(true);VM={};PO.classList.add('viaja','sale');POC.hidden=true;lienzo.style.opacity='0';va=function(){VM=null;cerrarPortada();};}
-  else if(campoAhora()){VM.giro=true;lienzo.style.opacity='0';if(!P)solEn(v.sol,DT);
-    va=function(){dibujar();var C=campoAhora();if(!C){acabarViaje();return;}apuntarSol(C);if(VM.sol)VM.sol.remove();girarDentro(C,sentido(TEMA_ID),P,v.sol,acabarViaje);};}
+  if(campoAhora()){VM.giro=true;lienzo.style.opacity='0';if(!P)solEn(v.sol,DT);
+    va=function(){dibujar();var C=campoAhora();if(!C){acabarViaje();return;}apuntarSol(C);if(VM.sol)VM.sol.remove();girarDentro(C,P?P.sen:sentido(TEMA_ID),P,v.sol,acabarViaje);};}
   else va=acabarViaje;
   quita();
   // Armar la página ocupa el primer cuadro
@@ -21456,19 +21454,19 @@ function artePortada(ids){
   function arco(r,a,b){var q=p(a,r),w=p(b,r);return 'M'+f(q[0])+' '+f(q[1])+'A'+r+' '+r+' 0 0 1 '+f(w[0])+' '+f(w[1]);}
   // Lo que se toca, además de las materias: va es la bola del mapa del Yo a la que lleva; vacío, el mapa entero
   function puerta(va,t,d){return '<g class="po-mapa" data-va="'+va+'"><title>'+t+'</title>'+d+'</g>';}
-  var est='',i,az=c('perspectiva'),rc=R*.27;
-  for(i=0;i<20;i++)est+='<path d="'+arco(346,-150+i*6,-143.6+i*6)+'" class="po-estela" stroke="'+az+'" opacity="'+f((i+1)/20)+'"/>';
+  var est='',i,az=c('perspectiva'),rc=R*.27,E1=287,E2=362.5; // los ejes, a la medida de los del mapa del Yo
+  for(i=0;i<20;i++)est+='<path d="'+arco(E2,-150+i*6,-143.6+i*6)+'" class="po-estela" stroke="'+az+'" opacity="'+f((i+1)/20)+'"/>';
   var paso=300/Math.max(ids.length,1),rb=Math.min(27,R*Math.sin(Math.min(paso,90)*Math.PI/360)*.84);
-  return '<svg viewBox="12 12 736 736" aria-hidden="true"><defs><radialGradient id="po-yo"><stop offset="0" stop-color="'+c('yo-campo-centro')+'"/><stop offset=".55" stop-color="'+c('yo-campo')+'"/><stop offset="1" stop-color="'+c('yo-campo-orilla')+'"/></radialGradient>'+
+  return '<svg viewBox="-7 -7 774 774" aria-hidden="true"><defs><radialGradient id="po-yo"><stop offset="0" stop-color="'+c('yo-campo-centro')+'"/><stop offset=".55" stop-color="'+c('yo-campo')+'"/><stop offset="1" stop-color="'+c('yo-campo-orilla')+'"/></radialGradient>'+
     // La cara: el degradado del núcleo de noche, también de día, con el centro algo más dorado para que el ojo blanco resalte
     '<radialGradient id="po-bv"><stop offset="0" stop-color="#FFEA94"/><stop offset=".55" stop-color="#FFDD56"/><stop offset="1" stop-color="#F5B93A"/></radialGradient></defs>'+
-    puerta('','Ir al mapa','<circle cx="380" cy="380" r="366" fill="transparent"/><circle cx="380" cy="380" r="346" class="po-hilo"/><circle cx="380" cy="380" r="284" class="po-eje"/>'+
-    '<g class="po-gira">'+est+bola(-30,346,21,az)+bola(155,346,17,az)+'</g>'+bola(205,284,19,az)+bola(335,284,19,az)+
+    puerta('','Ir al mapa','<circle cx="380" cy="380" r="383" fill="transparent"/><circle cx="380" cy="380" r="'+E2+'" class="po-hilo"/><circle cx="380" cy="380" r="'+E1+'" class="po-eje"/>'+
+    '<g class="po-gira">'+est+bola(-30,E2,21,az)+bola(155,E2,17,az)+'</g>'+bola(205,E1,19,az)+bola(335,E1,19,az)+
     '<circle cx="380" cy="380" r="'+R+'" fill="url(#po-yo)" stroke="'+c('yo-borde')+'"/>')+
     '<g class="po-flor">'+puerta('conocimiento','Conocimiento',bola(-90,R*.5,R*.29,c('conocimiento')))+puerta('estetica','Estética',bola(180,R*.5,R*.29,c('estetica')))+puerta('etica','Ética',bola(0,R*.5,R*.29,c('etica')))+puerta('metafisica','Metafísica',bola(90,R*.5,R*.29,c('metafisica')))+
     puerta('quien-soy','¿Quién soy?',bola(0,0,rc,c('consciente'))+'<text class="po-letra" fill="var(--tinta)" font-size="25"><tspan x="380" y="374">¿Quién</tspan><tspan x="380" y="403">soy?</tspan></text>')+'</g>'+
     '<g class="po-mapa po-cara" data-va=""><title>Ir al mapa</title><circle cx="380" cy="380" r="'+R+'" class="po-borde" style="fill:url(#po-bv);stroke:'+c('yo-borde')+'"/><svg class="ojo-bivoo" x="'+(380-R)+'" y="'+(380-R)+'" width="'+2*R+'" height="'+2*R+'" viewBox="0 0 142.53 142.53">'+OJO_BIVOO+'</svg></g>'+
-    puerta('economia','Lo económico',bola(152,R,R*.145,c('economia')))+
+    puerta('','Ir al mapa',bola(152,R,R*.145,c('economia')))+
     ids.map(function(id,k){var T=TEMAS[id],q=p(165+(k+.5)*paso,R),s=T.icono&&icono(T.icono,f(rb*1.1)),d;
       if(s){s.setAttribute('x',f(q[0]-rb*.55));s.setAttribute('y',f(q[1]-rb*.55));d=s.outerHTML;}
       else d='<text x="'+f(q[0])+'" y="'+f(q[1]+rb*.36)+'" class="po-letra" fill="currentColor" font-size="'+f(rb*1.05)+'">'+esc1(T.simbolo||String(T.nombre||id).charAt(0))+'</text>';
@@ -21485,7 +21483,7 @@ function armarPortada(){
     '<button type="button" class="po-volver" id="po-volver"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg><span>Volver al mapa</span></button><div class="mi-pie"><button type="button" class="mi-s" id="mi-modo"></button><button type="button" class="mi-s" id="mi-acerca">Acerca de</button><button type="button" class="mi-s" id="mi-salir" hidden>Cerrar sesión</button></div>';
   // En el teléfono, el alumno empieza por su camino
   if(!PO.hasAttribute('data-tab')&&esAlumno())PO.setAttribute('data-tab','mio');
-  PO.insertBefore(CU,PO.querySelector('.mi-tabs'));$('mi-modo').textContent=tema==='dark'?'Ver de día':'Ver de noche';cuVer();
+  colocarPortada();PO.insertBefore(CU,PO.querySelector('.mi-tabs'));$('mi-modo').textContent=tema==='dark'?'Ver de día':'Ver de noche';cuVer();
   var ul=PO.querySelector('.po-temas');
   ids.forEach(function(id){var T=TEMAS[id],li=hx('li',null,ul),b=hx('button','po-tema',li);b.type='button';b.setAttribute('data-tema',id);
     hx('span','po-tema-n',b,T.nombre||id);
@@ -21511,18 +21509,40 @@ function barraPortada(){var L=PO.querySelector('.po-lista'),ul=L.querySelector('
   v.addEventListener('pointermove',function(ev){if(arr)ir(ev);});
   ['pointerup','pointercancel'].forEach(function(t){v.addEventListener(t,function(){arr=false;});});
   if(window.ResizeObserver)new ResizeObserver(medir).observe(ul);medir();}
+/* El núcleo del inicio va en el mismo sitio y del mismo tamaño que en los mapas (lo pidió la usuaria, 2026-12-26): al entrar no se mueve.
+   Es la cuenta de encajar: SOL_X y, cuando manda el alto, un radio de .2656 veces el alto. Si no cabe entre las dos columnas, primero
+   encoge (hasta .85) y luego se corre lo justo. En el teléfono y en la tableta de pie va arriba, con la lista debajo (su CSS) */
+function colocarPortada(){var a=PO.querySelector('.po-arte'),c=PO.querySelector('.po-cuerpo');if(!a||!ancho)return;
+  var fija=ancho>=700&&!(alto>=ancho&&ancho<1100);a.classList.toggle('fija',fija);a.style.cssText=c.style.width='';if(!fija)return;
+  var A=areaDe(RAIZ),K=387/214,iz=ancho>=1100?292:236,de=ancho-180,x=A.x+A.w/2+(enVert?0:SOL_X*A.h),y=A.y+A.h*(enVert?SOL_Y:.5),r=.2656*A.h;
+  r=Math.min(Math.max(.85*r,Math.min(r,(de-x)/K,(x-iz)/K)),(de-iz)/2/K);x=Math.max(iz+K*r,Math.min(de-K*r,x));
+  a.style.left=(x-K*r).toFixed(2)+'px';a.style.top=(y-K*r).toFixed(2)+'px';a.style.width=a.style.height=(2*K*r).toFixed(2)+'px';
+  c.style.width=Math.min(ancho>=1100?252:204,ancho-x-K*r-4).toFixed(0)+'px';}
 // El Yo de la portada: dónde está (en la pantalla del mapa), y llevarlo a otro sitio (lo que estaba en p queda en z·p + (x, y))
 function yoPortada(){var a=PO.querySelector('.po-arte>svg');a.style.transform='';var M=mapa.getBoundingClientRect(),b=a.getBoundingClientRect(),m=a.getScreenCTM();
   return {a:a,l:b.left-M.left,t:b.top-M.top,x:380*m.a+m.e-M.left,y:380*m.d+m.f-M.top,r:214*m.a};}
 function moverYo(Y,L){Y.a.style.transform='translate('+(L.x+(L.z-1)*Y.l).toFixed(2)+'px,'+(L.y+(L.z-1)*Y.t).toFixed(2)+'px) scale('+L.z.toFixed(5)+')';}
 function yoEn(Y,q){var z=q.r/Y.r;moverYo(Y,{z:z,x:q.x-Y.x*z,y:q.y-Y.y*z});}
+// Del mapa a la portada, girando. La portada espera transparente encima; sale, con sus textos, cuando el cielo ya tapa el mapa
+function girarAPortada(C){
+  var L=partir([capaEst,capaNod,capaRot,frenteNod,frenteRot,capaEnc],C),Y=yoPortada(),g=Y.a.querySelector('.po-gira');apuntarSol(C);
+  POC.hidden=true;PO.className='portada viaja';PO.style.opacity='.012';Y.a.style.opacity='0'; // casi invisible, no del todo: así la gráfica la tiene dibujada antes de echar a andar
+  g.style.animationPlayState='paused';
+  girarFuera(C,{x:Y.x,y:Y.y,r:Y.r},-1,L,null,false,function(){lienzo.style.opacity='0';},function(){setTimeout(function(){if(!VM)return;var P=window.ORBITA_PUENTE;
+    PO.style.opacity='';PO.className='portada viaja entra';POC.hidden=false;if(P.cielo){P.cielo.remove();P.cielo=null;}
+    girarDentro(Y,-1,P,Y,function(){Y.a.style.opacity=g.style.animationPlayState='';PO.classList.remove('viaja');acabarViaje();},[Y.a]);},220);},-1);}
+// De la portada al mapa que está detrás, girando
+function girarAlMapa(C,fin){
+  var Y=yoPortada(),X={x:C.x,y:C.y,r:C.r};PO.classList.remove('entra');PO.classList.add('viaja','sale');lienzo.style.opacity='0';
+  girarFuera({x:Y.x,y:Y.y,r:Y.r},X,1,partir([Y.a],Y),null,false,function(){Y.a.style.opacity='0';},function(){setTimeout(function(){if(!VM)return;
+    PO.hidden=POC.hidden=true;dibujar();girarDentro(campoAhora()||X,1,window.ORBITA_PUENTE,X,fin);},220);},1);}
 // ya: sin viaje (al empezar, o al llegar de otro mapa)
 function abrirPortada(ya){if(poAbierta||VM)return;ya=ya===true;cerrarOpciones(false);cerrarBusca(false);
   var viaja=!ya&&!reducir&&C3&&!(IX&&IX.on)&&!heAbierta;if(viaja)empezarViaje();
   poAbierta=true;armarPortada();POC.innerHTML=$('fondo').innerHTML;PO.className='portada'+(reducir?'':' entra');PO.hidden=false;PO.scrollTop=0;barraPortada();
   [].forEach.call(PO.querySelectorAll('.po-tema'),function(b,i){b.style.setProperty('--d',(.52+.05*Math.min(i,8))+'s');});
   var c=PO.querySelector('.po-tema[aria-current]')||PO.querySelector('.po-tema');if(c)c.focus({preventScroll:true});
-  var C=viaja?campoAhora():null;POC.hidden=!!C;bvSaluda();if(!C){if(viaja)acabarViaje();return;}
+  var C=viaja?campoAhora():null;if(ruedaEntera(C)){bvSaluda();girarAPortada(C);return;}POC.hidden=!!C;bvSaluda();if(!C){if(viaja)acabarViaje();return;}
   var B=C3,Y=yoPortada();PO.classList.add('viaja');Y.a.style.opacity='0';yoEn(Y,C);solEn(C,DT);
   moverViaje(durDe(Y.r/C.r)*1.15,function(t){var q=entre(C,Y,curvaAB(t,.5,0));solEn(q,DT);campoEn(B,C,q,Y);yoEn(Y,q);
     lienzo.style.opacity=(1-tramo(t,.12,.6)).toFixed(3);Y.a.style.opacity=tramo(t,.2,.7).toFixed(3);},function(){
@@ -21530,16 +21550,21 @@ function abrirPortada(ya){if(poAbierta||VM)return;ya=ya===true;cerrarOpciones(fa
 function cerrarPortada(){if(!poAbierta||VM)return;poAbierta=false;
   var fin=function(){PO.hidden=true;cuLimpia();POC.hidden=true;PO.className='portada';VM=VM||{};acabarViaje();try{$('b-casa').focus();}catch(e){}};
   if(reducir||!C3||IX&&IX.on||heAbierta){fin();return;}
-  empezarViaje();var B=C3,C=campoAhora();if(!C){fin();return;}
+  empezarViaje();var B=C3,C=campoAhora();if(!C){fin();return;}if(ruedaEntera(C)){girarAlMapa(C,fin);return;}
   var Y=yoPortada(),ca=Y.a.querySelector('.po-cara');PO.classList.remove('entra');PO.classList.add('viaja','sale');PO.classList.toggle('al-yo',TEMA_ID==='yo');solEn(Y,DT);lienzo.style.opacity='0';POC.hidden=true;
   moverViaje(durDe(Y.r/C.r)*1.05,function(t){var q=entre(Y,C,curvaAB(t,.5,0));solEn(q,DT);campoEn(B,C,q,Y);yoEn(Y,q);ca.style.opacity=(1-tramo(t,0,.4)).toFixed(3);
     Y.a.style.opacity=(1-tramo(t,.2,.7)).toFixed(3);lienzo.style.opacity=tramo(t,.3,.8).toFixed(3);},fin);}
-// Una materia elegida en la portada. Al Yo se llega con este mismo Yo; a las demás, girando, como desde el mapa
-function viajarPortada(id){if(VM)return;if(id===TEMA_ID){cerrarPortada();return;}
+// El mapa entero, sin viaje, con todo ya como queda en reposo: lo abierto, cerrado, y lo recogido, en su sitio
+function enteroYa(){ir(RAIZ,'salir',null,null,true);parar();cam=objetivo(RAIZ);RECOGE.splice(0).forEach(function(n){n._rec=null;});
+  LISTA.forEach(function(n){n._m=n._h=0;});dibujar();
+  LISTA.forEach(function(n){[['_cav','_cat'],['_cal','_calT'],['_palV','_palQ'],['_nomV','_nomQ']].forEach(function(k){if(n[k[0]]!==undefined)n[k[0]]=n[k[1]];});});
+  SATS.forEach(function(se){se.lt=se.lo;if(se.p!==undefined){se.p=se.pq;se.g=se.gq;}});}
+// Un mapa elegido en la portada: girando, como de un mapa a otro. Si es el que está detrás, se ve entero, para que el núcleo no se mueva
+// (a donde se estaba se vuelve con «Volver al mapa»)
+function viajarPortada(id){if(VM)return;if(id===TEMA_ID){if(actual!==RAIZ)enteroYa();cerrarPortada();return;}
   var b=PO.querySelector('.po-bola[data-tema="'+id+'"] .po-aro');if(reducir||!C3||!b&&id!=='yo'){elegirTemaPortada(id);return;}
   empezarViaje();PO.classList.remove('entra');PO.classList.add('viaja','sale');
-  if(id==='yo'){moverViaje(240,function(){},function(){cambiarMapa(id,null);});return;}
-  var Y=yoPortada(),X=solDe(id)||{x:Y.x,y:Y.y,r:Y.r};girarFuera({x:Y.x,y:Y.y,r:Y.r},X,1,partir([Y.a],Y),null,false,function(){Y.a.style.opacity='0';},function(){cambiarMapa(id,X);});}
+  var Y=yoPortada(),X=solDe(id)||{x:Y.x,y:Y.y,r:Y.r};girarFuera({x:Y.x,y:Y.y,r:Y.r},X,1,partir([Y.a],Y),null,false,function(){Y.a.style.opacity='0';},function(){cambiarMapa(id,X);},1);}
 // Otro tema se arma al empezar: se guarda y se arma aquí mismo (ver ORBITA_REARMAR). Si no se puede, la página se vuelve a abrir. En Android la vuelve a abrir la app
 // (OrbitaApp.recargar): la página bajada de GitHub se carga con la dirección de la que trae la app dentro, y
 // location.reload() abriría esa, más vieja (el 21-12-2026, física nuclear salía vacía porque la de dentro no la tenía)
@@ -21879,6 +21904,7 @@ function medir(){
   dibujar();
   if(hojaVisible&&hojaN===RAIZ&&(w0!==ancho||h0!==alto))colocarHoja();
   if(acomodando)sitioMover();
+  if(poAbierta&&!VM)colocarPortada();
 }
 medir();
 calentar();
