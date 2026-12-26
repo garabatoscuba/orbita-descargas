@@ -345,6 +345,9 @@ button.mi-b{cursor:pointer}button.mi-b:hover{color:var(--po-aqui)}
 .cu-nombres{margin:12px 0 0;padding:0;list-style:none}
 .cu-nombres li{display:flex;gap:12px;padding:4px;font-size:15px;line-height:20px}
 .cu-nombres li span:first-child{flex:none;width:22px;text-align:right;color:var(--tinta-suave);font-variant-numeric:tabular-nums}
+.cu-nombres button{display:block;flex:1;min-width:0;margin:-2px 0;padding:2px 0;border:0;border-radius:8px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}.cu-nombres button:hover{color:#8A5A00}:root[data-theme="dark"] .cu-nombres button:hover{color:#F9C846}
+.cu-nombres small{display:block;font-size:13px;line-height:18px;color:var(--tinta-suave)}
+.cu-cod{letter-spacing:.08em;font-variant-numeric:tabular-nums}.cu-campo.cu-cod{text-transform:uppercase;font-weight:600}.cu-mat{padding:0 4px;font-size:15px}.cu-costo{padding-left:16px;margin-top:4px}.po-mio #cu>.mi-s{display:block;text-align:left}.po-mio #cu>.cu-volver{display:inline-flex}.mi-s.es-si{color:var(--ui-aviso)}
 .mi-pie{position:absolute;z-index:1;left:32px;bottom:20px;display:flex;gap:14px}
 .mi-tabs{display:none}
 .app-aviso{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:55;box-sizing:border-box;max-width:calc(100% - 32px);padding:8px 14px;border-radius:999px;background:var(--ui-panel);color:var(--ui-texto);border:1px solid var(--ui-linea);box-shadow:0 6px 20px var(--ui-sombra);font:13px/18px Nunito,"Segoe UI",sans-serif;pointer-events:none;transition:opacity .4s}
@@ -15159,6 +15162,120 @@ function abrir(caja,M){
  pon();F.aviso('Decide tú primero. Debajo está lo que mira cada ética.','orbita-yo-tranvia');return F.empezar(bS);
 }
 })();
+/* El Bivoo de cada alumno (la usuaria, 2026-12-25: «pasen a su bivoo personal, lo van llenando y usando, con los caminos que deja la profe»).
+   Entra con el código que le da su profe, sin correo ni contraseña. Todo se guarda primero en el aparato y sube cuando hay conexión; en otro
+   aparato, el mismo código lo trae todo, y si se usaron los dos se juntan sin perder nada. Es uno solo por alumno: el código de otro
+   profesor se añade al mismo. En la base, base/bivoo.sql. Apagado en la app mientras BIVOO_BASE (motor.html) sea false.
+     bivoo-alumno               {v, codigo, nombre, version, base, accesos, elegido, fuera}   base: lo último igual aquí y en la base
+     bivoo-capa-<profe>-<tema>  {version, capa}    lo que dejó cada profe, para que se vea sin conexión
+     bivoo-aparato              lo que había aquí antes de entrar y no era suyo: vuelve al salir
+     bivoo-pendiente-<código>   lo que no llegó a subir antes de salir: se junta al volver con ese código
+   Lo que se guarda: {v, temas:{<tema>:{practica, mio, camino}}, puentes, profes:{<profe>:{<tema>:{c}}}}. Cada profe solo recibe lo suyo de «profes».
+   armar.js lo mete antes que mio.js, que es quien pone la capa encima del mapa */
+(function(G){
+  var L=G.localStorage,K='bivoo-alumno',T=G.ORBITA_TEMAS||{},CAM={},red=null,enCurso=null,avisa=null;
+  Object.keys(T).forEach(function(t){CAM[t]=T[t].caminos&&T[t].caminos[0]||null;});
+  function lee(k){try{return JSON.parse(L.getItem(k)||'null');}catch(e){return null;}}
+  function esObj(o){return !!o&&typeof o==='object'&&!Array.isArray(o);}
+  function copia(o){return o===undefined?undefined:JSON.parse(JSON.stringify(o));}
+  function claves(re){var R=[],i,k;for(i=0;i<L.length;i++){k=L.key(i);if(re.test(k))R.push(k);}return R;}
+  // La base devuelve las claves en otro orden: se compara sin mirarlo
+  function firme(o){return Array.isArray(o)?'['+o.map(firme).join()+']':esObj(o)?'{'+Object.keys(o).filter(function(k){return o[k]!==undefined;}).sort().map(function(k){return JSON.stringify(k)+':'+firme(o[k]);}).join()+'}':JSON.stringify(o)||'';}
+  function igual(a,b){return firme(a)===firme(b);}
+  function textos(a){return Array.isArray(a)&&a.every(function(x){return typeof x==='string';});}
+  /* Juntar a tres: b, lo último igual en los dos; l, este aparato; s, la base. Lo que cambió uno solo, vale; lo que cambiaron los dos, por partes,
+     y en lo último decide choque(l, s, clave). Sin b, se suma todo */
+  function junta(b,l,s,choque,k,de){
+    if(igual(l,s))return l;if(igual(l,b))return s;if(igual(s,b))return l;if(l===undefined)return s;if(s===undefined)return l;
+    var r=choque&&choque(l,s,k,de);if(r!==undefined&&r!==null)return r;
+    if(esObj(l)&&esObj(s)){var o={};Object.keys(Object.assign({},s,l)).forEach(function(q){if(q==='__proto__')return;var v=junta(esObj(b)?b[q]:undefined,l[q],s[q],choque,q,k);if(v!==undefined)o[q]=v;});return o;}
+    if(textos(l)&&textos(s)){var B=textos(b)?b:[];return l.concat(s.filter(function(x){return l.indexOf(x)<0;})).filter(function(x){return B.indexOf(x)<0||l.indexOf(x)>=0&&s.indexOf(x)>=0;});}
+    return l;}
+  // Del progreso: el día en que salió, el primero; las veces que no, las más; de un problema, el intento más reciente
+  function progreso(l,s,k,de){
+    if(de==='practica'&&esObj(l)&&esObj(s)){var u=function(q){return Math.max(q.d||0,q.f||0);},n=u(l)>=u(s)?l:s,bi=Math.max(l.bien||0,s.bien||0);return Object.assign({},n,bi?{bien:bi}:{});}
+    if(typeof l==='number'&&typeof s==='number')return k==='f'?Math.max(l,s):Math.min(l,s);}
+
+  /* Lo que hay en el aparato, y ponerlo */
+  var PROG=/^orbita-(camino|practica|mio)-([a-z0-9-]+)(?:@([\w-]+))?$/,SUYO=/^orbita-(camino|practica|mio|hoy)-|^orbita-(puentes|ultima|sigue)$/;
+  function limpiaC(c){var o={};for(var i in c||{}){var m=c[i];if(esObj(m)&&['leidas','pasadas','preg'].some(function(k){return esObj(m[k])&&Object.keys(m[k]).length;}))o[i]={leidas:m.leidas||{},pasadas:m.pasadas||{},preg:m.preg||{}};}return Object.keys(o).length?o:null;}
+  function recoge(){var D={v:1,temas:{},puentes:[],profes:{}};
+    claves(PROG).forEach(function(k){var m=PROG.exec(k),v=lee(k),c;if(!v)return;
+      if(m[1]==='camino'){c=limpiaC(v.c);if(!c)return;if(m[3])(D.profes[m[3]]=D.profes[m[3]]||{})[m[2]]={c:c};else(D.temas[m[2]]=D.temas[m[2]]||{}).camino={c:c};}
+      else if(!m[3]&&Object.keys(v).length)(D.temas[m[2]]=D.temas[m[2]]||{})[m[1]]=v;});
+    var p=lee('orbita-puentes');if(Array.isArray(p))D.puentes=p;return D;}
+  function pon(D){var quedan={};
+    function guarda(k,v){quedan[k]=1;L.setItem(k,JSON.stringify(v));}
+    function camino(k,c){var g=lee(k);g=esObj(g)?g:{};g.v=1;g.c=c||{};guarda(k,g);}
+    for(var t in D.temas||{}){var x=D.temas[t];if(x.practica)guarda('orbita-practica-'+t,x.practica);if(x.mio)guarda('orbita-mio-'+t,x.mio);if(x.camino)camino('orbita-camino-'+t,x.camino.c);}
+    for(var p in D.profes||{})for(t in D.profes[p])camino('orbita-camino-'+t+'@'+p,D.profes[p][t].c);
+    claves(PROG).forEach(function(k){if(quedan[k])return;if(/^orbita-camino-/.test(k))camino(k,{});else L.removeItem(k);});
+    if(D.puentes&&D.puentes.length)L.setItem('orbita-puentes',JSON.stringify(D.puentes));else L.removeItem('orbita-puentes');}
+  function aparta(){var o={};claves(SUYO).forEach(function(k){o[k]=L.getItem(k);});return o;}
+  function quita(){claves(SUYO).forEach(function(k){L.removeItem(k);});}
+  function repon(o){for(var k in o||{})if(SUYO.test(k))L.setItem(k,o[k]);}
+
+  function estado(){var e=lee(K);return esObj(e)&&typeof e.codigo==='string'&&Array.isArray(e.accesos)?e:null;}
+  function escribe(e){L.setItem(K,JSON.stringify(e));}
+  // Qué profe manda en una materia: el que se eligió o, si no, el primero que la dejó
+  function profe(t){var e=estado();if(!e)return '';var A=e.accesos.filter(function(a){return a.activo&&a.temas&&t in a.temas;});return (A.filter(function(a){return a.profe===e.elegido[t];})[0]||A[0]||{}).profe||'';}
+  function capa(t){var p=profe(t),c=p&&lee('bivoo-capa-'+p+'-'+t);return c&&esObj(c.capa)?c.capa:null;}
+  function firma(){return Object.keys(T).map(function(t){var p=profe(t),c=p&&lee('bivoo-capa-'+p+'-'+t);return p?t+p+(c?c.version:0):'';}).join();}
+  var ARMADA=firma();
+  // El camino de una materia con unos cambios encima, y cuánto lleva alguien de él
+  function camino(t,cambios){var c=cambios&&cambios.camino||CAM[t];return c&&Array.isArray(c.paradas)&&c.paradas.length?c:null;}
+  function lleva(cam,c){var m=c&&c[cam.id]||{},P=m.pasadas||{},n=cam.paradas.filter(function(s){return P[s.id];}).length;return {n:n,de:cam.paradas.length,empezo:Object.keys(m.leidas||{}).length+n>0};}
+  function lista(){var e=estado(),R=[];if(e)e.accesos.forEach(function(a){if(a.activo)Object.keys(a.temas||{}).sort().forEach(function(t){if(!T[t]||!T[t].listo)return;
+      var k=lee('bivoo-capa-'+a.profe+'-'+t),cam=camino(t,k&&k.capa.cambios),g=lee('orbita-camino-'+t+'@'+a.profe);R.push({tema:t,profe:a.profe,nombre:a.nombre,va:cam?lleva(cam,g&&g.c):null});});});return R;}
+
+  /* Subir y bajar. Solo una vez a la vez; si la base cambió mientras, se junta y se vuelve a intentar */
+  function sinc(){if(enCurso)return enCurso;var e=estado();if(!e||!red)return Promise.resolve(false);
+    enCurso=vuelta(e.codigo,0).then(function(x){enCurso=null;return x;},function(x){enCurso=null;throw x;});return enCurso;}
+  function vuelta(cod,n){return red('bivoo_abre',{p_codigo:cod}).then(function(r){return recibe(cod,r,n);});}
+  function recibe(cod,r,n){var e=estado();if(!e||e.codigo!==cod)return false;
+    if(!r){e.fuera=true;escribe(e);var x=new Error('El código ya no abre.');x.cod='codigo';throw x;}
+    var l=recoge(),s=Object.assign({v:1,temas:{},puentes:[],profes:{}},r.datos),D=junta(e.base||undefined,l,s,progreso);(r.por_juntar||[]).forEach(function(o){D=junta(undefined,D,o,progreso);});
+    var toca=!igual(D,l);if(toca)pon(D);
+    e.accesos=r.accesos||[];e.fuera=false;var yo=e.accesos.filter(function(a){return a.mio;})[0];if(yo&&yo.alumno)e.nombre=yo.alumno;
+    var sube=!igual(D,s)||(r.por_juntar||[]).length;if(!sube){e.base=copia(D);e.version=r.version;}escribe(e);if(toca&&avisa)avisa();
+    if(!sube)return capas(cod);
+    return red('bivoo_guarda',{p_codigo:cod,p_datos:D,p_version:r.version}).then(function(g){var q=estado();if(!q||q.codigo!==cod)return false;
+      if(!g||!g.bien){if(n>=4)throw new Error('No se pudo juntar.');return vuelta(cod,n+1);}
+      q.base=copia(D);q.version=g.version;escribe(q);return capas(cod);});}
+  function capas(cod){var e=estado(),vale={},F=[];
+    e.accesos.forEach(function(a){if(a.activo)Object.keys(a.temas||{}).forEach(function(t){var k='bivoo-capa-'+a.profe+'-'+t,c=lee(k);if(!a.temas[t])return;vale[k]=1;if(T[t]&&(!c||c.version!==a.temas[t]))F.push([k,a.profe,t]);});});
+    claves(/^bivoo-capa-/).forEach(function(k){if(!vale[k])L.removeItem(k);});
+    return Promise.all(F.map(function(f){return red('bivoo_capa',{p_codigo:cod,p_profe:f[1],p_tema:f[2]}).then(function(c){if(c&&esObj(c.capa)&&estado()&&estado().codigo===cod)L.setItem(f[0],JSON.stringify(c));});})).then(function(){return firma()!==ARMADA;});}
+
+  function falla(cod,t){var e=new Error(t||cod);e.cod=cod;return e;}
+  function olvida(){claves(/^bivoo-capa-/).forEach(function(k){L.removeItem(k);});L.removeItem(K);}
+  G.ORBITA_ALUMNO={junta:junta,igual:igual,estado:estado,profe:profe,capa:capa,camino:camino,lleva:lleva,lista:lista,sinc:sinc,recoge:recoge,
+    es:function(){return !!estado();},
+    // f(función, datos): quien habla con la base. aviso(): lo guardado aquí cambió por fuera
+    une:function(f,aviso){red=f;avisa=aviso;},
+    limpio:function(t){return String(t||'').toUpperCase().replace(/[^A-Z0-9]/g,'');},
+    bonito:function(c){return c.slice(0,5)+'-'+c.slice(5);},
+    cambio:function(){return firma()!==ARMADA;},
+    pendiente:function(){var e=estado();return !!e&&!igual(recoge(),e.base||{v:1,temas:{},puentes:[],profes:{}});},
+    hayAparato:function(){var D=recoge();return Object.keys(D.temas).length+D.puentes.length>0;},
+    // llevar: lo que había en el aparato es suyo. Si no se llega a entrar, todo queda como estaba
+    entra:function(cod,llevar){if(estado())return Promise.reject(falla('dentro'));var a=aparta(),pe=lee('bivoo-pendiente-'+cod);
+      function atras(x){quita();repon(a);olvida();L.removeItem('bivoo-aparato');throw x;}
+      try{if(!llevar){L.setItem('bivoo-aparato',JSON.stringify(a));quita();}
+        if(pe){var D=junta(undefined,recoge(),pe,progreso);pon(D);}
+        escribe({v:1,codigo:cod,nombre:'',version:0,base:null,accesos:[],elegido:{},fuera:false});}catch(x){return Promise.resolve().then(function(){atras(x);});}
+      return sinc().then(function(r){L.removeItem('bivoo-pendiente-'+cod);return r;},atras);},
+    // El código de otro profesor, al mismo Bivoo
+    suma:function(cod){var e=estado();return red('bivoo_suma',{p_codigo:e.codigo,p_otro:cod}).then(function(r){if(!r)throw falla('codigo');return sinc();});},
+    // Su profe le cambió el código: vale si es de la misma persona en el mismo listado
+    renueva:function(cod){var e=estado();return red('bivoo_mira',{p_codigo:cod}).then(function(r){if(!r)throw falla('codigo');
+      if(!e.accesos.some(function(a){return a.alumno===r.alumno&&a.nombre===r.profe;}))throw falla('otro');e=estado();e.codigo=cod;e.base=null;e.fuera=false;escribe(e);return sinc();});},
+    elige:function(t,p){var e=estado();if(!e)return;e.elegido[t]=p;escribe(e);},
+    // Salir: sube lo que falte y deja el aparato como estaba antes de entrar. Devuelve false si algo quedó aquí sin subir
+    sale:function(){var e=estado();if(!e)return Promise.resolve(true);
+      function fin(bien){if(!bien)L.setItem('bivoo-pendiente-'+e.codigo,JSON.stringify(recoge()));quita();olvida();var a=lee('bivoo-aparato');L.removeItem('bivoo-aparato');repon(a);return bien;}
+      var p=G.ORBITA_ALUMNO.pendiente;return sinc().then(function(){return p()?sinc():0;}).then(function(){return fin(!p());},function(){return fin(!p());});}};
+})(window);
 /* «Mi Bivoo»: lo que cada profesor cambia para sí (la usuaria, 2026-12-25: «que lo configure a su manera y pueda editar todas las fichas»).
    Es una capa encima del mapa común, que no se toca: los mismos cambios de cambios.js y las fichas que haya reescrito. Vive en este
    aparato, con la cuenta de quien entró, y solo se ve con esa cuenta abierta:
@@ -15176,9 +15293,10 @@ function abrir(caja,M){
   function copia(o){return JSON.parse(JSON.stringify(o==null?null:o));}
   function igual(a,b){return JSON.stringify(a==null?null:a)===JSON.stringify(b==null?null:b);}
   function cuenta(){var c=lee(L,'orbita-cuenta')||lee(S,'orbita-cuenta');return c&&typeof c.id==='string'&&typeof c.r==='string'?c.id:null;}
-  var YO=cuenta(),T=G.ORBITA_TEMAS||{},FALLO='bivoo-mio-fallo',fallo=false;
+  var YO=cuenta(),AL=!YO&&G.ORBITA_ALUMNO&&G.ORBITA_ALUMNO.es()?G.ORBITA_ALUMNO:null,T=G.ORBITA_TEMAS||{},FALLO='bivoo-mio-fallo',fallo=false;
   function clave(t,antes){return 'bivoo-mio-'+(antes?'antes-':'')+YO+'-'+t;}
-  function capaDe(t){var c=YO&&lee(L,clave(t));return esObj(c)&&esObj(c.cambios)&&esObj(c.fichas)?c:{v:1,cambios:{},fichas:{}};}
+  // Con el código de un alumno, la capa es la que le dejó su profe (alumno.js)
+  function capaDe(t){var c=YO?lee(L,clave(t)):AL&&AL.capa(t);return esObj(c)&&esObj(c.cambios)&&esObj(c.fichas)?c:{v:1,cambios:{},fichas:{}};}
   function hay(c){return Object.keys(c.cambios).length+Object.keys(c.fichas).length>0;}
   function antesDe(t){var a=lee(L,clave(t,true));return Array.isArray(a)?a:[];}
 
@@ -15194,7 +15312,7 @@ function abrir(caja,M){
   function ficha(t,id){var f=(T[t].contenido||{})[id];if(!f)return null;f=crudo(t,f);delete f.h;return f;}
 
   /* Ponerlo encima. Si dos veces seguidas la página no llegó a abrirse con lo suyo, se abre la común y se dice: nada se borra */
-  var con=YO?Object.keys(T).filter(function(t){return hay(capaDe(t));}):[],base={};
+  var con=YO||AL?Object.keys(T).filter(function(t){return hay(capaDe(t));}):[],base={};
   if(con.length){var n=+L.getItem(FALLO)||0;if(n>=2){fallo=true;con=[];}else try{L.setItem(FALLO,n+1);}catch(e){}}
   con.forEach(function(t){var c=capaDe(t),X=T[t];base[t]={};formulas(t);X.contenido=X.contenido||{};
     for(var id in c.fichas){base[t][id]=X.contenido[id]||null;X.contenido[id]=dibujado(t,c.fichas[id]);}
@@ -15232,13 +15350,30 @@ function abrir(caja,M){
     // Todo lo suyo de una materia, fuera; con Deshacer vuelve
     original:function(q){sigue();var t=q.tema,c=capaDe(t);escribe(t,{v:1,cambios:{},fichas:{}},antesDe(t).concat({que:'Volver al mapa común',antes:c.cambios,fichas:c.fichas}));return {bien:true};}
   };
+  /* Lo suyo en la base (base/bivoo.sql), para sus alumnos y para sus otros aparatos. bivoo-mio-nube-<cuenta>: {tema:{v, c}}, lo último igual en los dos.
+     Si cambió en dos aparatos se junta; lo de aquí manda donde chocan, y con Deshacer vuelve lo que había. red: {lista, capa(tema), sube(tema, capa, v)} */
+  function subir(red){if(!YO)return Promise.resolve(false);var yo=YO,kn='bivoo-mio-nube-'+YO,N=lee(L,kn)||{},J=G.ORBITA_ALUMNO,cambio=false,VACIA={v:1,cambios:{},fichas:{}};
+    function apunta(t,v,c){N[t]={v:v,c:c};L.setItem(kn,JSON.stringify(N));}
+    function una(t,v,n){sigue();var b=N[t]||{v:0,c:VACIA},l=capaDe(t);
+      if(v>b.v)return red.capa(t).then(function(s){sigue();if(!s)return;l=capaDe(t);var m=J.igual(l,b.c)?s.capa:J.junta(b.c,l,s.capa);
+        if(!J.igual(m,l)){try{comprobar(t,m.cambios);}catch(e){m=l;}}
+        if(!J.igual(m,l)){escribe(t,m,antesDe(t).concat({que:'Lo de tu otro aparato',antes:l.cambios,fichas:Object.keys(Object.assign({},l.fichas,m.fichas)).reduce(function(o,id){if(!J.igual(l.fichas[id],m.fichas[id]))o[id]=l.fichas[id]||null;return o;},{})}));cambio=true;}
+        apunta(t,s.version,s.capa);return una(t,s.version,n);});
+      if(J.igual(l,b.c))return;
+      return red.sube(t,l,b.v).then(function(r){sigue();if(r.bien){apunta(t,r.version,l);return;}if(n>3)throw new Error('No se pudo juntar.');return una(t,r.version,n+1);});}
+    return red.lista().then(function(R){var V={};R.forEach(function(r){V[r.tema]=r.version;});
+      return Object.keys(T).reduce(function(p,t){return p.then(function(){if(YO!==yo)return;return V[t]||N[t]||hay(capaDe(t))?una(t,V[t]||0,0):0;});},Promise.resolve());}).then(function(){return cambio;});}
   function rehacer(){if(G.ORBITA_REARMAR&&G.ORBITA_REARMAR.rearmar())return;var A=G.OrbitaApp;if(A&&typeof A.recargar==='function')A.recargar();else G.location.reload();}
   function pon(k,v){try{if(v==null)S.removeItem(k);else S.setItem(k,v);}catch(e){}}
   G.ORBITA_MIO={yo:YO,con:con,fallo:fallo,hay:function(t){return hay(capaDe(t));},ficha:ficha,suya:function(t,id){return !!capaDe(t).fichas[id];},
+    
+    profe:function(t){return AL?AL.profe(t):'';},cambios:function(t){return capaDe(t).cambios;},subir:subir,
+    // Volver a armarlo con la portada abierta
+    portada:function(){pon('bivoo-portada','1');rehacer();},
     hacer:function(que,o){return new Promise(function(si){si(HACER[que](o));});},rehacer:rehacer,
     listo:function(){if(!fallo)L.removeItem(FALLO);},
     // Al entrar o salir de la cuenta, si cambia lo que se ve: se vuelve a armar y la portada sigue abierta
-    cambia:function(){var y=cuenta();if(y===YO)return false;var suyo=con.length>0,o=YO;YO=y;var otro=!!y&&Object.keys(T).some(function(t){return hay(capaDe(t));});YO=o;if(!suyo&&!otro&&!G.ORBITA_ADMIN_DATOS)return false;pon('bivoo-editar');pon('bivoo-portada','1');rehacer();return true;},
+    cambia:function(){var y=cuenta();if(y===YO)return false;var suyo=con.length>0,o=YO;YO=y;var otro=!!y&&Object.keys(T).some(function(t){return hay(capaDe(t));});if(!suyo&&!otro&&!G.ORBITA_ADMIN_DATOS){G.ORBITA_MIO.yo=y;return false;}YO=o;pon('bivoo-editar');pon('bivoo-portada','1');rehacer();return true;},
     // donde: {tema, sel, actual, pest, camino}, por dónde se abre el panel
     editar:function(d){if(!YO)return;L.removeItem(FALLO);pon('bivoo-editar','1');pon('orbita-admin',JSON.stringify(d));try{L.setItem('orbita-tema-elegido',d.tema);}catch(e){}rehacer();},
     terminar:function(){pon('bivoo-editar');pon('orbita-admin');rehacer();}};
@@ -18360,9 +18495,11 @@ function camVePaso(n,k){
 // Al abrirse una ficha: por el paso que toca, o por el que se pidió desde la lista de la creadora (CM.luego)
 function camAlPaso(n){var l=CM.luego;CM.luego=null;if(hojaN!==n||PUERTA)return;if(l&&l.b===n.id&&!camAlumno()){camVePaso(n,l.k);return;}
   var s=camHoy(n),i=s?camFalta(s):-1;if(i>=0&&s.pasos[i].b===n.id&&s.pasos[i].k!=='leer')camVePaso(n,s.pasos[i].k);}
-function camLee(){var g=null;try{g=JSON.parse(leer('orbita-camino-'+TEMA_ID)||'null');}catch(e){}if(!g||typeof g!=='object')g={};
+// El camino que le dejó un profe a un alumno se guarda aparte del suyo: así cada profe ve solo el de su camino (alumno.js)
+function camSitio(){var p=BIVOO&&BIVOO.profe(TEMA_ID);return 'orbita-camino-'+TEMA_ID+(p?'@'+p:'');}
+function camLee(){var g=null;try{g=JSON.parse(leer(camSitio())||'null');}catch(e){}if(!g||typeof g!=='object')g={};
   g.v=1;g.c=g.c||{};var m=g.c[CM.C.id]=g.c[CM.C.id]||{};['leidas','pasadas','preg'].forEach(function(k){if(!m[k]||typeof m[k]!=='object')m[k]={};});CM.g=g;CM.m=m;CM.lista=!!g.lista;camVa();}
-function camGuarda(){guardar('orbita-camino-'+TEMA_ID,JSON.stringify(CM.g));camVa();miCamino();}
+function camGuarda(){guardar(camSitio(),JSON.stringify(CM.g));camVa();miCamino();}
 // La parada de ahora: la primera sin pasar
 function camVa(){var i=0;while(i<CM.P.length&&CM.m.pasadas[CM.P[i].id])i++;CM.p=i;}
 function camFin(){return CM.p>=CM.P.length;}
@@ -18520,7 +18657,7 @@ function traerProgreso(txt){
         var y=H[k],u=function(q){return q?Math.max(q.d||0,q.f||0):-1;};if(!y||u(z)>u(y))H[k]=Object.assign({},z,{bien:Math.max(z.bien||0,y&&y.bien||0)||undefined});}
       guardar('orbita-practica-'+id,JSON.stringify(H));}
     if(Array.isArray(x.mio)){var M=mio('mio',id,[]);if(!Array.isArray(M))M=[];x.mio.forEach(function(q){if(typeof q==='string'&&esId(q)&&M.indexOf(q)<0)M.push(q);});guardar('orbita-mio-'+id,JSON.stringify(M));}}
-  HECHOS=null;MIO=null;if(HOY)HOY.g=null;if(CM){camLee();cuentaHoy();camCambia();}else{cuentaHoy();pedir();}return true;
+  refrescaProgreso();return true;
 }
 /* ---- Modo revisión ----
    Para quien corrige el contenido (Opciones, «Modo revisión»; está apagado hasta que se pide). Cada ficha lleva al final una caja:
@@ -20467,7 +20604,7 @@ reg($('h-frase'),'idea','Idea clave','Idea clave','frase',['idea-clave','tinta',
 // El repositorio público de las descargas (mapa, app y version.json), aparte del del código, que es privado. Lo llena publicar.js
 var DESCARGAS='https://raw.githubusercontent.com/garabatoscuba/orbita-descargas/HEAD/',REPO='https://github.com/garabatoscuba/orbita-descargas';
 var APP=window.OrbitaApp&&window.OrbitaApp.version?window.OrbitaApp:null,ESCR=APP?null:(window.ORBITA_ESCRITORIO||null);
-function guardar(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+function guardar(k,v){try{localStorage.setItem(k,v);}catch(e){}if(AL)alToca(k);}
 function leer(k){try{return localStorage.getItem(k);}catch(e){return null;}}
 function modoGuardado(){var m=leer('orbita-modo');return m==='light'||m==='dark'?m:null;}
 function fechaLarga(iso,hora){if(!iso)return '';var d=new Date(iso);if(isNaN(d))return String(iso);
@@ -20664,13 +20801,15 @@ function nuevaVersion(si){hayNueva=!!si;$('b-punto').hidden=!hayNueva;$('op-nuev
   bOp.setAttribute('aria-label',hayNueva?'Opciones: hay una versión nueva':'Opciones');if(typeof poAbierta!=='undefined'&&poAbierta)miOtros();}
 
 /* ---- Entrar: la cuenta de profesor, la misma de Exa ----
-   Quien enseña entra con su correo y su contraseña de Exa y ve sus grupos. Aquí SOLO SE LEE: a la base se le pide siempre con GET
+   Quien enseña entra con su correo y su contraseña de Exa y ve sus grupos. Las tablas de Exa SOLO SE LEEN: se les pide siempre con GET
    (exaLee es la única puerta), así que desde el mapa no se puede cambiar ni borrar nada de Exa; quién ve qué lo decide la base (RLS).
    La clave de abajo es la pública, la misma que lleva la página de Exa. Los alumnos no tienen cuenta (en Exa, toda cuenta es de profesor).
    La contraseña no se guarda. Se guarda el permiso para volver a entrar (orbita-cuenta): en el aparato o, si no se marca
    «Recordarme», solo hasta cerrar. Los nombres de los alumnos no se guardan nunca. Sin cuenta y sin internet el mapa va igual:
    no se pide nada hasta abrir esta ventana */
-var EXA='https://pomkhugqwywpxnwwlnyl.supabase.co',EXA_CLAVE='sb_publishable_h1TzNWhug4MKdsDiIMxS0w___YG_NjP';
+var EXA='https://pomkhugqwywpxnwwlnyl.supabase.co',EXA_CLAVE='sb_publishable_h1TzNWhug4MKdsDiIMxS0w___YG_NjP',BIVOO_BASE=false;
+// BIVOO_BASE: los accesos de los alumnos. false hasta que base/bivoo.sql esté en la base de verdad (con el sí de la usuaria); base/prueba.js lo enciende
+var AL=BIVOO_BASE&&window.ORBITA_ALUMNO||null;
 // Tu espacio: va dentro de la portada, que lo vuelve a colgar cada vez que se arma (ver armarPortada). cuEl, la cuenta y los grupos;
 // miEl, por dónde ibas y las novedades
 var CU=hx('aside','po-mio'),cuEl=hx('div',null,CU),miEl=hx('div',null,CU),cuPase=null,cuRenueva=null,cuDatos=null,cuVez=0;
@@ -20704,7 +20843,7 @@ function exaPermiso(){if(cuPase&&Date.now()<cuPase.hasta)return Promise.resolve(
     .then(function(s){var a=cuentaLee();if(!a||a.id!==c.id)throw exaError('fuera','Hay que entrar');exaPase(s,c.fijo,c.nombre);return cuPase.t;})
     .catch(function(e){if(e.cod==='red'||e.cod==='espera'||e.cod==='fuera')throw e;cuentaPone(null);throw exaError('fuera','La sesión caducó');});
   var fin=function(){cuRenueva=null;};cuRenueva.then(fin,fin);return cuRenueva;}
-// La única puerta a los datos: siempre GET
+// La única puerta a las tablas de Exa: siempre GET
 function exaLee(ruta,otra){return exaPermiso().then(function(t){return exaPide('/rest/v1/'+ruta,{method:'GET',headers:{Authorization:'Bearer '+t}});})
   .catch(function(e){if(e.cod==='pase'&&!otra){cuPase=null;return exaLee(ruta,true);}throw e;});}
 // La base da como mucho 1000 filas de una vez: se pide hasta que no quede ninguna
@@ -20718,9 +20857,9 @@ function cuN(n,uno,mas){return n+' '+(n===1?uno:mas);}
 function miBoton(par,t,sub,f){var b=hx(f?'button':'div','mi-b',par,t);if(sub)hx('small',null,b,sub);if(f){b.type='button';b.addEventListener('click',f);}return b;}
 function miChico(par,t,f){var b=hx('button','mi-s',par,t);b.type='button';b.addEventListener('click',f);return b;}
 function cuPinta(volver){cuVez++;cuEl.textContent='';CU.scrollTop=0;miOtros();miEl.hidden=!!volver||!miEl.firstChild;
-  if(volver){var v=hx('button','mi-s cu-volver',cuEl);v.type='button';v.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>';hx('span',null,v,'Mis grupos');v.addEventListener('click',function(){cuVer(true);});v.focus({preventScroll:true});}}
+  if(volver){var v=hx('button','mi-s cu-volver',cuEl);v.type='button';v.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>';hx('span',null,v,volver.t||'Mis grupos');v.addEventListener('click',volver.f||function(){cuVer(true);});v.focus({preventScroll:true});}}
 function cuCampo(par,id,txt,tipo,auto){var l=hx('label','cu-et',par,txt);l.htmlFor=id;var i=hx('input','cu-campo',par);i.id=id;i.type=tipo;i.autocomplete=auto;i.required=true;i.spellcheck=false;i.setAttribute('autocapitalize','none');return i;}
-function cuEntrar(aviso){cuPinta();hx('h3','po-elige',cuEl,'Entrar');hx('p','mi-t',cuEl,'Para profesores, con tu cuenta de Exa.');
+function cuEntrar(aviso,profe){if(AL&&!aviso&&!profe){cuElige();return;}cuPinta(AL?{t:'Entrar',f:cuElige}:false);hx('h3','po-elige',cuEl,'Entrar');hx('p','mi-t',cuEl,'Para profesores, con tu cuenta de Exa.');
   var f=hx('form','cu-form',cuEl);f.noValidate=true;f.style.marginTop='10px';var co=cuCampo(f,'cu-correo','Correo','email','username'),cl=cuCampo(f,'cu-clave','Contraseña','password','current-password');
   // El ojito: enseña lo escrito mientras está abierto. Solo sale si hay algo escrito (el hueco del placeholder lo dice, ver .cu-ojo)
   var cv=hx('div','cu-clave-c'),oj=hx('button','cu-ojo',cv);f.insertBefore(cv,cl);cv.insertBefore(cl,oj);oj.type='button';
@@ -20760,7 +20899,7 @@ function cuPide(){var id=cuentaLee();if(!id)return Promise.reject(exaError('fuer
       var n={};r[3].forEach(function(e){n[e.grupo_id]=(n[e.grupo_id]||0)+1;});
       var d={id:id,t:Date.now(),cursos:r[1],grupos:r[2],n:n,con:cuVinculados(id,r[0],r[1],r[4],r[5],r[6])};cuGruposPone(d);cuOtra=false;return d;});}
 // La cuenta y sus grupos. quieta: al volver de un grupo, sin preguntar otra vez
-function cuVer(quieta){var c=cuentaLee();if(!c){cuEntrar();return;}var D=cuGruposLee();cuPinta();var vez=cuVez;
+function cuVer(quieta){var c=cuentaLee();if(!c){if(esAlumno())alVer();else cuEntrar();return;}var D=cuGruposLee();cuPinta();var vez=cuVez;
   hx('h3','po-elige',cuEl,'Mis grupos');
   if(D){D.cursos.forEach(function(k){var a=k.asignatura||{},t=a.nombre||k.nombre,G=D.grupos.filter(function(g){return g.curso_id===k.id;}),eq=k.profesor_id!==D.id?' · eres del equipo':'';
       G.forEach(function(g){miBoton(cuEl,t,g.nombre+' · '+cuN(D.n[g.id]||0,'alumno','alumnos')+eq,function(){cuGrupo(g,t);});});
@@ -20771,7 +20910,7 @@ function cuVer(quieta){var c=cuentaLee();if(!c){cuEntrar();return;}var D=cuGrupo
     cuPide().then(function(){if(cuVez===vez&&poAbierta)cuVer(true);},function(e){if(cuVez===vez&&e.cod==='fuera')cuFuera(e);});return;}
   var es=hx('p','mi-t',cuEl,'Buscando en Exa…');es.setAttribute('role','status');
   cuPide().then(function(){if(cuVez===vez)cuVer(true);},function(e){if(cuVez===vez)cuNoLlega(es,e,function(){cuVer();});});}
-function cuGrupo(g,asig){cuPinta(true);var vez=cuVez;miBoton(cuEl,asig,g.nombre);
+function cuGrupo(g,asig){if(AL&&BIVOO){bvGrupo(g,asig);return;}cuPinta(true);var vez=cuVez;miBoton(cuEl,asig,g.nombre);
   var es=hx('p','mi-t',cuEl,'Buscando en Exa…');es.setAttribute('role','status');
   exaTodo('estudiantes?select=id,nombre,numero&activo=eq.true&grupo_id=eq.'+encodeURIComponent(g.id)+'&order=numero.asc.nullslast,nombre,id').then(function(E){if(cuVez!==vez)return;
     es.textContent=E.length?'':'Este grupo no tiene alumnos.';var L=hx('ul','cu-nombres',cuEl);
@@ -20780,6 +20919,103 @@ function cuGrupo(g,asig){cuPinta(true);var vez=cuVez;miBoton(cuEl,asig,g.nombre)
 // Al cerrar la portada se borra de la pantalla lo que hubiera (nombres, contraseña a medias)
 function cuLimpia(){cuVez++;cuEl.textContent='';}
 function cuAtras(){var v=poAbierta&&cuEl.querySelector('.cu-volver');if(v)v.click();return !!v;}
+
+/* ---- El Bivoo de cada alumno, y el listado de su profe ----
+   La cuenta de datos está en alumno.js (el aparato) y base/bivoo.sql (la base). Aquí, las pantallas y quién habla con la base: el alumno, sin
+   cuenta, solo con su código; el profesor, con su sesión. Las dos puertas solo llaman a funciones «bivoo_…»: las tablas de Exa siguen
+   siendo solo de leer. Con BIVOO_BASE en false nada de esto existe: ni se enseña ni se pide */
+function bvAlumno(f,o){return exaPide('/rest/v1/rpc/'+f,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)});}
+function bvProfe(f,o,otra){return exaPermiso().then(function(t){return exaPide('/rest/v1/rpc/'+f,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify(o)});})
+  .catch(function(e){if(e.cod==='pase'&&!otra){cuPase=null;return bvProfe(f,o,true);}throw e;});}
+function esAlumno(){return !!(AL&&AL.es()&&!cuentaLee());}
+function alFallo(e){return e.cod==='red'?'No hay conexión. Revisa el internet y vuelve a intentarlo.':e.cod==='espera'?'Demasiados intentos seguidos. Espera unos minutos.':e.cod==='codigo'?'Ese código no abre ningún Bivoo. Míralo bien o pídele otro a tu profe.':
+  e.cod==='otro'?'Ese código es de otra persona. Para usarlo, sal primero de este Bivoo.':'Algo no salió bien. Vuelve a intentarlo.';}
+// Un momento después de cada avance, al volver la conexión y al dejar la app
+var alReloj=0,alMal='';
+function alToca(k){if(BIVOO_BASE&&/^orbita-(camino|practica|mio)-|^orbita-puentes$/.test(k)&&esAlumno())alPronto(3000);}
+function alPronto(ms){clearTimeout(alReloj);alReloj=setTimeout(alSube,ms);}
+function alSube(){clearTimeout(alReloj);if(!esAlumno())return Promise.resolve();var antes=alMal;
+  return AL.sinc().then(function(nuevo){alMal='';
+    // Su profe cambió algo: si está en la portada se pone ya; si está leyendo, la próxima vez que se arme el mapa
+    if(nuevo&&poAbierta&&!VM&&!cuEl.querySelector('.cu-volver')){BIVOO.portada();return;}alDice(antes);},function(e){alMal=e.cod==='codigo'?'codigo':'red';alDice(antes);if(alMal==='red')alPronto(60000);});}
+function alDice(antes){if(poAbierta&&!cuEl.querySelector('.cu-volver')&&esAlumno()&&(antes!==alMal||$('al-dice')))cuVer(true);}
+function refrescaProgreso(){HECHOS=null;MIO=null;if(HOY)HOY.g=null;if(CM){camLee();cuentaHoy();camCambia();}else{cuentaHoy();pedir();}}
+function bvEmpieza(){if(!AL)return;AL.une(bvAlumno,refrescaProgreso);
+  window.addEventListener('online',function(){if(esAlumno())alPronto(500);});document.addEventListener('visibilitychange',function(){if(document.hidden&&esAlumno()&&AL.pendiente())alSube();});
+  if(esAlumno())alPronto(1200);else if(cuentaLee()&&BIVOO&&!ADM)setTimeout(function(){bvSube().then(function(c){if(c&&poAbierta&&!VM&&!cuEl.querySelector('.cu-volver'))BIVOO.portada();},function(){});},1200);}
+// Lo que cambió el profesor, a la base
+function bvSube(){return BIVOO.subir({lista:function(){return exaTodo('bivoo_capas?select=tema,version&order=tema');},capa:function(t){return exaLee('bivoo_capas?select=version,capa&tema=eq.'+encodeURIComponent(t)).then(function(L){return L[0];});},
+  sube:function(t,c,v){return bvProfe('bivoo_sube',{p_tema:t,p_capa:c,p_version:v});}});}
+
+/* Entrar: primero quién eres */
+function cuElige(){cuPinta();hx('h3','po-elige',cuEl,'Entrar');miBoton(cuEl,'Soy estudiante','Con el código que te dio tu profe',function(){cuCodigo();});miBoton(cuEl,'Soy profesor','Con tu cuenta de Exa',function(){cuEntrar('',true);});}
+// para: nada, entrar; 'otro', el código de otro profesor; 'nuevo', el que sustituye al suyo
+function cuCodigo(para,puesto){cuPinta(para?{t:'Volver',f:function(){cuVer(true);}}:{t:'Entrar',f:cuElige});hx('h3','po-elige',cuEl,para==='otro'?'Otro profesor':para?'Tu código nuevo':'Tu código');
+  if(para==='otro')hx('p','mi-t',cuEl,'Su camino se añade a tu mismo Bivoo.');
+  var f=hx('form','cu-form',cuEl),i;f.noValidate=true;i=cuCampo(f,'cu-codigo','El código que te dio tu profe','text','off');i.className+=' cu-cod';i.maxLength=16;i.setAttribute('autocapitalize','characters');i.value=puesto||'';
+  var es=hx('p','mi-t es-error',f),b=hx('button','mi-b',f,'Seguir');es.setAttribute('role','status');b.type='submit';i.focus({preventScroll:true});
+  f.addEventListener('submit',function(e){e.preventDefault();if(b.disabled)return;var c=AL.limpio(i.value),vez=cuVez;if(c.length!==10){es.textContent='El código tiene 10 letras y números.';i.focus();return;}
+    if(para==='otro'&&c===AL.estado().codigo){es.textContent='Ese es el tuyo, ya está puesto.';return;}b.disabled=true;b.textContent='Buscando…';es.textContent='';
+    bvAlumno('bivoo_mira',{p_codigo:c}).then(function(q){if(!q)throw exaError('codigo','');if(cuVez===vez)cuEresTu(c,q,para);}).catch(function(x){if(cuVez!==vez)return;b.disabled=false;b.textContent='Seguir';es.textContent=alFallo(x);i.focus();});});}
+function cuEresTu(c,q,para){cuPinta({t:'Volver',f:function(){cuCodigo(para,AL.bonito(c));}});hx('h3','po-elige',cuEl,'¿Eres tú?');miBoton(cuEl,q.alumno,'Del listado de '+(q.profe||'tu profe'));
+  miBoton(cuEl,'Sí, soy yo','',function(){if(!para&&AL.hayAparato())cuDeQuien(c);else cuPasa(c,para,false);}).style.marginTop='12px';miChico(cuEl,'No, es otro código',function(){cuCodigo(para);});}
+function cuDeQuien(c){cuPinta({t:'Volver',f:function(){cuCodigo('',AL.bonito(c));}});hx('h3','po-elige',cuEl,'Aquí ya hay avance');hx('p','mi-t',cuEl,'En este aparato se usó Bivoo sin entrar. ¿Eras tú?').style.marginBottom='8px';
+  miBoton(cuEl,'Sí, era yo','Se suma a tu Bivoo',function(){cuPasa(c,'',true);});miBoton(cuEl,'No, déjalo aparte','Vuelve a estar aquí cuando salgas',function(){cuPasa(c,'',false);});}
+function cuPasa(c,para,llevar){cuPinta({t:'Volver',f:function(){cuVer(true);}});var vez=cuVez,es=hx('p','mi-t',cuEl,'Abriendo tu Bivoo…');es.setAttribute('role','status');
+  (para==='otro'?AL.suma(c):para?AL.renueva(c):AL.entra(c,llevar)).then(function(){alMal='';BIVOO.portada();},function(x){if(cuVez!==vez)return;es.textContent=alFallo(x);es.classList.add('es-error');miChico(cuEl,'Volver a intentarlo',function(){cuPasa(c,para,llevar);});});}
+/* Su espacio: los caminos que le dejaron, y lo demás en pequeño */
+function alVer(){var e=AL.estado(),L=AL.lista();cuPinta();
+  if(L.length)hx('h3','po-elige',cuEl,L.length===1?'Tu camino':'Tus caminos');
+  L.forEach(function(x){var v=x.va;miBoton(cuEl,TEMAS[x.tema].nombre,(!v?'Para explorar, sin camino':v.n>=v.de?'Camino terminado':v.empezo?'Parada '+(v.n+1)+' de '+v.de:'Empezar · '+cuN(v.de,'parada','paradas'))+' · '+x.nombre,function(){alVa(x);});});
+  if(!L.length)hx('p','mi-t',cuEl,'Tu profe todavía no te ha dejado ningún camino. Lo que explores se guarda igual.');
+  var p=hx('p','mi-t',cuEl,alMal==='codigo'?'Tu código cambió. Lo tuyo sigue aquí: escribe el nuevo para que siga subiendo.':alMal?'Sin conexión. Se guarda aquí y sube solo cuando vuelva.':AL.pendiente()?'Guardando…':'Todo guardado');p.id='al-dice';p.setAttribute('role','status');p.style.marginTop='14px';if(alMal==='codigo')p.classList.add('es-error');
+  if(alMal==='codigo')miChico(cuEl,'Escribir el código nuevo',function(){cuCodigo('nuevo');});
+  miChico(cuEl,'Usarlo en otro aparato',function(){cuPinta({t:'Volver',f:function(){cuVer(true);}});hx('h3','po-elige',cuEl,'Tu código');hx('div','mi-b mi-yo cu-cod',cuEl,AL.bonito(e.codigo));hx('p','mi-t',cuEl,'En el otro aparato, toca «Soy estudiante» y escríbelo. Es solo tuyo: quien lo tenga abre tu Bivoo.');});
+  miChico(cuEl,'Añadir otro profesor',function(){cuCodigo('otro');});}
+function alVa(x){if(VM)return;var otro=AL.profe(x.tema)!==x.profe;AL.elige(x.tema,x.profe);var k='orbita-camino-'+x.tema+'@'+x.profe,g=null;try{g=JSON.parse(leer(k)||'null');}catch(e){}
+  if(x.va&&(!g||g.on===false)){g=g||{v:1,c:{}};g.on=true;guardar(k,JSON.stringify(g));}
+  if(x.tema===TEMA_ID&&!otro&&!AL.cambio()){if(CM&&x.va&&!camOn())camPon(true);cerrarPortada();return;}
+  if(x.tema===TEMA_ID){BIVOO.rehacer();return;}viajarPortada(x.tema);}
+function alSale(){cuPinta({t:'Volver',f:function(){cuVer(true);}});var es=hx('p','mi-t',cuEl,'Guardando lo último…');es.setAttribute('role','status');
+  AL.sale().then(function(bien){if(!bien)try{sessionStorage.setItem('orbita-puentes-dicho','Lo último no llegó a subir. Queda en este aparato y se junta cuando vuelvas a entrar aquí con tu código.');}catch(e){}BIVOO.portada();});}
+
+/* El listado de la profe */
+function cuCopia(t,b){var o=b.textContent,di=function(x){b.textContent=x;setTimeout(function(){b.textContent=o;},1600);};
+  function vieja(){var a=hx('textarea',null,document.body),si;a.value=t;a.style.cssText='position:fixed;opacity:0';a.select();try{si=document.execCommand('copy');}catch(e){}a.remove();di(si?'Copiado':'No se pudo copiar');}
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){di('Copiado');},vieja);else vieja();}
+function bvCaminos(d){return (d.temas||[]).filter(function(t){return TEMAS[t]&&TEMAS[t].listo;}).map(function(t){return {t:t,c:AL.camino(t,BIVOO.cambios(t))};});}
+function bvAvance(a,C){var L=C.filter(function(x){return x.c;}).map(function(x){return {t:x.t,v:AL.lleva(x.c,(a.avance[x.t]||{}).c)};}).filter(function(x){return x.v.empezo;});
+  return L.length?L.map(function(x){return TEMAS[x.t].nombre+' '+x.v.n+' de '+x.v.de;}).join(' · '):a.usado?'Entró, sin empezar el camino':'Todavía no ha entrado';}
+// Las preguntas que no salieron, de una materia: [{q, n}]
+function bvCuesta(a,x){if(!x.c)return [];var m=((a.avance[x.t]||{}).c||{})[x.c.id]||{},P=m.preg||{},R=[];x.c.paradas.forEach(function(s,i){(s.preguntas||[]).forEach(function(q){var h=P[q.id];if(h&&h.f)R.push({q:q.pregunta,id:x.t+'/'+q.id,n:h.f,b:h.b,p:i+1});});});return R.sort(function(p,q){return q.n-p.n;});}
+function bvGrupo(g,asig,dicho){cuPinta(true);var vez=cuVez;miBoton(cuEl,asig,g.nombre);var es=hx('p','mi-t',cuEl,'Buscando…');es.setAttribute('role','status');
+  Promise.all([exaTodo('estudiantes?select=id,nombre,numero&activo=eq.true&grupo_id=eq.'+encodeURIComponent(g.id)+'&order=numero.asc.nullslast,nombre,id'),bvProfe('bivoo_lista',{p_grupo:g.id}),bvSube().catch(function(){return null;})]).then(function(r){if(cuVez!==vez)return;
+    var E=r[0],d=r[1],A={},C=bvCaminos(d),vuelve=function(x){bvGrupo(g,asig,x);};d.accesos.forEach(function(a){A[a.estudiante]=a;});var con=E.filter(function(e){return A[e.id];}),F={};
+    es.textContent=r[2]===null?'Lo último que cambiaste en tu Bivoo no se pudo subir. Se intentará otra vez.':dicho||(E.length?'':'Este grupo no tiene alumnos.');if(!E.length)return;
+    function hace(f,o,t){return function(){es.textContent='Guardando…';bvProfe(f,o).then(function(){if(cuVez===vez)vuelve(t);},function(e){if(cuVez===vez){es.textContent=cuFallo(e);es.classList.add('es-error');}});};}
+    miBoton(cuEl,C.length?'Les dejas '+C.map(function(x){return TEMAS[x.t].nombre;}).join(', '):'Elige qué les dejas',C.length?'Toca para cambiar las materias':'Las materias con tu camino y tus fichas',function(){bvMaterias(g,asig,d.temas);});
+    if(con.length<E.length)miBoton(cuEl,con.length?'Dar acceso a los que faltan':'Dar acceso a todos','Un código para cada uno',hace('bivoo_da',{p_grupo:g.id},'Listo. Copia los códigos y dáselos.'));
+    if(con.length){var cp=miChico(cuEl,'Copiar los códigos',function(){cuCopia(con.map(function(e){return e.nombre+': '+AL.bonito(A[e.id].codigo);}).join('\n'),cp);});}
+    var L=hx('ul','cu-nombres',cuEl);E.forEach(function(e){var li=hx('li',null,L),a=A[e.id],b;hx('span',null,li,e.numero!=null?e.numero:'');b=hx('button','cu-al',li,e.nombre);b.type='button';hx('small',null,b,a?bvAvance(a,C):'Sin acceso');b.addEventListener('click',function(){bvUno(g,asig,e,a,C);});});
+    con.forEach(function(e){C.forEach(function(x){bvCuesta(A[e.id],x).forEach(function(q){(F[q.id]=F[q.id]||{q:q.q,t:x.t,p:q.p,n:0}).n++;});});});
+    F=Object.keys(F).map(function(k){return F[k];}).sort(function(a,b){return b.n-a.n;}).slice(0,3);if(F.length){hx('h3','po-elige',cuEl,'Donde más se atascan');F.forEach(function(q){miBoton(cuEl,q.q,cuN(q.n,'alumno','alumnos')+' · '+TEMAS[q.t].nombre+', parada '+q.p);});}
+  },function(e){if(cuVez===vez)cuNoLlega(es,e,function(){bvGrupo(g,asig);});});}
+function bvMaterias(g,asig,T0){var S=(T0||[]).slice();cuPinta({t:g.nombre,f:function(){bvGrupo(g,asig);}});hx('h3','po-elige',cuEl,'Qué les dejas');hx('p','mi-t',cuEl,'De estas verán tu camino, tus fichas y tus bolas. Las demás, como el mapa común.').style.marginBottom='8px';
+  Object.keys(TEMAS).filter(function(t){return TEMAS[t].listo;}).sort(function(a,b){return TEMAS[a].nombre.localeCompare(TEMAS[b].nombre,'es');}).forEach(function(t){var l=hx('label','cu-rec cu-mat',cuEl),i=hx('input',null,l);i.type='checkbox';i.checked=S.indexOf(t)>=0;hx('span',null,l,TEMAS[t].nombre);
+    i.addEventListener('change',function(){S=S.filter(function(x){return x!==t;});if(i.checked)S.push(t);});});
+  var es=hx('p','mi-t es-error',cuEl);es.setAttribute('role','status');var b=miBoton(cuEl,'Guardar','',function(){var vez=cuVez;b.disabled=true;bvProfe('bivoo_temas',{p_grupo:g.id,p_temas:S}).then(function(){if(cuVez===vez)bvGrupo(g,asig,'Guardado');},function(e){if(cuVez===vez){b.disabled=false;es.textContent=cuFallo(e);}});});}
+function bvUno(g,asig,e,a,C){cuPinta({t:g.nombre,f:function(){bvGrupo(g,asig);}});var vez=cuVez;miBoton(cuEl,e.nombre,a?a.usado?'Entró por última vez el '+new Date(a.usado).toLocaleDateString('es',{day:'numeric',month:'long'}):'Todavía no ha entrado':'Sin acceso').classList.add('mi-yo');
+  var es=hx('p','mi-t',cuEl);es.setAttribute('role','status');
+  function hace(f,o,t){es.classList.remove('es-error');es.textContent='Guardando…';bvProfe(f,o).then(function(){if(cuVez===vez)bvGrupo(g,asig,t);},function(x){if(cuVez===vez){es.textContent=cuFallo(x);es.classList.add('es-error');}});}
+  if(!a){miBoton(cuEl,'Dar acceso','Un código solo suyo',function(){hace('bivoo_da',{p_grupo:g.id,p_estudiantes:[e.id]},'Listo. '+e.nombre+' ya tiene su código.');});return;}
+  hx('h3','po-elige',cuEl,'Su código');hx('div','mi-b cu-cod',cuEl,AL.bonito(a.codigo));var cp=miChico(cuEl,'Copiar',function(){cuCopia(AL.bonito(a.codigo),cp);});
+  C.forEach(function(x){if(!x.c)return;var v=AL.lleva(x.c,(a.avance[x.t]||{}).c),Q=bvCuesta(a,x);hx('h3','po-elige',cuEl,TEMAS[x.t].nombre);var s=v.n<v.de&&x.c.paradas[v.n];miBoton(cuEl,v.n>=v.de?'Camino terminado':v.empezo?'Parada '+(v.n+1)+' de '+v.de:'Sin empezar',v.empezo&&s?s.titulo:'');
+    if(Q.length){hx('p','mi-t',cuEl,'Le costó:');Q.slice(0,5).forEach(function(q){hx('p','mi-t cu-costo',cuEl,q.q+' ('+cuN(q.n,'fallo','fallos')+(q.b?', ya le salió':'')+')');});}});
+  hx('p','mi-t',cuEl,'Solo ves su avance en lo que tú le dejas. Lo que guarda para sí es suyo.').style.marginTop='16px';
+  // Lo que no se deshace de un toque, en dos
+  function dos(t,si,f){var b=miChico(cuEl,t,function(){if(b._si){f();return;}b._si=true;b.textContent=si;b.classList.add('es-si');});}
+  dos('Cambiarle el código','El de ahora dejará de abrir. ¿Cambiarlo?',function(){hace('bivoo_otro_codigo',{p_acceso:a.id},'Listo. Dale el código nuevo a '+e.nombre+'.');});
+  dos('Quitarle el acceso','Dejará de ver lo tuyo, pero conserva su Bivoo. ¿Quitarlo?',function(){hace('bivoo_quita',{p_acceso:a.id},e.nombre+' ya no tiene acceso.');});}
 
 /* ---- Por dónde ibas y las novedades ----
    orbita-ultima: la última ficha abierta, de cualquier materia. orbita-sigue: la parada que toca en el último camino en el que se avanzó.
@@ -20791,8 +21027,9 @@ function miCamino(){if(!camAlumno())return;var o=miLee('orbita-sigue');
   var n=camSig(),s=CM.P[CM.p],b=n?n.id:s.bolas[s.bolas.length-1];if(b)guardar('orbita-sigue',JSON.stringify({a:TEMA_ID,b:b,n:n?'Te toca: '+n.nombre:'Te tocan las preguntas'}));}
 function miVa(o){if(VM)return;guardar('orbita-ir',JSON.stringify({t:Date.now(),a:o.a,b:o.b}));if(o.a===TEMA_ID){cerrarPortada();abrirPedida();}else viajarPortada(o.a);}
 // Con la cuenta abierta, tu nombre y esto van antes que los grupos, que pueden ser muchos; sin ella, primero la entrada
-function miOtros(){miEl.textContent='';var u=miLee('orbita-ultima'),s=miLee('orbita-sigue'),c=cuentaLee(),x=$('mi-salir');CU.classList.toggle('con-cuenta',!!c);if(x)x.hidden=!c;
+function miOtros(){miEl.textContent='';var u=miLee('orbita-ultima'),s=miLee('orbita-sigue'),c=cuentaLee(),x=$('mi-salir'),al=!c&&esAlumno();CU.classList.toggle('con-cuenta',!!c||al);if(x){x.hidden=!c&&!al;x.textContent=al?'Salir de mi Bivoo':'Cerrar sesión';}
   if(c)miBoton(miEl,c.nombre||c.correo||'Profesor').classList.add('mi-yo');
+  if(al)miBoton(miEl,AL.estado().nombre||'Mi Bivoo').classList.add('mi-yo');
   if(c&&BIVOO&&!ADM)miBoton(miEl,'Editar mi Bivoo','El camino, las fichas y las bolas de '+DT.nombre,function(){BIVOO.editar({tema:TEMA_ID});});
   if(u&&s&&u.a===s.a&&u.b===s.b)u=null;
   if(hayNueva||s)hx('h3','po-elige',miEl,'Novedades');
@@ -20805,7 +21042,7 @@ function miBorde(){var r=CU.scrollHeight-CU.clientHeight;CU.style.setProperty('-
 CU.addEventListener('scroll',miBorde);if(window.ResizeObserver){var miRO=new ResizeObserver(miBorde);miRO.observe(CU);miRO.observe(cuEl);miRO.observe(miEl);}
 // En el teléfono no caben los dos lados: se elige con dos palabras bajo el Yo. El punto, si hay algo nuevo
 function miTabs(){var T=PO.querySelectorAll('.mi-tabs button');if(!T.length)return;var m=PO.getAttribute('data-tab')==='mio';
-  T[1].textContent=cuentaLee()||miEl.firstChild?'Mi espacio':'Entrar';T[1].classList.toggle('con-punto',hayNueva);T[0].setAttribute('aria-pressed',m?'false':'true');T[1].setAttribute('aria-pressed',m?'true':'false');}
+  T[1].textContent=cuentaLee()||esAlumno()||miEl.firstChild?'Mi espacio':'Entrar';T[1].classList.toggle('con-punto',hayNueva);T[0].setAttribute('aria-pressed',m?'false':'true');T[1].setAttribute('aria-pressed',m?'true':'false');}
 
 /* ---- Lo que pide la app de Android ---- */
 var avisoEl=null,tAviso=0;
@@ -21197,6 +21434,8 @@ function armarPortada(){
     '<div class="mi-tabs" role="group" aria-label="Qué ver"><button type="button" data-tab="">Materias</button><button type="button" data-tab="mio"></button></div>'+
     '<div class="po-cuerpo"><h3 class="po-elige" id="po-elige">Elige un tema</h3><div class="po-lista"><ul class="po-temas" aria-labelledby="po-elige"></ul><svg class="po-riel" aria-hidden="true"></svg></div></div>'+
     '<button type="button" class="po-volver" id="po-volver"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg><span>Volver al mapa</span></button><div class="mi-pie"><button type="button" class="mi-s" id="mi-modo"></button><button type="button" class="mi-s" id="mi-acerca">Acerca de</button><button type="button" class="mi-s" id="mi-salir" hidden>Cerrar sesión</button></div>';
+  // En el teléfono, el alumno empieza por su camino
+  if(!PO.hasAttribute('data-tab')&&esAlumno())PO.setAttribute('data-tab','mio');
   PO.insertBefore(CU,PO.querySelector('.mi-tabs'));$('mi-modo').textContent=tema==='dark'?'Ver de día':'Ver de noche';cuVer();
   var ul=PO.querySelector('.po-temas');
   ids.forEach(function(id){var T=TEMAS[id],li=hx('li',null,ul),b=hx('button','po-tema',li);b.type='button';b.setAttribute('data-tema',id);
@@ -21259,7 +21498,7 @@ function elegirTemaPortada(id){if(id===TEMA_ID){cerrarPortada();return;}guardar(
   if(window.ORBITA_REARMAR&&ORBITA_REARMAR.rearmar())return;
   if(APP&&typeof APP.recargar==='function'){APP.recargar();return;}location.reload();}
 PO.addEventListener('click',function(e){if(e.target.closest('#po-volver')){cerrarPortada();return;}
-  if(e.target.closest('#mi-salir')){exaSale();if(BIVOO&&BIVOO.cambia())return;cuEntrar();return;}
+  if(e.target.closest('#mi-salir')){if(esAlumno()){alSale();return;}exaSale();if(BIVOO&&BIVOO.cambia())return;cuEntrar();return;}
   if(e.target.closest('#mi-acerca')){abrirAcerca();return;}
   if(e.target.closest('#mi-modo')){ponerTema(tema==='dark'?'light':'dark');PO.classList.remove('entra');armarPortada();barraPortada();POC.innerHTML=$('fondo').innerHTML;$('mi-modo').focus();return;}
   var tb=e.target.closest('.mi-tabs button');if(tb){PO.classList.remove('entra');PO.setAttribute('data-tab',tb.getAttribute('data-tab'));miTabs();return;}
@@ -22157,7 +22396,8 @@ if(R&&R.tema===ID){pest=R.pest||'bola';var na=M.nodos[R.actual],ns=M.nodos[R.sel
 pintar();
 })();
 }
-if(BIVOO){BIVOO.listo();if(BIVOO.fallo)tostada('Lo que cambiaste no se pudo abrir y ves el mapa común. No se ha borrado nada.',true);}
+if(BIVOO){BIVOO.listo();if(BIVOO.fallo)tostada(BIVOO.yo?'Lo que cambiaste no se pudo abrir y ves el mapa común. No se ha borrado nada.':'Lo que te dejó tu profe no se pudo abrir y ves el mapa común. Tu avance sigue guardado.',true);}
+bvEmpieza();
 })();
 </script>
 </body>
