@@ -312,70 +312,57 @@ svg:focus:not(:focus-visible){outline:none}
 .acerca-mano[hidden]{display:none}
 .acerca-mano a{color:var(--ui-texto)}
 .acerca-caja :focus-visible{outline:2px solid var(--foco,var(--ui-acento));outline-offset:2px}
-/* Entrar: la cuenta de profesor y sus grupos, en la portada, en el sitio de las materias y con el Yo al lado (la eligió la usuaria,
-   2026-12-25). Sin ventana ni marcos */
-.cu-ir{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 12px;border:0;border-radius:21px;background:none;color:var(--tinta);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
-.cu-ir:hover{background:color-mix(in oklab,var(--tinta) 7%,transparent)}
-.cu-ir:focus-visible{outline:2px solid var(--foco);outline-offset:-2px}
-.cu-ir svg{width:20px;height:20px}
-.portada .cu-ir{position:absolute;z-index:1;top:calc(var(--espacio-4) + env(safe-area-inset-top,0px));right:var(--espacio-4)}
-.cu-ini{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#F9C846;color:#1B1F24;font-size:14px;line-height:1;font-weight:700}
-.b-tope .cu-ini{width:24px;height:24px;font-size:12px}
-.mapa.estrecho #b-cuenta,.mapa:not(.estrecho) #op-entrar{display:none}
-.po-cuerpo.po-cuenta{display:none;width:min(440px,42%);height:100%;overflow-y:auto;outline:none}
-.portada.con-cuenta .po-cuerpo:not(.po-cuenta),.portada.con-cuenta .po-volver,.portada.con-cuenta .cu-ir{display:none}
-.portada.con-cuenta .po-cuenta{display:block}
-.portada.con-cuenta .po-bola{pointer-events:none}
-#cu{display:flex;flex-direction:column;justify-content:flex-end;min-height:100%}
-#cu>*{flex:none;animation:po-entra .45s cubic-bezier(.2,.7,.2,1) both}
-.cu-caja h2{margin:0 0 8px;font-size:40px;line-height:44px;font-weight:600;letter-spacing:-.02em;font-family:var(--font-mapa)}
-.cu-caja .acerca-gh{align-self:flex-start}
-.cu-caja :focus-visible{outline:2px solid var(--foco);outline-offset:2px}
-.cu-volver{display:inline-flex;align-self:flex-start;align-items:center;gap:6px;min-height:36px;margin:0 0 4px -8px;padding:0 10px 0 8px;border:0;border-radius:18px;background:none;color:var(--tinta-suave);font:inherit;font-size:14px;cursor:pointer}
-.cu-volver:hover{background:color-mix(in oklab,var(--tinta) 6%,transparent)}
-.cu-volver svg{width:16px;height:16px}
+/* Tu espacio en la portada: a la izquierda, escrito sobre el lienzo con la misma letra que el temario, sin panel ni marcos (lo eligió la
+   usuaria, 2026-12-25). La cuenta, tus grupos, por dónde ibas y las novedades */
+.po-mio{position:absolute;z-index:1;left:0;top:146px;bottom:60px;width:300px;box-sizing:border-box;padding:0 0 0 32px;display:flex;flex-direction:column;justify-content:safe center;overflow-y:auto;scrollbar-width:none;outline:none;-webkit-mask-image:linear-gradient(transparent,#000 var(--po-a,0px),#000 calc(100% - var(--po-b,0px)),transparent);mask-image:linear-gradient(transparent,#000 var(--po-a,0px),#000 calc(100% - var(--po-b,0px)),transparent)}
+.po-mio::-webkit-scrollbar{display:none}
+.po-mio .po-elige{margin:24px 0 6px 4px}.po-mio #cu>.po-elige:first-child{margin-top:0}.po-mio.con-cuenta #mi-otros{order:-1}.po-mio.con-cuenta #cu>.po-elige:first-child{margin-top:24px}
+.mi-b.mi-yo{font-size:22px;line-height:28px;letter-spacing:-.01em}
+#cu,#mi-otros{flex:none}#mi-otros[hidden]{display:none}
+.mi-b{--po-aqui:#8A5A00;display:block;width:100%;box-sizing:border-box;margin:0;padding:5px 4px;border:0;border-radius:8px;background:none;color:var(--tinta);font:inherit;font-size:18px;line-height:24px;font-weight:600;letter-spacing:-.005em;text-align:left;transition:color .16s}
+:root[data-theme="dark"] .mi-b{--po-aqui:#F9C846}
+button.mi-b{cursor:pointer}button.mi-b:hover{color:var(--po-aqui)}
+.mi-b small{display:block;margin-top:1px;font-size:13px;line-height:18px;font-weight:400;letter-spacing:0;color:var(--tinta-suave)}
+.mi-t{margin:0;padding:0 4px;font-size:13px;line-height:18px;color:var(--tinta-suave)}
+.mi-t.es-error{color:var(--ui-aviso)}.mi-t:empty{display:none}
+.mi-s{padding:6px 4px;border:0;border-radius:8px;background:none;color:var(--tinta-suave);font:inherit;font-size:13px;line-height:18px;cursor:pointer}
+.mi-s:hover{color:var(--tinta)}
+.po-mio :focus-visible,.mi-pie :focus-visible,.mi-tabs :focus-visible{outline:2px solid var(--foco);outline-offset:-2px}
+.cu-volver{display:inline-flex;align-items:center;gap:6px;margin:0 0 12px}.cu-volver svg{width:16px;height:16px}
+.cu-form{padding:4px 4px 0}
 .cu-et{display:block;font-size:13px;line-height:18px;color:var(--tinta-suave)}
-.cu-campo,.cu-campo:-webkit-autofill{width:100%;box-sizing:border-box;height:40px;margin:0 0 20px;padding:0;border:0;border-bottom:1.5px solid var(--contorno);border-radius:0;background:none;color:var(--tinta);font:inherit;font-size:18px}
+.cu-campo,.cu-campo:-webkit-autofill{width:100%;box-sizing:border-box;height:36px;margin:0 0 16px;padding:0;border:0;border-bottom:1.5px solid var(--contorno);border-radius:0;background:none;color:var(--tinta);font:inherit;font-size:17px}
 .cu-campo:-webkit-autofill{-webkit-text-fill-color:var(--tinta);transition:background-color 99999s}
-.cu-caja .cu-campo:focus{outline:none;border-bottom:2.5px solid #E0A400}
-.cu-rec{display:flex;align-items:center;gap:10px;min-height:36px;margin-bottom:4px;font-size:14px;line-height:20px;cursor:pointer}
-.cu-rec input{flex:none;width:18px;height:18px;margin:0;accent-color:var(--tinta)}
-.cu-caja .acerca-estado{margin-bottom:12px}
-.cu-caja .btn{height:44px;padding:0 14px;border:0;background:none;color:var(--tinta);font-size:15px}
-.cu-caja .btn:hover{background:color-mix(in oklab,var(--tinta) 7%,transparent)}
-.cu-caja .btn.primario{padding:0 26px;background:var(--tinta);color:var(--papel);font-weight:600}
-.cu-form .acerca-acc{justify-content:flex-start}
-.cu-pie{margin:0 -14px}
-.cu-lista{margin:0 -10px 12px;padding:0;list-style:none}
-.cu-curso{margin:12px 10px 0;font-size:16px;line-height:22px;font-weight:700}
-.cu-curso:first-child{margin-top:0}
-.cu-sub{margin:0 10px 4px;font-size:13px;line-height:18px}
-.cu-fila{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;min-height:44px;padding:6px 10px;border:0;border-radius:8px;background:none;color:inherit;font:inherit;font-size:15px;line-height:20px;text-align:left}
-button.cu-fila{cursor:pointer}
-button.cu-fila:hover{background:color-mix(in oklab,var(--tinta) 6%,transparent)}
-.cu-va{flex:none;width:16px;height:16px;margin:0 -2px 0 -6px;color:var(--tinta-suave)}
-.cu-nombres li{display:flex;gap:12px;padding:5px 10px;font-size:15px;line-height:20px}
-.cu-nombres .op-cuenta{width:24px;text-align:right;line-height:20px}
-.cu-nada{margin:0 10px 8px;font-size:15px;line-height:20px}
-.cu-lista+.cu-nada{margin-inline:0}
-.cu-solo{margin:0 0 12px}
-.cu-sale{margin-right:auto}
+.po-mio .cu-campo:focus{outline:none;border-bottom:2.5px solid #E0A400}
+.cu-clave-c{position:relative}.cu-clave-c .cu-campo{padding-right:40px}.cu-campo::-ms-reveal{display:none}
+.cu-ojo{position:absolute;right:-6px;top:0;display:grid;place-items:center;width:36px;height:34px;padding:0;border:0;border-radius:8px;background:none;color:var(--tinta-suave);cursor:pointer}.cu-ojo:hover,.cu-ojo[aria-pressed=true]{color:var(--tinta)}.cu-ojo svg{width:20px;height:20px}
+.cu-rec{display:flex;align-items:center;gap:10px;min-height:32px;font-size:13px;line-height:18px;cursor:pointer}
+.cu-rec input{flex:none;width:16px;height:16px;margin:0;accent-color:var(--tinta)}
+.cu-form .mi-t{padding:0;margin:4px 0}
+.cu-form .mi-b{width:auto;margin:6px 0 0;padding:5px 0;font-size:22px;line-height:28px}
+.cu-form .mi-b:disabled{color:var(--tinta-suave);cursor:default}
+.cu-form a{display:inline-block;margin-top:8px;font-size:13px;line-height:18px;color:var(--tinta-suave)}
+.cu-nombres{margin:12px 0 0;padding:0;list-style:none}
+.cu-nombres li{display:flex;gap:12px;padding:4px;font-size:15px;line-height:20px}
+.cu-nombres li span:first-child{flex:none;width:22px;text-align:right;color:var(--tinta-suave);font-variant-numeric:tabular-nums}
+.mi-pie{position:absolute;z-index:1;left:32px;bottom:20px;display:flex;gap:14px}
+.mi-tabs{display:none}
 .app-aviso{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:55;box-sizing:border-box;max-width:calc(100% - 32px);padding:8px 14px;border-radius:999px;background:var(--ui-panel);color:var(--ui-texto);border:1px solid var(--ui-linea);box-shadow:0 6px 20px var(--ui-sombra);font:13px/18px Nunito,"Segoe UI",sans-serif;pointer-events:none;transition:opacity .4s}
 /* Portada: elegir el tema. Como la portada del sistema de diseño: el nombre grande abajo a la izquierda y la órbita a la derecha */
 .po-cielo{z-index:7}.po-cielo[hidden]{display:none}
 .portada{position:absolute;inset:0;z-index:8;overflow:auto;color:var(--tinta);font-family:var(--font-mapa)}
 .portada[hidden]{display:none}
 /* El Yo manda: tan grande como quepa en el hueco que deja el texto, que es pequeño (lo pidió la usuaria, 2026-12-23) */
-.po-arte{position:absolute;top:0;right:0;left:min(400px,40%);height:100%;min-height:480px;box-sizing:border-box;padding:20px 24px;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.po-arte{position:absolute;top:0;right:252px;left:300px;height:100%;min-height:480px;box-sizing:border-box;padding:32px 20px;display:flex;align-items:center;justify-content:center;pointer-events:none}
 .po-arte>svg{display:block;width:100%;height:100%;max-width:1100px;max-height:1100px}
 .po-arte>svg{transform-origin:0 0}
-.portada.viaja{overflow:hidden;pointer-events:none}.portada.viaja .po-bola{pointer-events:none}
-/* Los textos entran por la izquierda, uno detrás de otro, mientras el Yo se coloca; al salir se van a la vez */
-.portada.entra .po-nombre,.portada.entra .po-tag,.portada.entra .po-elige,.portada.entra .po-tema,.portada.entra .po-riel,.portada.entra .po-volver{animation:po-entra .5s cubic-bezier(.2,.7,.2,1) both;animation-delay:var(--d,.3s)}
-.portada.entra .po-tag{--d:.38s}.portada.entra .po-elige{--d:.46s}.portada.entra .po-riel,.portada.entra .po-volver{--d:.8s}
-@keyframes po-entra{from{opacity:0;transform:translateX(-28px)}}
-.po-cuerpo,.po-volver{transition:opacity .22s ease,transform .22s ease}
-.portada.sale .po-cuerpo,.portada.sale .po-volver{opacity:0;transform:translateX(-20px)}
+.portada.viaja{overflow:hidden;pointer-events:none}.portada.viaja .po-bola,.portada.viaja .po-mapa{pointer-events:none}
+/* Los textos entran cada uno por su lado, tu espacio por la izquierda y el temario por la derecha, mientras el Yo se coloca; al salir se van a la vez */
+.portada.entra .po-nombre,.portada.entra .po-tag,.portada.entra .po-mio,.portada.entra .mi-pie,.portada.entra .po-cuerpo .po-elige,.portada.entra .po-tema,.portada.entra .po-riel,.portada.entra .po-volver{animation:po-entra .5s cubic-bezier(.2,.7,.2,1) both;animation-delay:var(--d,.3s)}
+.portada.entra .po-tag{--d:.38s}.portada.entra .po-elige,.portada.entra .po-mio{--d:.46s}.portada.entra .po-riel,.portada.entra .po-volver,.portada.entra .mi-pie{--d:.8s}.portada .po-cuerpo,.portada .po-volver{--dx:28px}
+@keyframes po-entra{from{opacity:0;transform:translateX(var(--dx,-28px))}}
+.po-cuerpo,.po-volver,.po-cab,.po-mio,.mi-pie{transition:opacity .22s ease,transform .22s ease}
+.portada.sale .po-cuerpo,.portada.sale .po-volver{opacity:0;transform:translateX(20px)}.portada.sale .po-cab,.portada.sale .po-mio,.portada.sale .mi-pie,.portada.sale .mi-tabs{opacity:0;transform:translateX(-20px)}
 /* El Yo de la portada, traído de la página anterior mientras se arma esta */
 .portada.sigue{z-index:0;pointer-events:none;overflow:hidden}
 /* El Yo de la portada: el del mapa, dibujado con sus colores (ver artePortada) */
@@ -393,11 +380,16 @@ button.cu-fila:hover{background:color-mix(in oklab,var(--tinta) 6%,transparent)}
 .po-bola .po-aro{fill:var(--papel-alto);stroke-width:4px;transition:fill .16s}
 .po-bola.es-aqui,.po-bola.es-mirada{color:#1B1F24}
 .po-bola.es-aqui .po-aro,.po-bola.es-mirada .po-aro{fill:#F9C846}
+/* El resto del dibujo también es una puerta: el sol lleva al mapa del Yo y cada bola, a la suya. No cambian de color: solo se marca el borde */
+.po-mapa{pointer-events:auto;cursor:pointer}.po-mapa .po-borde{transition:stroke-width .16s}
+@media (hover:hover){.po-mapa:hover .po-borde{stroke-width:3px}}
 .po-bola.no-lista{cursor:default}
 .po-bola.no-lista .po-dentro{opacity:.4}
-.po-cuerpo{position:relative;box-sizing:border-box;width:min(400px,40%);min-height:100%;padding:88px var(--espacio-6) var(--espacio-6);display:flex;flex-direction:column;justify-content:flex-end}
+.po-cab{position:absolute;z-index:1;left:32px;top:28px;width:260px}
+.po-cuerpo{position:absolute;right:0;top:0;box-sizing:border-box;width:252px;height:100%;min-height:420px;padding:72px 20px 72px 0;display:flex;flex-direction:column;justify-content:center}
+.po-cuerpo .po-elige{margin-top:0}
 .po-nombre{margin:0;line-height:0}
-.logo-bivoo{display:block;height:64px;width:auto}.lb-t{fill:#1d1d1b}:root[data-theme="dark"] .lb-t{fill:#e9ebef}
+.logo-bivoo{display:block;height:52px;width:auto}.lb-t{fill:#1d1d1b}:root[data-theme="dark"] .lb-t{fill:#e9ebef}
 .po-nombre .logo-bivoo{margin:0 0 4px 4px}.acerca-caja .logo-bivoo{height:40px;margin:0 0 var(--espacio-3)}
 .po-tag{margin:var(--espacio-3) 0 0 4px;font-size:14px;line-height:20px;color:var(--tinta-suave)}
 .po-elige{margin:28px 0 8px 4px;font-size:13px;line-height:18px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--tinta-suave)}
@@ -419,24 +411,38 @@ button.cu-fila:hover{background:color-mix(in oklab,var(--tinta) 6%,transparent)}
 .po-tema-d{display:block;margin-top:1px;font-size:13px;line-height:18px;color:var(--tinta-suave)}
 .po-tema[aria-disabled="true"]{cursor:default}
 .po-tema[aria-disabled="true"] .po-tema-n{color:var(--tinta-suave)}
-.po-volver{position:absolute;top:var(--espacio-4);left:var(--espacio-4);display:inline-flex;align-items:center;gap:6px;height:42px;padding:0 16px 0 10px;border:1px solid var(--hilo);border-radius:var(--radio-control);background:var(--papel-alto);color:var(--tinta);font:inherit;font-size:15px;cursor:pointer}
+.po-volver{position:absolute;z-index:1;top:var(--espacio-4);right:var(--espacio-4);display:inline-flex;align-items:center;gap:6px;height:42px;padding:0 16px 0 10px;border:1px solid var(--hilo);border-radius:var(--radio-control);background:var(--papel-alto);color:var(--tinta);font:inherit;font-size:15px;cursor:pointer}
 .po-volver svg{width:18px;height:18px}
 .po-volver:hover{border-color:var(--contorno)}
 .po-volver:focus-visible{outline:2px solid var(--foco);outline-offset:2px}
+/* Pantallas medianas echadas: las dos columnas, más estrechas */
+@media (min-width:700px) and (max-width:1099px){.po-mio{width:232px;padding-left:24px}.po-cab{left:24px;width:200px}.po-cab .logo-bivoo{height:44px}.mi-pie{left:24px}.po-arte{left:236px;right:204px;padding:24px 8px}.po-cuerpo{width:204px}}
+/* La tableta de pie: el Yo arriba y, debajo, las dos columnas */
+@media (min-width:700px) and (max-width:1099px) and (orientation:portrait){
+  .portada:not([hidden]){display:grid;grid-template-columns:1fr 1fr;grid-template-rows:112px auto 1fr auto;align-items:start}
+  .portada.sigue:not([hidden]){display:block;padding-top:112px}
+  .po-cab,.po-arte,.po-mio,.po-cuerpo{position:relative;left:auto;right:auto;top:auto;bottom:auto}
+  .po-cab{grid-area:1/1/2/3;width:auto;padding:24px 0 0 48px}.po-arte{grid-area:2/1/3/3;height:50vh;min-height:0}
+  .po-mio{grid-area:3/1;width:100%;padding:24px 24px 72px 48px;overflow:visible}.po-cuerpo{grid-area:3/2;width:100%;height:auto;min-height:0;padding:24px 40px 72px 24px}
+  .po-temas{max-height:none}.mi-pie{grid-area:4/1/5/3;position:static;padding:0 0 24px 48px}
+}
 @media (max-width:699px){
-  .po-arte{position:relative;left:auto;width:100%;height:min(100vw,56vh);min-height:260px;padding:4px}
-  .po-cuerpo{width:100%;min-height:0;padding:var(--espacio-4) var(--espacio-4) var(--espacio-6);justify-content:flex-start}
-  .po-nombre .logo-bivoo{height:54px}
-  .portada.con-cuenta .po-arte{height:min(80vw,40vh);min-height:0}
-  .po-cuerpo.po-cuenta{width:100%;height:auto;overflow:visible}
-  #cu{min-height:0}
-  .cu-caja h2{font-size:32px;line-height:38px}
-  .po-elige{margin-top:24px}
+  .portada:not([hidden]){display:flex;flex-direction:column}.portada.sigue:not([hidden]){padding-top:64px}
+  .po-cab,.po-arte,.po-mio,.po-cuerpo,.mi-pie{position:relative;left:auto;right:auto;top:auto;bottom:auto;flex:none}
+  .po-cab{order:1;width:auto;height:64px;box-sizing:border-box;padding:14px 0 0 16px}.po-cab .logo-bivoo{height:40px}.po-tag{display:none}
+  .po-arte{order:2;width:100%;height:min(92vw,46vh);min-height:220px;padding:4px}
+  .mi-tabs{order:3;display:flex;gap:20px;padding:12px 16px 0}
+  .mi-tabs button{position:relative;padding:8px 4px;border:0;border-radius:8px;background:none;color:var(--tinta-suave);font:600 13px/18px var(--font-mapa);letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+  .mi-tabs [aria-pressed=true]{color:var(--tinta)}.mi-tabs [aria-pressed=true]::after{content:"";position:absolute;left:4px;right:4px;bottom:3px;height:2px;border-radius:1px;background:#F9C846}
+  .mi-tabs .con-punto::before{content:"";position:absolute;right:-5px;top:8px;width:6px;height:6px;border-radius:50%;background:#F9C846}
+  .po-cuerpo,.po-mio{order:4;width:100%;height:auto;min-height:0;padding:14px 16px 24px;overflow:visible}
+  .po-cuerpo .po-elige{display:none}.portada[data-tab="mio"] .po-cuerpo,.portada:not([data-tab="mio"]) .po-mio{display:none}
+  .mi-pie{order:5;margin-top:auto;padding:0 16px calc(16px + env(safe-area-inset-bottom,0px))}
   .po-temas{max-height:none}
-  .po-tema{padding:8px 4px}
+  .po-tema{padding:8px 4px}.mi-b{padding:8px 4px}
 }
 .herr .h-btn[data-h="mas"],.herr #h-mas{display:none}
-@media (prefers-reduced-motion:reduce){.opciones,.acerca-caja{animation:none}.app-aviso{transition:none}.po-gira,#cu>*{animation:none}}
+@media (prefers-reduced-motion:reduce){.opciones,.acerca-caja{animation:none}.app-aviso{transition:none}.po-gira{animation:none}}
 /* Herramientas: una capa a toda pantalla encima del mapa, que pone el motor y llena el tema (la carta de núclidos). Arriba,
    la flecha para volver al mapa, el nombre y lo que el tema quiera poner a la derecha; debajo, todo para el tema */
 .herr{position:absolute;inset:0;z-index:9;display:flex;flex-direction:column;background:var(--papel);color:var(--tinta);font-family:var(--font-mapa)}
@@ -1082,7 +1088,6 @@ html.solo-mapa .mapa{height:100%!important;min-height:0!important}
         <button type="button" class="b-tope" id="b-casa" aria-label="Portada: elegir el tema" aria-haspopup="dialog" title="Portada"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></button>
         <button type="button" class="b-tope" id="b-opciones" aria-label="Opciones" aria-haspopup="true" aria-expanded="false" aria-controls="opciones" title="Opciones"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg><span class="b-punto" id="b-punto" hidden></span></button>
         <button type="button" class="b-tope" id="b-buscar" aria-label="Buscar en el mapa" aria-haspopup="dialog" aria-expanded="false" aria-controls="busca" title="Buscar (/)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></button>
-        <button type="button" class="b-tope" id="b-cuenta"></button>
         <span class="barra-sep" aria-hidden="true"></span>
         <nav class="barra-nav" aria-label="Ubicación en el mapa">
           <button type="button" class="atras" id="atras" aria-label="Subir un nivel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg></button>
@@ -1103,7 +1108,6 @@ html.solo-mapa .mapa{height:100%!important;min-height:0!important}
           <p class="op-que">Pégalo aquí en el otro aparato. Se junta con lo que ya haya: no borra nada.</p><input type="text" class="op-campo" id="op-prog-txt" placeholder="Pega aquí el texto" aria-label="El progreso copiado en otro aparato" autocomplete="off" spellcheck="false"><button type="button" class="btn mini" id="op-prog-traer">Traerlo</button>
           <p class="op-que" id="op-prog-aviso" role="status"></p></div>
         <div class="op-hilo" aria-hidden="true"></div>
-        <button type="button" class="op-fila" id="op-entrar" aria-haspopup="dialog"><span class="op-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><span class="op-txt"><span id="op-entrar-t">Entrar</span><span class="op-que" id="op-entrar-q"></span></span></button>
         <button type="button" class="op-fila" id="op-acerca" aria-haspopup="dialog"><span class="op-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></span><span class="op-txt">Acerca de Bivoo<span class="op-nota" id="op-nueva" hidden>Hay una versión nueva</span></span></button>
       </div>
       <div class="busca" id="busca" role="dialog" aria-label="Buscar en el mapa" hidden>
@@ -18119,7 +18123,7 @@ function camAlPaso(n){var l=CM.luego;CM.luego=null;if(hojaN!==n||PUERTA)return;i
   var s=camHoy(n),i=s?camFalta(s):-1;if(i>=0&&s.pasos[i].b===n.id&&s.pasos[i].k!=='leer')camVePaso(n,s.pasos[i].k);}
 function camLee(){var g=null;try{g=JSON.parse(leer('orbita-camino-'+TEMA_ID)||'null');}catch(e){}if(!g||typeof g!=='object')g={};
   g.v=1;g.c=g.c||{};var m=g.c[CM.C.id]=g.c[CM.C.id]||{};['leidas','pasadas','preg'].forEach(function(k){if(!m[k]||typeof m[k]!=='object')m[k]={};});CM.g=g;CM.m=m;CM.lista=!!g.lista;camVa();}
-function camGuarda(){guardar('orbita-camino-'+TEMA_ID,JSON.stringify(CM.g));camVa();}
+function camGuarda(){guardar('orbita-camino-'+TEMA_ID,JSON.stringify(CM.g));camVa();miCamino();}
 // La parada de ahora: la primera sin pasar
 function camVa(){var i=0;while(i<CM.P.length&&CM.m.pasadas[CM.P[i].id])i++;CM.p=i;}
 function camFin(){return CM.p>=CM.P.length;}
@@ -18517,7 +18521,7 @@ function ponerPlegado(r,n,dl,d){
   b.addEventListener('click',function(e){var si=ol.hidden;cambiar(si);if(si&&e.isTrusted)verCaja();});
   fin.addEventListener('click',function(){cambiar(false);verCaja(true);try{b.focus({preventScroll:true});}catch(e){}});
 }
-function mostrarHoja(n,quieta){if(window.ORBITA_AL_ELEGIR)window.ORBITA_AL_ELEGIR(n);
+function mostrarHoja(n,quieta){if(window.ORBITA_AL_ELEGIR)window.ORBITA_AL_ELEGIR(n);miUltima(n);
   // Si esta bola ya tiene una ficha suelta (o arriba), es esa la que vuelve
   var fl=fichaLibre(n);if(fl&&!(IX&&IX.on)){traerFicha(fl);return;}
   var fa=null;aparcadas().forEach(function(q){if(q.n===n&&!q.app)fa=q;});var T=tamDe()||(fa&&fa.tam);
@@ -20413,7 +20417,7 @@ acAct.addEventListener('click',function(){if(acOcupado)return;
   if(APP){acOcupar(true);acDecir('Buscando novedades…');APP.actualizar();}else if(ESCR)actualizarEscritorio();});
 // El punto del engranaje avisa de una versión nueva
 function nuevaVersion(si){hayNueva=!!si;$('b-punto').hidden=!hayNueva;$('op-nueva').hidden=!hayNueva;
-  bOp.setAttribute('aria-label',hayNueva?'Opciones: hay una versión nueva':'Opciones');}
+  bOp.setAttribute('aria-label',hayNueva?'Opciones: hay una versión nueva':'Opciones');if(typeof poAbierta!=='undefined'&&poAbierta)miOtros();}
 
 /* ---- Entrar: la cuenta de profesor, la misma de Exa ----
    Quien enseña entra con su correo y su contraseña de Exa y ve sus grupos. Aquí SOLO SE LEE: a la base se le pide siempre con GET
@@ -20423,21 +20427,21 @@ function nuevaVersion(si){hayNueva=!!si;$('b-punto').hidden=!hayNueva;$('op-nuev
    «Recordarme», solo hasta cerrar. Los nombres de los alumnos no se guardan nunca. Sin cuenta y sin internet el mapa va igual:
    no se pide nada hasta abrir esta ventana */
 var EXA='https://pomkhugqwywpxnwwlnyl.supabase.co',EXA_CLAVE='sb_publishable_h1TzNWhug4MKdsDiIMxS0w___YG_NjP';
-// Va dentro de la portada, que la vuelve a colgar cada vez que se arma (ver armarPortada)
-var CU=hx('div','po-cuerpo po-cuenta cu-caja'),cuDesdeMapa=false,cuAbierta=false,cuPase=null,cuRenueva=null,cuDatos=null,cuVez=0;
-CU.setAttribute('role','region');CU.setAttribute('aria-labelledby','cu-t');CU.tabIndex=-1;
-var cuCaja=CU,cuEl=hx('div',null,CU);cuEl.id='cu';
+// Tu espacio: va dentro de la portada, que lo vuelve a colgar cada vez que se arma (ver armarPortada). cuEl, la cuenta y los grupos;
+// miEl, por dónde ibas y las novedades
+var CU=hx('aside','po-mio'),cuEl=hx('div',null,CU),miEl=hx('div',null,CU),cuPase=null,cuRenueva=null,cuDatos=null,cuVez=0;
+CU.setAttribute('aria-label','Tu espacio');CU.tabIndex=-1;cuEl.id='cu';miEl.id='mi-otros';
 function cuentaLee(){var t=leer('orbita-cuenta');if(!t)try{t=sessionStorage.getItem('orbita-cuenta');}catch(e){}
   try{var o=JSON.parse(t||'null');return o&&typeof o.r==='string'&&typeof o.id==='string'?o:null;}catch(e){return null;}}
 function cuentaPone(o){try{localStorage.removeItem('orbita-cuenta');sessionStorage.removeItem('orbita-cuenta');
   if(o)(o.fijo?localStorage:sessionStorage).setItem('orbita-cuenta',JSON.stringify(o));}catch(e){}
-  if(!o){cuPase=null;cuDatos=null;}cuFila();}
-var CU_ICO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>';
-// Por dónde se entra: arriba a la derecha en la portada, junto a la lupa en el mapa y, donde la barra no tiene sitio (teléfono), en Opciones.
-// Con la cuenta abierta, la inicial en vez de la figura
-function cuFila(){var c=cuentaLee(),t=c?'Mis grupos':'Entrar',q=c?(c.nombre||c.correo||''):'';$('op-entrar-t').textContent=t;$('op-entrar-q').textContent=c?q:'Para profesores de Exa';
-  [$('b-cuenta'),$('po-cuenta')].forEach(function(b){if(!b)return;b.textContent='';if(c)hx('span','cu-ini',b,(q.charAt(0)||'P').toUpperCase());else b.innerHTML=CU_ICO;
-    if(b.id==='po-cuenta')hx('span',null,b,t);else{b.title=t;b.setAttribute('aria-label',t);}});}
+  if(!o){cuPase=null;cuGruposPone(null);}}
+// Los cursos y grupos (sin nombres de alumnos) se guardan con la cuenta y valen una hora: la portada los enseña al momento y no le pregunta a
+// Exa cada vez que se abre
+function cuGruposPone(d){cuDatos=d;try{localStorage.removeItem('orbita-grupos');sessionStorage.removeItem('orbita-grupos');var c=cuentaLee();
+  if(d&&c)(c.fijo?localStorage:sessionStorage).setItem('orbita-grupos',JSON.stringify(d));}catch(e){}}
+function cuGruposLee(){var c=cuentaLee(),d=cuDatos;if(!d)try{d=JSON.parse(leer('orbita-grupos')||sessionStorage.getItem('orbita-grupos')||'null');}catch(e){}
+  return c&&d&&d.id===c.id&&Array.isArray(d.cursos)&&Array.isArray(d.grupos)&&d.n&&Array.isArray(d.con)?(cuDatos=d):null;}
 function exaError(cod,txt){var e=new Error(txt);e.cod=cod;return e;}
 function exaPide(ruta,op){var c=window.AbortController?new AbortController():null,t=c?setTimeout(function(){c.abort();},25000):0;
   op.headers=Object.assign({apikey:EXA_CLAVE},op.headers);op.cache='no-store';if(c)op.signal=c.signal;
@@ -20467,31 +20471,33 @@ function cuFallo(e){return e.cod==='invalid_credentials'?'Correo o contraseña i
 function cuN(n,uno,mas){return n+' '+(n===1?uno:mas);}
 
 /* Las pantallas: una cosa cada vez. cuVez descarta lo que llega tarde, de una pantalla que ya no está */
-function cuPinta(tit,sub,volver){cuVez++;cuEl.textContent='';
-  if(volver){var v=hx('button','cu-volver',cuEl);v.type='button';v.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>';hx('span',null,v,volver.t);v.addEventListener('click',volver.f);}
-  hx('h2','titulo-ficha',cuEl,tit).id='cu-t';if(sub)hx('p','acerca-sub',cuEl,sub);CU.scrollTop=0;if(cuAbierta)PO.scrollTop=0;}
-function cuBoton(par,txt,cls,f){var b=hx('button','btn'+(cls?' '+cls:''),par,txt);b.type='button';if(f)b.addEventListener('click',f);return b;}
-function cuPie(salir){var p=hx('div','acerca-acc cu-pie',cuEl);if(salir)cuBoton(p,'Cerrar sesión','cu-sale',function(){exaSale();cuEntrar();});cuBoton(p,'Cerrar').setAttribute('data-cerrar','');return p;}
-function cuCampo(par,id,txt,tipo,auto){var l=hx('label','cu-et',par,txt);l.htmlFor=id;var i=hx('input','op-campo cu-campo',par);i.id=id;i.type=tipo;i.autocomplete=auto;i.required=true;i.spellcheck=false;i.setAttribute('autocapitalize','none');return i;}
-function cuEntrar(aviso){cuPinta('Entrar','Para profesores, con tu cuenta de Exa. El mapa se usa igual sin entrar.');
-  var f=hx('form','cu-form',cuEl);f.noValidate=true;var co=cuCampo(f,'cu-correo','Correo','email','username'),cl=cuCampo(f,'cu-clave','Contraseña','password','current-password');
+function miBoton(par,t,sub,f){var b=hx(f?'button':'div','mi-b',par,t);if(sub)hx('small',null,b,sub);if(f){b.type='button';b.addEventListener('click',f);}return b;}
+function miChico(par,t,f){var b=hx('button','mi-s',par,t);b.type='button';b.addEventListener('click',f);return b;}
+function cuPinta(volver){cuVez++;cuEl.textContent='';CU.scrollTop=0;miOtros();miEl.hidden=!!volver||!miEl.firstChild;
+  if(volver){var v=hx('button','mi-s cu-volver',cuEl);v.type='button';v.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>';hx('span',null,v,'Mis grupos');v.addEventListener('click',function(){cuVer(true);});v.focus({preventScroll:true});}}
+function cuCampo(par,id,txt,tipo,auto){var l=hx('label','cu-et',par,txt);l.htmlFor=id;var i=hx('input','cu-campo',par);i.id=id;i.type=tipo;i.autocomplete=auto;i.required=true;i.spellcheck=false;i.setAttribute('autocapitalize','none');return i;}
+function cuEntrar(aviso){cuPinta();hx('h3','po-elige',cuEl,'Entrar');hx('p','mi-t',cuEl,'Para profesores, con tu cuenta de Exa.');
+  var f=hx('form','cu-form',cuEl);f.noValidate=true;f.style.marginTop='10px';var co=cuCampo(f,'cu-correo','Correo','email','username'),cl=cuCampo(f,'cu-clave','Contraseña','password','current-password');
+  // El ojito: enseña lo escrito mientras está abierto
+  var cv=hx('div','cu-clave-c'),oj=hx('button','cu-ojo',cv);f.insertBefore(cv,cl);cv.insertBefore(cl,oj);oj.type='button';
+  function ojo(si){cl.type=si?'text':'password';oj.setAttribute('aria-pressed',si?'true':'false');oj.title=si?'Ocultar la contraseña':'Ver la contraseña';oj.setAttribute('aria-label',oj.title);
+    oj.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>'+(si?'':'<path d="m4 4 16 16"/>')+'</svg>';}
+  ojo(false);oj.addEventListener('pointerdown',function(e){e.preventDefault();});oj.addEventListener('click',function(){ojo(cl.type==='password');});
   var r=hx('label','cu-rec',f),ck=hx('input',null,r);ck.type='checkbox';ck.checked=true;hx('span',null,r,'Recordarme en este aparato');
-  var es=hx('p','acerca-estado',f,aviso||'');es.setAttribute('role','status');
-  var p=hx('div','acerca-acc',f);var b=cuBoton(p,'Entrar','primario');b.type='submit';cuBoton(p,'Cerrar').setAttribute('data-cerrar','');
-  var o=hx('a','acerca-gh',f,'¿Olvidaste la contraseña? Cámbiala en Exa');o.href='https://exa.estudiogarabatos.com/acceso';o.target='_blank';o.rel='noopener';
+  var es=hx('p','mi-t',f,aviso||'');es.setAttribute('role','status');if(aviso)es.classList.add('es-error');
+  var b=hx('button','mi-b',f,'Entrar');b.type='submit';
+  var o=hx('a',null,f,'¿Olvidaste la contraseña?');o.href='https://exa.estudiogarabatos.com/acceso';o.target='_blank';o.rel='noopener';
   f.addEventListener('submit',function(e){e.preventDefault();if(b.disabled)return;es.classList.add('es-error');
     if(!co.value.trim()||co.validity.typeMismatch){es.textContent='Escribe tu correo.';co.focus();return;}if(!cl.value){es.textContent='Escribe tu contraseña.';cl.focus();return;}
-    var vez=cuVez;b.disabled=true;b.textContent='Entrando…';es.textContent='';
-    exaEntra(co.value.trim(),cl.value,ck.checked).then(function(){cl.value='';if(cuVez===vez&&cuAbierta)cuAulas();},
-      function(x){if(cuVez!==vez)return;b.disabled=false;b.textContent='Entrar';es.textContent=cuFallo(x);cl.focus();cl.select();});});
-  if(cuAbierta&&!movil())co.focus({preventScroll:true});}
-// Mientras llega y si no llega
-function cuTrae(pide,pinta,otra){var vez=cuVez,es=hx('p','acerca-estado',cuEl,'Buscando en Exa…');es.setAttribute('role','status');cuPie(true);if(cuAbierta)cuCaja.focus({preventScroll:true});
-  pide().then(function(d){if(cuVez===vez)pinta(d);},function(e){if(cuVez!==vez)return;if(e.cod==='fuera'){cuEntrar(cuFallo(e));return;}
-    es.textContent=cuFallo(e);es.classList.add('es-error');var p=cuEl.querySelector('.cu-pie');cuBoton(p,'Reintentar','primario',otra).focus();});}
-function cuFilaDe(par,tit,sub,num,f){var b=hx(f?'button':'div','cu-fila',par);if(f){b.type='button';b.addEventListener('click',f);}
-  var t=hx('span','op-txt',b,tit);if(sub)hx('span','op-que',t,sub);if(num!=null)hx('span','op-cuenta',b,num);
-  if(f)b.insertAdjacentHTML('beforeend','<svg class="cu-va" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>');return b;}
+    var vez=cuVez;ojo(false);b.disabled=true;b.textContent='Entrando…';es.textContent='';
+    exaEntra(co.value.trim(),cl.value,ck.checked).then(function(){cl.value='';cuOtra=false;if(poAbierta){cuVer();CU.focus({preventScroll:true});}},
+      function(x){if(cuVez!==vez)return;b.disabled=false;b.textContent='Entrar';es.textContent=cuFallo(x);cl.focus();cl.select();});});}
+// Si no llega: se dice y se puede volver a intentar
+// Sesión cerrada: si aun así hay una cuenta guardada (cambió mientras se buscaba), se prueba una vez con ella; si no, se borra. Nunca a la vez
+// tu nombre y el formulario
+var cuOtra=false;
+function cuFuera(e){if(cuentaLee()&&!cuOtra){cuOtra=true;cuVer();return;}cuOtra=false;cuentaPone(null);cuEntrar(cuFallo(e));}
+function cuNoLlega(es,e,otra){if(e.cod==='fuera'){cuFuera(e);return;}es.textContent=cuFallo(e);es.classList.add('es-error');miChico(es.parentNode,'Reintentar',otra);}
 // Los profesores vinculados a quien entra: los de su equipo y los que comparten un examen con él. Nunca todos los de la plataforma:
 // la base ya solo da esos nombres (RLS), y aquí además se exige el vínculo, que es lo que se escribe debajo
 function cuVinculados(yo,P,C,E,X,Q){var N={},V={};P.forEach(function(p){N[p.id]=p.nombre;});
@@ -20501,38 +20507,60 @@ function cuVinculados(yo,P,C,E,X,Q){var N={},V={};P.forEach(function(p){N[p.id]=
   Q.forEach(function(q){var a='Comparten «'+q.titulo+'»',L=X.filter(function(x){return x.examen_id===q.id;});
     if(q.profesor_id===yo)L.forEach(function(x){pon(x.profesor_id,a,x.email);});else if(L.some(function(x){return x.profesor_id===yo;}))pon(q.profesor_id,a);});
   return Object.keys(V).map(function(k){return V[k];}).sort(function(a,b){return a.nombre.localeCompare(b.nombre,'es');});}
-function cuDeQuien(){var c=cuentaLee();return c?(c.nombre||c.correo):'';}
-function cuAulas(){if(cuDatos){cuVerAulas();return;}cuPinta('Mis grupos',cuDeQuien());
-  cuTrae(function(){var id=cuentaLee();if(!id)return Promise.reject(exaError('fuera',''));id=id.id;
-    return Promise.all([exaTodo('profesores?select=id,nombre&order=nombre,id'),
-      exaTodo('cursos?select=id,profesor_id,nombre,asignatura:asignaturas(nombre,carrera:carreras(nombre))&order=creado_en.desc,id'),
-      exaTodo('grupos?select=id,curso_id,nombre&order=nombre,id'),exaTodo('estudiantes?select=grupo_id&activo=eq.true&order=id'),
-      exaTodo('curso_equipo?select=curso_id,profesor_id,email,activo&order=curso_id,profesor_id'),exaTodo('examen_colaboradores?select=examen_id,profesor_id,email&order=examen_id,profesor_id'),exaTodo('examenes?select=id,profesor_id,titulo&order=id')]).then(function(r){
-        var c=cuentaLee();if(!c||c.id!==id)throw exaError('fuera','');var yo=r[0].filter(function(p){return p.id===id;})[0];c.nombre=yo&&yo.nombre||'';cuentaPone(c);
-        var n={};r[3].forEach(function(e){n[e.grupo_id]=(n[e.grupo_id]||0)+1;});return cuDatos={id:id,cursos:r[1],grupos:r[2],n:n,con:cuVinculados(id,r[0],r[1],r[4],r[5],r[6])};});},
-    cuVerAulas,function(){cuAulas();});}
-function cuVerAulas(){var D=cuDatos;cuPinta('Mis grupos',cuDeQuien());var L=hx('div','cu-lista',cuEl);
-  D.cursos.forEach(function(c){var a=c.asignatura||{},G=D.grupos.filter(function(g){return g.curso_id===c.id;});
-    hx('h3','cu-curso',L,a.nombre||c.nombre);hx('p','op-que cu-sub',L,[a.carrera&&a.carrera.nombre,c.nombre,c.profesor_id!==D.id?'eres del equipo':''].filter(Boolean).join(' · '));
-    G.forEach(function(g){cuFilaDe(L,g.nombre,null,cuN(D.n[g.id]||0,'alumno','alumnos'),function(){cuGrupo(g,a.nombre||c.nombre);});});
-    if(!G.length)hx('p','op-que cu-sub',L,'Todavía no tiene grupos.');});
-  if(!D.cursos.length)hx('p','cu-nada',L,'Todavía no tienes cursos. Se crean en Exa.');
-  if(D.con.length){hx('h3','cu-curso',L,'Profesores contigo');D.con.forEach(function(p){cuFilaDe(L,p.nombre||'Sin nombre',p.por.join(' · '));});}
-  hx('p','op-que cu-solo',cuEl,'Aquí solo se ve. Los cambios se hacen en Exa.');cuPie(true);if(cuAbierta)cuCaja.focus({preventScroll:true});}
-function cuGrupo(g,asig){var pinta=function(){cuPinta(g.nombre,asig,{t:'Mis grupos',f:cuVerAulas});};pinta();
-  cuTrae(function(){return exaTodo('estudiantes?select=id,nombre,numero&activo=eq.true&grupo_id=eq.'+encodeURIComponent(g.id)+'&order=numero.asc.nullslast,nombre,id');},function(E){pinta();
-    var L=hx('ul','cu-lista cu-nombres',cuEl);E.forEach(function(e){var li=hx('li',null,L);hx('span','op-cuenta',li,e.numero!=null?e.numero:'');hx('span',null,li,e.nombre);});
-    if(!E.length)hx('p','cu-nada',cuEl,'Este grupo no tiene alumnos.');cuPie(true);if(cuAbierta)cuCaja.focus({preventScroll:true});},function(){cuGrupo(g,asig);});}
-// Desde el mapa, primero se abre la portada, con el viaje de siempre, y al cerrar se vuelve a donde se estaba
-function abrirCuenta(){if(cuAbierta||VM)return;cuAbierta=true;cuDatos=null;cuDesdeMapa=!poAbierta;if(cuDesdeMapa)abrirPortada();else{PO.classList.remove('entra');PO.classList.add('con-cuenta');}
-  if(cuentaLee())cuAulas();else cuEntrar();}
-// Al cerrar se borra de la pantalla lo que hubiera (nombres, contraseña a medias)
-function cerrarCuenta(){if(!cuAbierta||VM)return;cuAbierta=false;cuVez++;cuDatos=null;var vez=cuVez,limpia=function(){if(cuVez===vez)cuEl.textContent='';};
-  if(cuDesdeMapa){cerrarPortada();setTimeout(limpia,240);}else{limpia();PO.classList.remove('con-cuenta');PO.scrollTop=0;try{$('po-cuenta').focus();}catch(e){}}}
-CU.addEventListener('click',function(e){if(e.target.closest('[data-cerrar]'))cerrarCuenta();});
-$('b-cuenta').addEventListener('click',abrirCuenta);
-$('op-entrar').addEventListener('click',function(){cerrarOpciones(false);abrirCuenta();});
-cuFila();
+function cuPide(){var id=cuentaLee();if(!id)return Promise.reject(exaError('fuera',''));id=id.id;
+  return Promise.all([exaTodo('profesores?select=id,nombre&order=nombre,id'),
+    exaTodo('cursos?select=id,profesor_id,nombre,asignatura:asignaturas(nombre,carrera:carreras(nombre))&order=creado_en.desc,id'),
+    exaTodo('grupos?select=id,curso_id,nombre&order=nombre,id'),exaTodo('estudiantes?select=grupo_id&activo=eq.true&order=id'),
+    exaTodo('curso_equipo?select=curso_id,profesor_id,email,activo&order=curso_id,profesor_id'),exaTodo('examen_colaboradores?select=examen_id,profesor_id,email&order=examen_id,profesor_id'),exaTodo('examenes?select=id,profesor_id,titulo&order=id')]).then(function(r){
+      var c=cuentaLee();if(!c||c.id!==id)throw exaError('fuera','');var yo=r[0].filter(function(p){return p.id===id;})[0];c.nombre=yo&&yo.nombre||'';cuentaPone(c);
+      var n={};r[3].forEach(function(e){n[e.grupo_id]=(n[e.grupo_id]||0)+1;});
+      var d={id:id,t:Date.now(),cursos:r[1],grupos:r[2],n:n,con:cuVinculados(id,r[0],r[1],r[4],r[5],r[6])};cuGruposPone(d);cuOtra=false;return d;});}
+// La cuenta y sus grupos. quieta: al volver de un grupo, sin preguntar otra vez
+function cuVer(quieta){var c=cuentaLee();if(!c){cuEntrar();return;}var D=cuGruposLee();cuPinta();var vez=cuVez;
+  hx('h3','po-elige',cuEl,'Mis grupos');
+  if(D){D.cursos.forEach(function(k){var a=k.asignatura||{},t=a.nombre||k.nombre,G=D.grupos.filter(function(g){return g.curso_id===k.id;}),eq=k.profesor_id!==D.id?' · eres del equipo':'';
+      G.forEach(function(g){miBoton(cuEl,t,g.nombre+' · '+cuN(D.n[g.id]||0,'alumno','alumnos')+eq,function(){cuGrupo(g,t);});});
+      if(!G.length)miBoton(cuEl,t,'Todavía no tiene grupos'+eq);});
+    if(!D.cursos.length)hx('p','mi-t',cuEl,'Todavía no tienes cursos. Se crean en Exa.');
+    if(D.con.length)miChico(cuEl,cuN(D.con.length,'profesor contigo','profesores contigo'),function(){cuPinta(true);hx('h3','po-elige',cuEl,'Profesores contigo');D.con.forEach(function(p){miBoton(cuEl,p.nombre||'Sin nombre',p.por.join(' · '));});});
+    if(quieta||Math.abs(Date.now()-D.t)<36e5)return;
+    cuPide().then(function(){if(cuVez===vez&&poAbierta)cuVer(true);},function(e){if(cuVez===vez&&e.cod==='fuera')cuFuera(e);});return;}
+  var es=hx('p','mi-t',cuEl,'Buscando en Exa…');es.setAttribute('role','status');
+  cuPide().then(function(){if(cuVez===vez)cuVer(true);},function(e){if(cuVez===vez)cuNoLlega(es,e,function(){cuVer();});});}
+function cuGrupo(g,asig){cuPinta(true);var vez=cuVez;miBoton(cuEl,asig,g.nombre);
+  var es=hx('p','mi-t',cuEl,'Buscando en Exa…');es.setAttribute('role','status');
+  exaTodo('estudiantes?select=id,nombre,numero&activo=eq.true&grupo_id=eq.'+encodeURIComponent(g.id)+'&order=numero.asc.nullslast,nombre,id').then(function(E){if(cuVez!==vez)return;
+    es.textContent=E.length?'':'Este grupo no tiene alumnos.';var L=hx('ul','cu-nombres',cuEl);
+    E.forEach(function(e){var li=hx('li',null,L);hx('span',null,li,e.numero!=null?e.numero:'');hx('span',null,li,e.nombre);});
+    hx('p','mi-t',cuEl,'Aquí solo se ve. Los cambios se hacen en Exa.').style.marginTop='12px';},function(e){if(cuVez===vez)cuNoLlega(es,e,function(){cuGrupo(g,asig);});});}
+// Al cerrar la portada se borra de la pantalla lo que hubiera (nombres, contraseña a medias)
+function cuLimpia(){cuVez++;cuEl.textContent='';}
+function cuAtras(){var v=poAbierta&&cuEl.querySelector('.cu-volver');if(v)v.click();return !!v;}
+
+/* ---- Por dónde ibas y las novedades ----
+   orbita-ultima: la última ficha abierta, de cualquier materia. orbita-sigue: la parada que toca en el último camino en el que se avanzó.
+   Se guardan en el aparato, como todo el progreso */
+function miLee(k){try{var o=JSON.parse(leer(k)||'null');return o&&TEMAS[o.a]&&TEMAS[o.a].listo&&typeof o.b==='string'&&typeof o.n==='string'?o:null;}catch(e){return null;}}
+function miUltima(n){if(n&&n!==RAIZ&&n.nombre&&NODOS[n.id]===n)guardar('orbita-ultima',JSON.stringify({a:TEMA_ID,b:n.id,n:n.nombre}));}
+function miCamino(){if(!camAlumno())return;var o=miLee('orbita-sigue');
+  if(!camOn()||camFin()||!Object.keys(CM.m.leidas).length){if(o&&o.a===TEMA_ID)try{localStorage.removeItem('orbita-sigue');}catch(e){}return;}
+  var n=camSig(),s=CM.P[CM.p],b=n?n.id:s.bolas[s.bolas.length-1];if(b)guardar('orbita-sigue',JSON.stringify({a:TEMA_ID,b:b,n:n?'Te toca: '+n.nombre:'Te tocan las preguntas'}));}
+function miVa(o){if(VM)return;guardar('orbita-ir',JSON.stringify({t:Date.now(),a:o.a,b:o.b}));if(o.a===TEMA_ID){cerrarPortada();abrirPedida();}else viajarPortada(o.a);}
+// Con la cuenta abierta, tu nombre y esto van antes que los grupos, que pueden ser muchos; sin ella, primero la entrada
+function miOtros(){miEl.textContent='';var u=miLee('orbita-ultima'),s=miLee('orbita-sigue'),c=cuentaLee(),x=$('mi-salir');CU.classList.toggle('con-cuenta',!!c);if(x)x.hidden=!c;
+  if(c)miBoton(miEl,c.nombre||c.correo||'Profesor').classList.add('mi-yo');
+  if(u&&s&&u.a===s.a&&u.b===s.b)u=null;
+  if(hayNueva||s)hx('h3','po-elige',miEl,'Novedades');
+  if(hayNueva)miBoton(miEl,'Hay una versión nueva','Toca para actualizar',function(){abrirAcerca();});
+  if(s)miBoton(miEl,'Tu camino en '+TEMAS[s.a].nombre,s.n,function(){miVa(s);});
+  if(u){hx('h3','po-elige',miEl,'Sigue donde lo dejaste');miBoton(miEl,u.n,TEMAS[u.a].nombre,function(){miVa(u);});}
+  miEl.hidden=!miEl.firstChild||!!cuEl.querySelector('.cu-volver');miTabs();miBorde();}
+// Si no cabe todo, se desplaza, y lo de arriba y lo de abajo se desvanece en vez de quedar cortado
+function miBorde(){var r=CU.scrollHeight-CU.clientHeight;CU.style.setProperty('--po-a',Math.min(30,Math.max(0,CU.scrollTop))+'px');CU.style.setProperty('--po-b',Math.min(30,Math.max(0,r-CU.scrollTop))+'px');}
+CU.addEventListener('scroll',miBorde);if(window.ResizeObserver){var miRO=new ResizeObserver(miBorde);miRO.observe(CU);miRO.observe(cuEl);miRO.observe(miEl);}
+// En el teléfono no caben los dos lados: se elige con dos palabras bajo el Yo. El punto, si hay algo nuevo
+function miTabs(){var T=PO.querySelectorAll('.mi-tabs button');if(!T.length)return;var m=PO.getAttribute('data-tab')==='mio';
+  T[1].textContent=cuentaLee()||miEl.firstChild?'Mi espacio':'Entrar';T[1].classList.toggle('con-punto',hayNueva);T[0].setAttribute('aria-pressed',m?'false':'true');T[1].setAttribute('aria-pressed',m?'true':'false');}
 
 /* ---- Lo que pide la app de Android ---- */
 var avisoEl=null,tAviso=0;
@@ -20550,11 +20578,10 @@ window.orbitaNueva=function(si){nuevaVersion(si);};
 // Atrás: cierra lo que esté abierto o sube un nivel; en Lo social completo, 'salir' deja la app
 window.orbitaAtras=function(){
   if(acAbierta){cerrarAcerca();return 'ok';}
-  if(cuAbierta){var cv=cuEl.querySelector('.cu-volver');if(cv)cv.click();else cerrarCuenta();return 'ok';}
   if(heAbierta){atrasHerramienta();return 'ok';}
   if(opAbierto){cerrarOpciones(false);return 'ok';}
   if(mbAbierto){cerrarMenu(false);return 'ok';}
-  if(poAbierta){cerrarPortada();return 'ok';}
+  if(poAbierta){if(!cuAtras())cerrarPortada();return 'ok';}
   if(insp.classList.contains('ver')){cerrarInsp();return 'ok';}
   if(acomodando){ponerAcomodo(false);return 'ok';}
   if(hojaVisible){cerrarHoja();return 'ok';}
@@ -20877,7 +20904,7 @@ bres.addEventListener('pointermove',function(e){var o=e.target.closest('.busca-o
 document.addEventListener('pointerdown',function(e){if(buAbierta&&!BQ.contains(e.target)&&!bBus.contains(e.target))cerrarBusca(false);},true);
 BQ.addEventListener('focusout',function(e){var r=e.relatedTarget;if(buAbierta&&r&&!BQ.contains(r)&&r!==bBus)cerrarBusca(false);});
 document.addEventListener('keydown',function(e){
-  if(poAbierta||acAbierta||cuAbierta||buAbierta||heAbierta)return;var tg=e.target.tagName;if(tg==='INPUT'||tg==='TEXTAREA'||tg==='SELECT'||e.target.isContentEditable)return;
+  if(poAbierta||acAbierta||buAbierta||heAbierta)return;var tg=e.target.tagName;if(tg==='INPUT'||tg==='TEXTAREA'||tg==='SELECT'||e.target.isContentEditable)return;
   if((e.key==='/'&&!e.ctrlKey&&!e.metaKey&&!e.altKey)||((e.ctrlKey||e.metaKey)&&!e.altKey&&(e.key==='k'||e.key==='K'))){e.preventDefault();abrirBusca();}
 });
 
@@ -20897,15 +20924,17 @@ function artePortada(ids){
   function p(a,r){a*=Math.PI/180;return [380+r*Math.cos(a),380+r*Math.sin(a)];}
   function bola(a,d,r,col){var q=p(a,d);return '<circle cx="'+f(q[0])+'" cy="'+f(q[1])+'" r="'+f(r)+'" fill="'+col+'" class="po-borde"/>'+(r>30?'<circle cx="'+f(q[0])+'" cy="'+f(q[1])+'" r="'+f(r-4)+'" class="po-filo"/>':'');}
   function arco(r,a,b){var q=p(a,r),w=p(b,r);return 'M'+f(q[0])+' '+f(q[1])+'A'+r+' '+r+' 0 0 1 '+f(w[0])+' '+f(w[1]);}
+  // Lo que se toca, además de las materias: va es la bola del mapa del Yo a la que lleva; vacío, el mapa entero
+  function puerta(va,t,d){return '<g class="po-mapa" data-va="'+va+'"><title>'+t+'</title>'+d+'</g>';}
   var est='',i,az=c('perspectiva'),rc=R*.27;
   for(i=0;i<20;i++)est+='<path d="'+arco(346,-150+i*6,-143.6+i*6)+'" class="po-estela" stroke="'+az+'" opacity="'+f((i+1)/20)+'"/>';
   var paso=300/Math.max(ids.length,1),rb=Math.min(27,R*Math.sin(Math.min(paso,90)*Math.PI/360)*.84);
   return '<svg viewBox="12 12 736 736" aria-hidden="true"><defs><radialGradient id="po-yo"><stop offset="0" stop-color="'+c('yo-campo-centro')+'"/><stop offset=".55" stop-color="'+c('yo-campo')+'"/><stop offset="1" stop-color="'+c('yo-campo-orilla')+'"/></radialGradient></defs>'+
-    '<circle cx="380" cy="380" r="346" class="po-hilo"/><circle cx="380" cy="380" r="284" class="po-eje"/>'+
+    puerta('','Ir al mapa','<circle cx="380" cy="380" r="366" fill="transparent"/><circle cx="380" cy="380" r="346" class="po-hilo"/><circle cx="380" cy="380" r="284" class="po-eje"/>'+
     '<g class="po-gira">'+est+bola(-30,346,21,az)+bola(155,346,17,az)+'</g>'+bola(205,284,19,az)+bola(335,284,19,az)+
-    '<circle cx="380" cy="380" r="'+R+'" fill="url(#po-yo)" stroke="'+c('yo-borde')+'"/>'+
-    bola(-90,R*.5,R*.29,c('conocimiento'))+bola(180,R*.5,R*.29,c('estetica'))+bola(0,R*.5,R*.29,c('etica'))+bola(90,R*.5,R*.29,c('metafisica'))+bola(152,R,R*.145,c('economia'))+
-    bola(0,0,rc,c('consciente'))+'<text class="po-letra" fill="var(--tinta)" font-size="25"><tspan x="380" y="374">¿Quién</tspan><tspan x="380" y="403">soy?</tspan></text>'+
+    '<circle cx="380" cy="380" r="'+R+'" fill="url(#po-yo)" stroke="'+c('yo-borde')+'"/>')+
+    puerta('conocimiento','Conocimiento',bola(-90,R*.5,R*.29,c('conocimiento')))+puerta('estetica','Estética',bola(180,R*.5,R*.29,c('estetica')))+puerta('etica','Ética',bola(0,R*.5,R*.29,c('etica')))+puerta('metafisica','Metafísica',bola(90,R*.5,R*.29,c('metafisica')))+puerta('economia','Lo económico',bola(152,R,R*.145,c('economia')))+
+    puerta('quien-soy','¿Quién soy?',bola(0,0,rc,c('consciente'))+'<text class="po-letra" fill="var(--tinta)" font-size="25"><tspan x="380" y="374">¿Quién</tspan><tspan x="380" y="403">soy?</tspan></text>')+
     ids.map(function(id,k){var T=TEMAS[id],q=p(165+(k+.5)*paso,R),s=T.icono&&icono(T.icono,f(rb*1.1)),d;
       if(s){s.setAttribute('x',f(q[0]-rb*.55));s.setAttribute('y',f(q[1]-rb*.55));d=s.outerHTML;}
       else d='<text x="'+f(q[0])+'" y="'+f(q[1]+rb*.36)+'" class="po-letra" fill="currentColor" font-size="'+f(rb*1.05)+'">'+esc1(T.simbolo||String(T.nombre||id).charAt(0))+'</text>';
@@ -20915,11 +20944,12 @@ function esc1(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').rep
 function armarPortada(){
   var ids=Object.keys(TEMAS).sort(function(a,b){return (b==='yo'?1:0)-(a==='yo'?1:0)||(TEMAS[b].listo?1:0)-(TEMAS[a].listo?1:0)||String(TEMAS[a].nombre).localeCompare(String(TEMAS[b].nombre),'es');});
   PO.innerHTML='<div class="po-arte">'+artePortada(ids.filter(function(id){return id!=='yo';}))+'</div>'+
-    '<div class="po-cuerpo"><h2 class="po-nombre" id="po-t">'+LOGO_BIVOO+'</h2>'+
-    '<p class="po-tag">Mapas para explorar un tema por dentro: entrar es acercarse.</p>'+
-    '<h3 class="po-elige" id="po-elige">Elige un tema</h3><div class="po-lista"><ul class="po-temas" aria-labelledby="po-elige"></ul><svg class="po-riel" aria-hidden="true"></svg></div></div>'+
-    '<button type="button" class="po-volver" id="po-volver"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg><span>Volver al mapa</span></button><button type="button" class="cu-ir" id="po-cuenta"></button>';
-  PO.appendChild(CU);cuFila();
+    '<div class="po-cab"><h2 class="po-nombre" id="po-t">'+LOGO_BIVOO+'</h2>'+
+    '<p class="po-tag">Mapas para explorar un tema por dentro: entrar es acercarse.</p></div>'+
+    '<div class="mi-tabs" role="group" aria-label="Qué ver"><button type="button" data-tab="">Materias</button><button type="button" data-tab="mio"></button></div>'+
+    '<div class="po-cuerpo"><h3 class="po-elige" id="po-elige">Elige un tema</h3><div class="po-lista"><ul class="po-temas" aria-labelledby="po-elige"></ul><svg class="po-riel" aria-hidden="true"></svg></div></div>'+
+    '<button type="button" class="po-volver" id="po-volver"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg><span>Volver al mapa</span></button><div class="mi-pie"><button type="button" class="mi-s" id="mi-modo"></button><button type="button" class="mi-s" id="mi-acerca">Acerca de</button><button type="button" class="mi-s" id="mi-salir" hidden>Cerrar sesión</button></div>';
+  PO.insertBefore(CU,PO.querySelector('.mi-tabs'));$('mi-modo').textContent=tema==='dark'?'Ver de día':'Ver de noche';cuVer();
   var ul=PO.querySelector('.po-temas');
   ids.forEach(function(id){var T=TEMAS[id],li=hx('li',null,ul),b=hx('button','po-tema',li);b.type='button';b.setAttribute('data-tema',id);
     hx('span','po-tema-n',b,T.nombre||id);
@@ -20953,7 +20983,7 @@ function yoEn(Y,q){var z=q.r/Y.r;moverYo(Y,{z:z,x:q.x-Y.x*z,y:q.y-Y.y*z});}
 // ya: sin viaje (al empezar, o al llegar de otro mapa)
 function abrirPortada(ya){if(poAbierta||VM)return;ya=ya===true;cerrarOpciones(false);cerrarBusca(false);
   var viaja=!ya&&!reducir&&C3&&!(IX&&IX.on)&&!heAbierta;if(viaja)empezarViaje();
-  poAbierta=true;armarPortada();POC.innerHTML=$('fondo').innerHTML;PO.className='portada'+(reducir?'':' entra')+(cuAbierta?' con-cuenta':'');PO.hidden=false;PO.scrollTop=0;barraPortada();
+  poAbierta=true;armarPortada();POC.innerHTML=$('fondo').innerHTML;PO.className='portada'+(reducir?'':' entra');PO.hidden=false;PO.scrollTop=0;barraPortada();
   [].forEach.call(PO.querySelectorAll('.po-tema'),function(b,i){b.style.setProperty('--d',(.52+.05*Math.min(i,8))+'s');});
   var c=PO.querySelector('.po-tema[aria-current]')||PO.querySelector('.po-tema');if(c)c.focus({preventScroll:true});
   var C=viaja?campoAhora():null;POC.hidden=!!C;if(!C){if(viaja)acabarViaje();return;}
@@ -20962,7 +20992,7 @@ function abrirPortada(ya){if(poAbierta||VM)return;ya=ya===true;cerrarOpciones(fa
     lienzo.style.opacity=(1-tramo(t,.12,.6)).toFixed(3);Y.a.style.opacity=tramo(t,.2,.7).toFixed(3);},function(){
     Y.a.style.transform=Y.a.style.opacity='';PO.classList.remove('viaja');POC.hidden=false;acabarViaje();});}
 function cerrarPortada(){if(!poAbierta||VM)return;poAbierta=false;
-  var fin=function(){PO.hidden=true;POC.hidden=true;PO.className='portada';VM=VM||{};acabarViaje();try{$('b-casa').focus();}catch(e){}};
+  var fin=function(){PO.hidden=true;cuLimpia();POC.hidden=true;PO.className='portada';VM=VM||{};acabarViaje();try{$('b-casa').focus();}catch(e){}};
   if(reducir||!C3||IX&&IX.on||heAbierta){fin();return;}
   empezarViaje();var B=C3,C=campoAhora();if(!C){fin();return;}
   var Y=yoPortada();PO.classList.remove('entra');PO.classList.add('viaja','sale');solEn(Y,DT);lienzo.style.opacity='0';POC.hidden=true;
@@ -20981,7 +21011,11 @@ function elegirTemaPortada(id){if(id===TEMA_ID){cerrarPortada();return;}guardar(
   if(window.ORBITA_REARMAR&&ORBITA_REARMAR.rearmar())return;
   if(APP&&typeof APP.recargar==='function'){APP.recargar();return;}location.reload();}
 PO.addEventListener('click',function(e){if(e.target.closest('#po-volver')){cerrarPortada();return;}
-  if(e.target.closest('#po-cuenta')){abrirCuenta();return;}
+  if(e.target.closest('#mi-salir')){exaSale();cuEntrar();return;}
+  if(e.target.closest('#mi-acerca')){abrirAcerca();return;}
+  if(e.target.closest('#mi-modo')){ponerTema(tema==='dark'?'light':'dark');PO.classList.remove('entra');armarPortada();barraPortada();POC.innerHTML=$('fondo').innerHTML;$('mi-modo').focus();return;}
+  var tb=e.target.closest('.mi-tabs button');if(tb){PO.classList.remove('entra');PO.setAttribute('data-tab',tb.getAttribute('data-tab'));miTabs();return;}
+  var pm=e.target.closest('.po-mapa');if(pm){var va=pm.getAttribute('data-va');if(!TEMAS.yo||!TEMAS.yo.listo)cerrarPortada();else if(va)miVa({a:'yo',b:va});else viajarPortada('yo');return;}
   // Tocar su bola en el Yo entra igual que tocar su nombre
   var b=e.target.closest('.po-tema,.po-bola'),id=b&&b.getAttribute('data-tema');if(id&&TEMAS[id].listo)viajarPortada(id);});
 // Al pasar por un nombre se enciende su bola, y al revés: así se sabe qué es cada ícono
@@ -21197,12 +21231,11 @@ function cerrarFichaEncima(f){var v=f.vuelta;cerrarFicha(f);try{if(v&&document.c
 // Las teclas, con algo abierto encima: Esc lo cierra y Tab no sale de ello; nada llega al mapa
 window.addEventListener('keydown',function(e){
   if(acAbierta){if(e.key==='Escape'){e.preventDefault();cerrarAcerca();}else if(e.key==='Tab')encerrar(acCaja,e);e.stopImmediatePropagation();return;}
-  if(cuAbierta){if(e.key==='Escape'){e.preventDefault();cerrarCuenta();}else if(e.key==='Tab')encerrar(cuCaja,e,'button:not(:disabled),a[href],input');e.stopImmediatePropagation();return;}
   // Con una herramienta abierta, el resto de teclas llegan a ella (el mapa no las oye: ver su keydown)
   if(heAbierta){if(e.key==='Escape'){e.preventDefault();atrasHerramienta();e.stopImmediatePropagation();}
     else if(e.key==='Tab')encerrar(HEC,e,'button:not(:disabled),a[href],input,select,[tabindex="0"]');return;}
   var ve=e.key==='Escape'&&!mbAbierto&&!buAbierta&&!poAbierta&&e.target.closest&&e.target.closest('.ventana');if(ve){e.preventDefault();atrasVentana(ve._f);e.stopImmediatePropagation();return;}
-  if(poAbierta){if(e.key==='Escape'){e.preventDefault();cerrarPortada();}else if(e.key==='Tab')encerrar(PO,e);e.stopImmediatePropagation();return;}
+  if(poAbierta){if(e.key==='Escape'){e.preventDefault();if(!cuAtras())cerrarPortada();}else if(e.key==='Tab')encerrar(PO,e,'button:not(:disabled),a[href],input');e.stopImmediatePropagation();return;}
   if(opAbierto&&e.key==='Escape'){e.preventDefault();cerrarOpciones(true);e.stopImmediatePropagation();}
 },true);
 
