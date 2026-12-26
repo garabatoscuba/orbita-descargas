@@ -15729,16 +15729,16 @@ var R_MAX=EXTRAS.reduce(function(m,q){return Math.max(m,EJES[q].r);},Math.max(R_
 function radioRiel(q){return q==='obj'?R_OB:q==='sub'?R_OR:EJES[q].r;}
 function radioPersp(n){return n.radio||R_PE;}
 // La cara de Bivoo, para un círculo de 142.53 de ancho: es el sol del inicio. En reposo es la del logo redondo
-// (app/logos/redondo.svg); lo demás son sus expresiones. Tiene un solo ojo (el logo nuevo, 2026-12-26) y mira siempre al frente. Del ojo: u y l, los párpados de arriba y de abajo (1,
+// (app/logos/redondo.svg); lo demás son sus expresiones. Tiene un solo ojo (el logo nuevo, 2026-12-26) y sigue el cursor (ver bvMira). Del ojo: u y l, los párpados de arriba y de abajo (1,
 // abierto; negativo, pasa del medio), i, su tamaño, y e, lo que se ladea (se nota con el párpado a medias). Ceja: cy sube, cr gira, cc se
 // arquea, cp corre el pico del arco, cw la alarga, ct le afina la cola. Boca: mw ancho, mc sonrisa, mo abierta, mb bostezo (se abre
 // hacia abajo), mx a un lado, mg ladeada
-var BV_CALMA={u:1,l:1,i:1,e:0,cy:0,cr:0,cc:0,cp:0,cw:1,ct:0,mw:1,mc:0,mo:0,mb:0,mx:0,mg:0};
+var BV_CALMA={u:1,l:1,i:1,e:0,ox:0,oy:0,cy:0,cr:0,cc:0,cp:0,cw:1,ct:0,mw:1,mc:0,mo:0,mb:0,mx:0,mg:0};
 /* El ojo son dos trazos: el párpado de arriba y el de abajo, siempre finos, como en el logo. Abierto cierra el redondel. Al bajar el de
    arriba, el de abajo se recoge del todo antes de que se toquen: así nunca se ven dos líneas juntas ni un corte, solo la rayita */
-function bvOjo(u,l,i,e){var f=function(v){return v.toFixed(3);},X=71.27,R=21.31*i,K=.55228,a=e*Math.PI/180,C=Math.cos(a),S=Math.sin(a),
+function bvOjo(u,l,i,e,ox,oy){var f=function(v){return v.toFixed(3);},X=71.27+ox,Y=71.7+oy,R=21.31*i,K=.55228,a=e*Math.PI/180,C=Math.cos(a),S=Math.sin(a),
     t=suave(c01((u+l-.66)/.34));if(t<.1)t=0;var W=R,rx=W-5.8*t,g=4.2+.9*t;
-  function c(x,y){return f(X+x*C-y*S)+' '+f(71.7+x*S+y*C);}
+  function c(x,y){return f(X+x*C-y*S)+' '+f(Y+x*S+y*C);}
   // Media elipse de un lado a otro (d: 1, de izquierda a derecha), con la punta a la altura h
   function media(w,h,d){return 'C'+c(-d*w,-h*K)+' '+c(-d*w*K,-h)+' '+c(0,-h)+'C'+c(d*w*K,-h)+' '+c(d*w,-h*K)+' '+c(d*w,0);}
   var d='M'+c(-W,0)+media(W,u*R,1);
@@ -15747,8 +15747,8 @@ function bvOjo(u,l,i,e){var f=function(v){return v.toFixed(3);},X=71.27,R=21.31*
 function bvPartes(P){var f=function(v){return v.toFixed(3);},w=5.425*P.cw,h=1.51,q=h*(1-.62*P.ct),k=w*P.cp,m=3.665*P.mw,g=2*P.mc,o=P.mo,
     n=1.07*(1-.5*Math.min(1,(Math.abs(P.mc)+P.mb)/2.5)),T=n+(1.07-n)*2.2;
   function en(X,Y,g){var a=g*Math.PI/180,C=Math.cos(a),S=Math.sin(a);return function(x,y){return f(X+x*C-y*S)+' '+f(Y+x*S+y*C);};}
-  var c=en(71.27,40.07-P.cy,P.cr),b=en(71.27+P.mx,102.91,P.mg);
-  return [bvOjo(P.u,P.l,P.i,P.e),
+  var c=en(71.27+P.ox*.45,40.07-P.cy+P.oy*.45,P.cr),b=en(71.27+P.mx+P.ox*.3,102.91+P.oy*.3,P.mg);
+  return [bvOjo(P.u,P.l,P.i,P.e,P.ox,P.oy),
     'M'+c(-w,-q)+'C'+c(-w*.5+k,-h-1.6*P.cc)+' '+c(w*.3+k,-h-1.6*P.cc)+' '+c(w,-h)+'L'+c(w,h)+'C'+c(w*.3+k,h-1.5*P.cc)+' '+c(-w*.5+k,h-1.5*P.cc)+' '+c(-w,q)+'Z',
     'M'+b(-m,-n)+'C'+b(-m*.6,-n+g-o)+' '+b(m*.6,-n+g-o)+' '+b(m,-n)+'L'+b(m,n)+'C'+b(m*.6,T+g+o+P.mb)+' '+b(-m*.6,T+g+o+P.mb)+' '+b(-m,n)+'Z'];}
 var OJO_BIVOO=bvPartes(BV_CALMA).map(function(d){return '<path fill-rule="evenodd" d="'+d+'"/>';}).join('');
@@ -21560,7 +21560,8 @@ function mirarPortada(e){var b=e.target.closest&&e.target.closest('.po-tema,.po-
 PO.addEventListener('pointerover',function(e){if(e.pointerType!=='touch')mirarPortada(e);});
 PO.addEventListener('pointerleave',mirarPortada);
 PO.addEventListener('focusin',mirarPortada);
-/* La vida de Bivoo. Mira siempre al frente y no sigue el cursor: lo suyo son las expresiones (BV_CARAS). Cada una es un destino, y cada
+/* La vida de Bivoo. No pestañea. Sigue el cursor con el ojo, poco y con retraso (bvMira); la ceja y la boca lo acompañan apenas. Encima
+   van las expresiones (BV_CARAS). Cada una es un destino, y cada
    parte llega a él con su muelle, sin rebotes; cuando todo ha llegado no se dibuja nada. En el inicio pone la suya a cada materia que se
    señala, sonríe si se le señala a él, cierra el ojo mientras se escribe la contraseña (y lo entreabre si se deja ver), al abrir
    espera un poco y sonríe despacio, muy de vez en cuando se le ocurre alguna y, si lo dejan solo, se duerme. Nunca dos seguidas: cada
@@ -21583,34 +21584,30 @@ var BV_CARAS={
   espia:{u:.72,l:.94,cy:1.4}};
 // Cada materia, su cara; las que no están, contento
 var BV_MATERIA={bivoo:'contento',yo:'piensa','fisica-nuclear':'asombro',microbiologia:'curioso',psicologia:'escucha',quimica:'picaro',comunicacion:'feliz'};
-var BV_IDEAS=['leve','ceja','curioso'],BV_TIEMPO={cy:.34,cr:.42,cc:.4,cp:.42,cw:.42,ct:.42,mw:.32,mc:.32,mo:.28,mb:.3,mx:.4,mg:.4,e:.32,i:.3};
-var bvP=Object.assign({},BV_CALMA),bvV={},bvEl=null,bvAnda=0,bvAntes=0,bvPone=null,bvCaraDe='',bvFin=0,bvPar=null,bvMovio=Date.now(),bvMat='',bvEspera=0,
+var BV_IDEAS=['leve','ceja','curioso'],BV_TIEMPO={cy:.34,cr:.42,cc:.4,cp:.42,cw:.42,ct:.42,mw:.32,mc:.32,mo:.28,mb:.3,mx:.4,mg:.4,e:.32,i:.3,ox:.5,oy:.5};
+var bvP=Object.assign({},BV_CALMA),bvV={},bvEl=null,bvAnda=0,bvAntes=0,bvPone=null,bvCaraDe='',bvFin=0,bvMira={x:0,y:0},bvMovio=Date.now(),bvMat='',bvEspera=0,
   bvLuego=0,bvDesc=0,bvLento=false,bvUltima='',bvHay=false; // bvHay: alguien ha movido algo; al abrir, el foco se pone solo en la lista y no cuenta
 function bvCara(){return poAbierta?PO.querySelector('.po-cara .ojo-bivoo'):null;}
 // Al acabar una cara: ocho segundos en calma antes de cualquier otra, y medio minuto largo antes de que se le ocurra una a él
 function bvDescansa(){bvDesc=Date.now()+8000;bvLuego=Date.now()+30000+Math.random()*15000;}
 function bvAhora(){return performance.now();}
 function bvDespierta(){if(!bvAnda&&!reducir){bvAntes=0;bvAnda=requestAnimationFrame(bvPaso);}}
-// Un parpadeo: baja deprisa, casi no se para, y sube despacio. k: lo lento que va
-function bvParpadea(k){bvPar={t:bvAhora(),k:k||1};bvDespierta();}
-function bvCierre(now){var p=bvPar;if(!p)return 0;var t=(now-p.t)/p.k;if(t>=230){bvPar=null;return 0;}
-  if(t<70)return suave(t/70);if(t<90)return 1;t=(t-90)/140;return 1-suave(1-Math.pow(1-t,1.7));}
 function bvPaso(now){bvAnda=0;var el=bvCara();if(!el||VM||document.hidden){bvEl=null;return;}
   if(el!==bvEl){bvEl=el;bvP=Object.assign({},BV_CALMA);bvV={};}
   if(bvFin&&now>bvFin){bvFin=0;bvCaraDe='';bvPone=null;bvDescansa();}
-  var dt=bvAntes?Math.min(.05,(now-bvAntes)/1000):1/60,M=bvPone||{},T={},sigue=!!bvPar||!!bvFin,k;bvAntes=now;
+  var dt=bvAntes?Math.min(.05,(now-bvAntes)/1000):1/60,M=bvPone||{},T={},sigue=!!bvFin,k;bvAntes=now;
   for(k in BV_CALMA)T[k]=M[k]===undefined?BV_CALMA[k]:M[k];
+  if(T.u>0){T.ox=bvMira.x;T.oy=bvMira.y;}
   for(k in T){var w=2/(BV_TIEMPO[k]||.24)/(bvLento?2.4:1.7),v=bvV[k]||0,e=w*dt,ex=1/(1+e+.48*e*e+.235*e*e*e),d=bvP[k]-T[k],q=(v+w*d)*dt;bvV[k]=(v-w*q)*ex;bvP[k]=T[k]+(d+q)*ex;
     // El último pelo se corta: si no, se arrastra por debajo de un píxel y parece que tiembla
-    var m=/^(c[yr]|m[xcobg]|e)$/.test(k)?.05:.003;if(Math.abs(bvP[k]-T[k])<m&&Math.abs(bvV[k])<m*8){bvP[k]=T[k];bvV[k]=0;}else sigue=true;}
-  var c=bvCierre(now),S=bvP;if(c){S=Object.assign({},bvP);if(S.l>=0){S.u+=(Math.min(S.u,-.2)-S.u)*c;S.l+=(.4-S.l)*c;}S.cy-=1.1*c;}
-  bvPartes(S).forEach(function(d,j){if(el.querySelectorAll('path')[j])el.querySelectorAll('path')[j].setAttribute('d',d);});
+    var m=/^(o[xy]|c[yr]|m[xcobg]|e)$/.test(k)?.05:.003;if(Math.abs(bvP[k]-T[k])<m&&Math.abs(bvV[k])<m*8){bvP[k]=T[k];bvV[k]=0;}else sigue=true;}
+  bvPartes(bvP).forEach(function(d,j){if(el.querySelectorAll('path')[j])el.querySelectorAll('path')[j].setAttribute('d',d);});
   if(sigue)bvAnda=requestAnimationFrame(bvPaso);}
 // Pone una cara; con ms, un rato
 function bvPon(n,ms){if(reducir)return;if(n===bvCaraDe&&!ms)return;if(!n)bvDescansa();bvCaraDe=n;bvPone=BV_CARAS[n]||null;bvLento=false;
   bvFin=n&&ms?bvAhora()+ms:0;bvDespierta();}
 function bvDurmiendo(){return /^(sueno|duerme)$/.test(bvCaraDe);}
-function bvToca(){if(reducir||!poAbierta||VM)return;bvMovio=Date.now();bvHay=true;if(bvDurmiendo()){bvPon('');bvParpadea(1.25);}}
+function bvToca(){if(reducir||!poAbierta||VM)return;bvMovio=Date.now();bvHay=true;if(bvDurmiendo()){bvPon('');}}
 function bvAtento(){if(reducir||!poAbierta)return;var a=document.activeElement,cl=a&&a.id==='cu-clave',b=bvHay&&PO.querySelector('.po-tema.es-mirada,.po-bola.es-mirada'),m=b?b.getAttribute('data-tema'):bvHay&&PO.querySelector('.po-cara:hover')?'bivoo':'';
   if(cl){bvMat='';clearTimeout(bvEspera);bvPon(a.type==='password'?'tapa':'espia');return;}
   if(bvCaraDe==='tapa'||bvCaraDe==='espia')bvPon('');
@@ -21619,14 +21616,19 @@ function bvAtento(){if(reducir||!poAbierta)return;var a=document.activeElement,c
   bvEspera=setTimeout(function pon(){if(!poAbierta||VM)return;if(bvCaraDe){bvPon('');}if(!m)return;
     if(Date.now()<bvDesc){bvEspera=setTimeout(pon,bvDesc-Date.now()+50);return;}bvPon(BV_MATERIA[m]||'contento',4000);},500);}
 ['pointermove','pointerdown'].forEach(function(t){PO.addEventListener(t,bvToca);});
+// Adónde mira: hacia el cursor, más cuanto más lejos, sin pasar de 5,5 a los lados y 4 arriba y abajo. Se entera un poco después, y los
+// movimientos mínimos no cuentan, para que no tiemble. Si el cursor se va, vuelve al frente. Con el dedo no: el dedo no está siempre
+function bvSigue(e){if(reducir||!poAbierta||VM||e.pointerType==='touch')return;var fuera=e.type==='pointerleave',X=e.clientX,Y=e.clientY;
+  setTimeout(function(){var el=bvCara();if(!el)return;var b=el.getBoundingClientRect(),dx=X-b.left-b.width/2,dy=Y-b.top-b.height/2,d=Math.hypot(dx,dy),k=fuera||!d?0:1/(d+b.width*.45),x=5.5*dx*k,y=4*dy*k;
+    if(!fuera&&Math.hypot(x-bvMira.x,y-bvMira.y)<.12)return;bvMira={x:x,y:y};bvDespierta();},140);}
+['pointermove','pointerleave'].forEach(function(t){PO.addEventListener(t,bvSigue);});
 PO.addEventListener('pointerover',function(){if(poAbierta&&!VM)bvHay=true;});
 ['pointerover','pointerleave','focusin','click'].forEach(function(t){PO.addEventListener(t,bvAtento);});
 PO.addEventListener('focusout',function(){setTimeout(bvAtento,0);});PO.addEventListener('keydown',function(){bvHay=true;bvMovio=Date.now();if(bvDurmiendo())bvPon('');});
-function bvSaluda(){bvPone=null;bvCaraDe=bvMat='';bvMovio=Date.now();bvLuego=bvMovio+30000;bvDesc=0;bvHay=false;if(reducir)return;
+function bvSaluda(){bvPone=null;bvMira={x:0,y:0};bvCaraDe=bvMat='';bvMovio=Date.now();bvLuego=bvMovio+30000;bvDesc=0;bvHay=false;if(reducir)return;
   setTimeout(function(){if(!poAbierta||VM||bvCaraDe||Date.now()<bvDesc)return;bvPon('leve',4000);bvUltima='leve';bvLento=true;},6000);}
-(function vive(){setTimeout(function(){vive();if(reducir||VM||document.hidden||!bvCara())return;var solo=Date.now()-bvMovio,q=Math.random();
+(function vive(){setTimeout(function(){vive();if(reducir||VM||document.hidden||!bvCara())return;var solo=Date.now()-bvMovio;
   if(bvCaraDe==='tapa'||bvCaraDe==='espia'||bvCaraDe==='duerme')return;
-  bvParpadea(q<.25?1.25:1);if(q>.88)setTimeout(function(){if(!bvCaraDe)bvParpadea(1);},330);
   if(bvCaraDe||solo<5000||Date.now()<bvDesc)return;
   if(solo>90000){bvPon('sueno');setTimeout(function(){if(bvCaraDe==='sueno')bvPon('duerme');},5000);return;}
   // Se le ocurre una: nunca la misma dos veces seguidas, y con descanso entre una y otra
