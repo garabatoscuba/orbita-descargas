@@ -335,7 +335,7 @@ button.mi-b{cursor:pointer}button.mi-b:hover{color:var(--po-aqui)}
 .cu-campo:-webkit-autofill{-webkit-text-fill-color:var(--tinta);transition:background-color 99999s}
 .po-mio .cu-campo:focus{outline:none;border-bottom:2.5px solid #E0A400}
 .cu-clave-c{position:relative}.cu-clave-c .cu-campo{padding-right:40px}.cu-campo::-ms-reveal{display:none}
-.cu-ojo{position:absolute;right:-6px;top:0;display:grid;place-items:center;width:36px;height:34px;padding:0;border:0;border-radius:8px;background:none;color:var(--tinta-suave);cursor:pointer}.cu-ojo:hover,.cu-ojo[aria-pressed=true]{color:var(--tinta)}.cu-ojo svg{width:20px;height:20px}
+.cu-ojo{position:absolute;right:-6px;top:0;display:grid;place-items:center;width:36px;height:34px;padding:0;border:0;border-radius:8px;background:none;color:var(--tinta-suave);cursor:pointer}.cu-campo:placeholder-shown+.cu-ojo{display:none}.cu-ojo:hover,.cu-ojo[aria-pressed=true]{color:var(--tinta)}.cu-ojo svg{width:20px;height:20px}
 .cu-rec{display:flex;align-items:center;gap:10px;min-height:32px;font-size:13px;line-height:18px;cursor:pointer}
 .cu-rec input{flex:none;width:16px;height:16px;margin:0;accent-color:var(--tinta)}
 .cu-form .mi-t{padding:0;margin:4px 0}
@@ -350,7 +350,7 @@ button.mi-b{cursor:pointer}button.mi-b:hover{color:var(--po-aqui)}
 .app-aviso{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:55;box-sizing:border-box;max-width:calc(100% - 32px);padding:8px 14px;border-radius:999px;background:var(--ui-panel);color:var(--ui-texto);border:1px solid var(--ui-linea);box-shadow:0 6px 20px var(--ui-sombra);font:13px/18px Nunito,"Segoe UI",sans-serif;pointer-events:none;transition:opacity .4s}
 /* Portada: elegir el tema. Como la portada del sistema de diseño: el nombre grande abajo a la izquierda y la órbita a la derecha */
 .po-cielo{z-index:7}.po-cielo[hidden]{display:none}
-.portada{position:absolute;inset:0;z-index:8;overflow:auto;color:var(--tinta);font-family:var(--font-mapa)}
+.portada{position:absolute;inset:0;z-index:8;overflow:hidden auto;color:var(--tinta);font-family:var(--font-mapa)}
 .portada[hidden]{display:none}
 /* El Yo manda: tan grande como quepa en el hueco que deja el texto, que es pequeño (lo pidió la usuaria, 2026-12-23) */
 .po-arte{position:absolute;top:0;right:252px;left:300px;height:100%;min-height:480px;box-sizing:border-box;padding:32px 20px;display:flex;align-items:center;justify-content:center;pointer-events:none}
@@ -20478,11 +20478,11 @@ function cuPinta(volver){cuVez++;cuEl.textContent='';CU.scrollTop=0;miOtros();mi
 function cuCampo(par,id,txt,tipo,auto){var l=hx('label','cu-et',par,txt);l.htmlFor=id;var i=hx('input','cu-campo',par);i.id=id;i.type=tipo;i.autocomplete=auto;i.required=true;i.spellcheck=false;i.setAttribute('autocapitalize','none');return i;}
 function cuEntrar(aviso){cuPinta();hx('h3','po-elige',cuEl,'Entrar');hx('p','mi-t',cuEl,'Para profesores, con tu cuenta de Exa.');
   var f=hx('form','cu-form',cuEl);f.noValidate=true;f.style.marginTop='10px';var co=cuCampo(f,'cu-correo','Correo','email','username'),cl=cuCampo(f,'cu-clave','Contraseña','password','current-password');
-  // El ojito: enseña lo escrito mientras está abierto
+  // El ojito: enseña lo escrito mientras está abierto. Solo sale si hay algo escrito (el hueco del placeholder lo dice, ver .cu-ojo)
   var cv=hx('div','cu-clave-c'),oj=hx('button','cu-ojo',cv);f.insertBefore(cv,cl);cv.insertBefore(cl,oj);oj.type='button';
   function ojo(si){cl.type=si?'text':'password';oj.setAttribute('aria-pressed',si?'true':'false');oj.title=si?'Ocultar la contraseña':'Ver la contraseña';oj.setAttribute('aria-label',oj.title);
     oj.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>'+(si?'':'<path d="m4 4 16 16"/>')+'</svg>';}
-  ojo(false);oj.addEventListener('pointerdown',function(e){e.preventDefault();});oj.addEventListener('click',function(){ojo(cl.type==='password');});
+  cl.placeholder=' ';cl.addEventListener('input',function(){if(!cl.value)ojo(false);});ojo(false);oj.addEventListener('pointerdown',function(e){e.preventDefault();});oj.addEventListener('click',function(){ojo(cl.type==='password');});
   var r=hx('label','cu-rec',f),ck=hx('input',null,r);ck.type='checkbox';ck.checked=true;hx('span',null,r,'Recordarme en este aparato');
   var es=hx('p','mi-t',f,aviso||'');es.setAttribute('role','status');if(aviso)es.classList.add('es-error');
   var b=hx('button','mi-b',f,'Entrar');b.type='submit';
