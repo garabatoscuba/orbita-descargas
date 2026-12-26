@@ -143,7 +143,7 @@ svg:focus:not(:focus-visible){outline:none}
 .o-simbolo{font-family:var(--font-mapa);font-weight:400;pointer-events:none}.o-simbolo.i{font-family:var(--font-lectura);font-style:italic}
 .o-suelta{fill:var(--satelite);stroke:var(--yo-anillo);stroke-width:4px}.o-suelta-eje{fill:var(--satelite);stroke-width:1.5px}
 .o-suelta-txt{pointer-events:none}
-.po-cara .po-borde{fill:#F6BE3D}.ojos-bivoo{fill:#fff;shape-rendering:geometricPrecision;pointer-events:none}
+.ojos-bivoo{fill:#fff;shape-rendering:geometricPrecision;pointer-events:none}
 /* Las bolitas del borde del campo: la que se toca lleva por debajo un círculo sin pintar, para que el dedo acierte. Una bola con
    anillo:true lleva su mismo aspecto (las materias, en el borde del Yo) */
 .o-suelta-toca{fill:transparent;cursor:pointer}.o-suelta[data-va]{cursor:pointer}
@@ -21442,13 +21442,15 @@ function artePortada(ids){
   var est='',i,az=c('perspectiva'),rc=R*.27;
   for(i=0;i<20;i++)est+='<path d="'+arco(346,-150+i*6,-143.6+i*6)+'" class="po-estela" stroke="'+az+'" opacity="'+f((i+1)/20)+'"/>';
   var paso=300/Math.max(ids.length,1),rb=Math.min(27,R*Math.sin(Math.min(paso,90)*Math.PI/360)*.84);
-  return '<svg viewBox="12 12 736 736" aria-hidden="true"><defs><radialGradient id="po-yo"><stop offset="0" stop-color="'+c('yo-campo-centro')+'"/><stop offset=".55" stop-color="'+c('yo-campo')+'"/><stop offset="1" stop-color="'+c('yo-campo-orilla')+'"/></radialGradient></defs>'+
+  return '<svg viewBox="12 12 736 736" aria-hidden="true"><defs><radialGradient id="po-yo"><stop offset="0" stop-color="'+c('yo-campo-centro')+'"/><stop offset=".55" stop-color="'+c('yo-campo')+'"/><stop offset="1" stop-color="'+c('yo-campo-orilla')+'"/></radialGradient>'+
+    // La cara: el degradado del núcleo de noche, también de día, con el centro algo más dorado para que los ojos blancos resalten
+    '<radialGradient id="po-bv"><stop offset="0" stop-color="#FFEA94"/><stop offset=".55" stop-color="#FFDD56"/><stop offset="1" stop-color="#F5B93A"/></radialGradient></defs>'+
     puerta('','Ir al mapa','<circle cx="380" cy="380" r="366" fill="transparent"/><circle cx="380" cy="380" r="346" class="po-hilo"/><circle cx="380" cy="380" r="284" class="po-eje"/>'+
     '<g class="po-gira">'+est+bola(-30,346,21,az)+bola(155,346,17,az)+'</g>'+bola(205,284,19,az)+bola(335,284,19,az)+
     '<circle cx="380" cy="380" r="'+R+'" fill="url(#po-yo)" stroke="'+c('yo-borde')+'"/>')+
     '<g class="po-flor">'+puerta('conocimiento','Conocimiento',bola(-90,R*.5,R*.29,c('conocimiento')))+puerta('estetica','Estética',bola(180,R*.5,R*.29,c('estetica')))+puerta('etica','Ética',bola(0,R*.5,R*.29,c('etica')))+puerta('metafisica','Metafísica',bola(90,R*.5,R*.29,c('metafisica')))+
     puerta('quien-soy','¿Quién soy?',bola(0,0,rc,c('consciente'))+'<text class="po-letra" fill="var(--tinta)" font-size="25"><tspan x="380" y="374">¿Quién</tspan><tspan x="380" y="403">soy?</tspan></text>')+'</g>'+
-    '<g class="po-mapa po-cara" data-va=""><title>Ir al mapa</title><circle cx="380" cy="380" r="'+R+'" class="po-borde"/><svg class="ojos-bivoo" x="'+(380-R)+'" y="'+(380-R)+'" width="'+2*R+'" height="'+2*R+'" viewBox="0 0 142.53 142.53"><g transform="translate(71.27 71.27) scale(.78) translate(-71.27 -71.27)">'+OJOS_BIVOO+'</g></svg></g>'+
+    '<g class="po-mapa po-cara" data-va=""><title>Ir al mapa</title><circle cx="380" cy="380" r="'+R+'" class="po-borde" style="fill:url(#po-bv);stroke:'+c('yo-borde')+'"/><svg class="ojos-bivoo" x="'+(380-R)+'" y="'+(380-R)+'" width="'+2*R+'" height="'+2*R+'" viewBox="0 0 142.53 142.53"><g transform="translate(71.27 71.27) scale(.78) translate(-71.27 -71.27)">'+OJOS_BIVOO+'</g></svg></g>'+
     puerta('economia','Lo económico',bola(152,R,R*.145,c('economia')))+
     ids.map(function(id,k){var T=TEMAS[id],q=p(165+(k+.5)*paso,R),s=T.icono&&icono(T.icono,f(rb*1.1)),d;
       if(s){s.setAttribute('x',f(q[0]-rb*.55));s.setAttribute('y',f(q[1]-rb*.55));d=s.outerHTML;}
