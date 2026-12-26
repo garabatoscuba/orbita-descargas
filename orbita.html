@@ -143,6 +143,12 @@ svg:focus:not(:focus-visible){outline:none}
 .o-simbolo{font-family:var(--font-mapa);font-weight:400;pointer-events:none}.o-simbolo.i{font-family:var(--font-lectura);font-style:italic}
 .o-suelta{fill:var(--satelite);stroke:var(--yo-anillo);stroke-width:4px}.o-suelta-eje{fill:var(--satelite);stroke-width:1.5px}
 .o-suelta-txt{pointer-events:none}
+.o-suelta.es-bivoo,.po-cara .po-borde{fill:#F6BE3D}.o-suelta.es-bivoo{stroke:var(--yo-contorno,var(--contorno));stroke-width:1px}.ojos-bivoo{fill:#fff;pointer-events:none}
+/* Sus gestos (ver bvGesto): solo cambia de postura, y la transición hace el camino; quieto no gasta nada */
+.bv-mira{transition:transform .5s cubic-bezier(.2,.7,.2,1)}.bv-ojo{transition:transform .1s ease-in-out}.bv-boca,.bv-ceja{transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+.bv-o1{transform-origin:45.3px 72.9px}.bv-o2{transform-origin:97.1px 72.9px}.bv-boca{transform-origin:70.93px 102.3px}.bv-ceja{transform-origin:45.4px 40.7px}
+.bv-cierra .bv-ojo,.bv-tapa .bv-ojo,.bv-guino .bv-o2{transform:scaleY(.07)}.bv-tapa.bv-espia .bv-o1{transform:none}
+.bv-alza .bv-ceja{transform:translateY(-5px)}.bv-rie .bv-boca{transform:scaleX(2)}.bv-tapa .bv-ceja{transform:translateY(5px)}
 /* Las bolitas del borde del campo: la que se toca lleva por debajo un círculo sin pintar, para que el dedo acierte. Una bola con
    anillo:true lleva su mismo aspecto (las materias, en el borde del Yo) */
 .o-suelta-toca{fill:transparent;cursor:pointer}.o-suelta[data-va]{cursor:pointer}
@@ -386,6 +392,8 @@ button.mi-b{cursor:pointer}button.mi-b:hover{color:var(--po-aqui)}
 /* El resto del dibujo también es una puerta: el sol lleva al mapa del Yo y cada bola, a la suya. No cambian de color: solo se marca el borde */
 .po-mapa{pointer-events:auto;cursor:pointer}.po-mapa .po-borde{transition:stroke-width .16s}
 @media (hover:hover){.po-mapa:hover .po-borde{stroke-width:3px}}
+/* El sol del inicio lleva la cara de Bivoo; lo de dentro (po-flor) solo se ve al ir al mapa del Yo, cuando la cara se apaga (ver cerrarPortada) */
+.po-flor{display:none}.portada.al-yo .po-flor{display:block}
 .po-bola.no-lista{cursor:default}
 .po-bola.no-lista .po-dentro{opacity:.4}
 .po-cab{position:absolute;z-index:1;left:32px;top:28px;width:260px}
@@ -15725,6 +15733,8 @@ var EXTRAS=Object.keys(EJES).filter(function(q){return q!=='sub'&&q!=='obj'&&EJE
 var R_MAX=EXTRAS.reduce(function(m,q){return Math.max(m,EJES[q].r);},Math.max(R_OB,R_OR));
 function radioRiel(q){return q==='obj'?R_OB:q==='sub'?R_OR:EJES[q].r;}
 function radioPersp(n){return n.radio||R_PE;}
+// La cara de Bivoo: los ojos del logo redondo (app/logos/redondo.svg), para un círculo de 142.53 de ancho. Es el sol del inicio y la bolita que vuelve al Yo
+var OJOS_BIVOO='<g class="bv-mira"><path class="bv-ojo bv-o1" d="M45.16,94.68c-2.87,0-5.62-.57-8.25-1.7-2.63-1.13-5.02-2.76-7.16-4.87-2.02-1.99-3.57-4.29-4.62-6.89-1.06-2.6-1.59-5.38-1.59-8.34s.54-5.71,1.63-8.34,2.64-4.96,4.67-6.98c2.05-2.06,4.4-3.63,7.03-4.71s5.39-1.63,8.29-1.63,5.78.54,8.45,1.63c2.67,1.09,5.05,2.66,7.14,4.71s3.68,4.4,4.78,7.03c1.1,2.63,1.65,5.39,1.65,8.3s-.54,5.66-1.63,8.27-2.66,4.93-4.71,6.96c-2.12,2.11-4.53,3.74-7.23,4.87-2.7,1.13-5.52,1.7-8.45,1.7ZM45.34,89.47c4.41,0,8.15-1.59,11.22-4.78,3.07-3.19,4.6-7.09,4.6-11.72s-1.53-8.61-4.58-11.78c-3.05-3.17-6.8-4.76-11.24-4.76s-8.14,1.59-11.2,4.76c-3.05,3.17-4.58,7.1-4.58,11.78s1.53,8.53,4.58,11.72c3.05,3.19,6.78,4.78,11.2,4.78Z"/><path class="bv-ojo bv-o2" d="M96.97,94.68c-2.87,0-5.62-.57-8.25-1.7-2.63-1.13-5.02-2.76-7.16-4.87-2.02-1.99-3.57-4.29-4.62-6.89-1.06-2.6-1.59-5.38-1.59-8.34s.54-5.71,1.63-8.34c1.09-2.63,2.64-4.96,4.67-6.98,2.05-2.06,4.4-3.63,7.03-4.71,2.63-1.09,5.39-1.63,8.29-1.63s5.78.54,8.45,1.63,5.05,2.66,7.14,4.71c2.09,2.06,3.68,4.4,4.78,7.03s1.66,5.39,1.66,8.3-.54,5.66-1.63,8.27-2.66,4.93-4.71,6.96c-2.12,2.11-4.53,3.74-7.23,4.87-2.71,1.13-5.52,1.7-8.45,1.7ZM97.15,89.47c4.41,0,8.15-1.59,11.22-4.78,3.07-3.19,4.6-7.09,4.6-11.72s-1.53-8.61-4.58-11.78-6.8-4.76-11.24-4.76-8.14,1.59-11.2,4.76c-3.05,3.17-4.58,7.1-4.58,11.78s1.53,8.53,4.58,11.72c3.05,3.19,6.78,4.78,11.2,4.78Z"/><rect class="bv-boca" x="67.19" y="101.21" width="7.48" height="2.18"/><rect class="bv-ceja" x="39.83" y="39.14" width="11.07" height="3.08"/></g>';
 var FLOR=ESC_T.flor||{},R_CENTRO=ESC_T.rCentro||0.3,CENTRO_ABAJO=!!ESC_T.centroAbajo,NOMBRES_FUERA=!!ESC_T.nombresFuera,SUELTAS=ESC_T.sueltas||[],EN_EJE=EJES.sub&&ESC_T.enEje||[];
 // Las bolas de dentro que se movieron (ver Mover las bolas): {off}, su ángulo en el borde de su madre; {g,d}, el de un pétalo y su distancia
 var SIT={};
@@ -16206,20 +16216,21 @@ function construir(){
   var YO=CAMPO;
   if(YO)SUELTAS.forEach(function(b,i){
     var bn='Bolita en el borde de '+YO.nombre;
-    var c=sv('circle',{class:'o-suelta'},capaNod);c.setAttribute('data-nombre',b.nombre||'');reg(c,'b:'+i,'Bolita suelta',bn,'anillo amarillo',['satelite','yo-anillo'],YO.id);
-    var toca=b.va&&TEMAS[b.va]?sv('circle',{class:'o-suelta-toca'}):null,di=b.icono?icono(b.icono,24):null;
+    var bv=b.va==='yo',br=bv?Math.max(b.r,22):b.r; // la que vuelve al Yo es Bivoo, algo más grande
+    var c=sv('circle',{class:'o-suelta'+(bv?' es-bivoo':'')},capaNod);c.setAttribute('data-nombre',b.nombre||'');reg(c,'b:'+i,'Bolita suelta',bn,'anillo amarillo',['satelite','yo-anillo'],YO.id);
+    var toca=b.va&&TEMAS[b.va]?sv('circle',{class:'o-suelta-toca'}):null,di=bv?sv('svg',{viewBox:'0 0 142.53 142.53'}):b.icono?icono(b.icono,24):null;if(bv)di.innerHTML=OJOS_BIVOO;
     if(toca){capaNod.insertBefore(toca,c);toca.setAttribute('data-va',b.va);c.setAttribute('data-va',b.va);c.setAttribute('role','button');c.setAttribute('tabindex','0');
       c.setAttribute('aria-label',b.nombre);}
-    if(di){di.setAttribute('class','o-ico');capaRot.appendChild(di);reg(di,'b:'+i,'Bolita suelta',bn,'ícono',['tinta'],YO.id);}
-    var t=null;if(b.txt){t=sv('text',{class:'t-tinta o-suelta-txt o-simbolo','text-anchor':'middle'},capaRot);t.textContent=b.txt;reg(t,'b:'+i,'Bolita suelta',bn,'signo',['tinta'],YO.id);}
+    if(di){di.setAttribute('class',bv?'ojos-bivoo':'o-ico');capaRot.appendChild(di);reg(di,'b:'+i,'Bolita suelta',bn,'ícono',['tinta'],YO.id);}
+    var t=null;if(b.txt&&!bv){t=sv('text',{class:'t-tinta o-suelta-txt o-simbolo','text-anchor':'middle'},capaRot);t.textContent=b.txt;reg(t,'b:'+i,'Bolita suelta',bn,'signo',['tinta'],YO.id);}
     DECO.push(function(X,Y,s,ok){
-      var a=b.a*Math.PI/180,qy=PJ(YO.x+YO.r*Math.cos(a),YO.y+YO.r*Math.sin(a),0),cx=qy?qy.x:0,cy=qy?qy.y:0,R=qy?ladoIcono(2*b.r*qy.k)/2:0;
+      var a=b.a*Math.PI/180,qy=PJ(YO.x+YO.r*Math.cos(a),YO.y+YO.r*Math.sin(a),0),cx=qy?qy.x:0,cy=qy?qy.y:0,R=qy?ladoIcono(2*br*qy.k)/2:0,Rm=bv?15:11;
       var vk=qy?ok*c01(3.2-SE/sRaiz)*queda():0;
       if(va(c,vk))c.setAttribute('cx',r1(cx)),c.setAttribute('cy',r1(cy)),c.setAttribute('r',r1(R));
       // La que se toca no baja de un tamaño en el que se reconozca su signo
-      if(toca&&R<11&&vk>0){R=Math.min(11,R*1.5);c.setAttribute('r',r1(R));}
+      if(toca&&R<Rm&&vk>0){R=Math.min(Rm,R*1.5);c.setAttribute('r',r1(R));}
       if(toca&&va(toca,vk>0.3?1:0))toca.setAttribute('cx',r1(cx)),toca.setAttribute('cy',r1(cy)),toca.setAttribute('r',r1(Math.max(R,22)));
-      if(di&&va(di,vk*c01((R-6)/4))){var li=R*1.12;di.setAttribute('x',r1(cx-li/2));di.setAttribute('y',r1(cy-li/2));di.setAttribute('width',r1(li));di.setAttribute('height',r1(li));}
+      if(di&&va(di,vk*c01((R-6)/4))){var li=R*(bv?2:1.12);di.setAttribute('x',r1(cx-li/2));di.setAttribute('y',r1(cy-li/2));di.setAttribute('width',r1(li));di.setAttribute('height',r1(li));}
       if(vk>0.05)OBS.push([cx,cy,R]);
       if(t&&va(t,vk*c01((R-6)/4)))t.setAttribute('x',r1(cx)),t.setAttribute('y',r1(cy+R*(b.txt.length>1?0.3:0.38))),t.setAttribute('font-size',r1(R*(b.txt.length>1?0.86:1.05)));
     });
@@ -19310,7 +19321,7 @@ function partir(grupos,C){
     if(o.x+o.w/2<-20||o.x-o.w/2>ancho+20||o.y+o.h/2<-20||o.y-o.h/2>alto+20)return;
     o.d=Math.hypot(o.x-C.x,o.y-C.y);L.push(o);
     if(PZ_BOLA.test(c)&&!(o.w>C.r*1.8&&o.d<C.r*.3))B.push({k:'b'+B.length,x:o.x,y:o.y,r:Math.max(o.w,o.h)/2,d:o.d});});});
-  L.forEach(function(o){var m=null,md=1e9,p,t,x=o.x,y=o.y,k;
+  L.forEach(function(o){var m=null,md=1e9,p,t,x=o.x,y=o.y,k;if(/po-cara/.test(o.c)){R.push({t:'cara',x:C.x,y:C.y,b:[x-o.w/2,y-o.h/2,x+o.w/2,y+o.h/2],L:[o]});return;}
     B.forEach(function(b){var d=Math.hypot(b.x-o.x,b.y-o.y)-b.r;if(d<md){md=d;m=b;}});
     if(o.d<C.r*.3&&o.w>C.r*2.1||o.h>C.r*2&&o.w>C.r){t='eje';k='e'+Math.round(o.w/40);x=C.x;y=C.y;}
     else if(!m||o.y<C.y-C.r*.95&&Math.abs(o.x-C.x)<C.r*.45&&md>14&&!PZ_BOLA.test(o.c)){t='letra';k='l'+Math.round(o.y);x=C.x;y=C.y;}
@@ -19356,6 +19367,7 @@ function girarFuera(A,X,sen,lista,resto,sale,quita,sigue){
   mueve(sol,T,24,function(s){var q=Q(s);return {x:q.x,y:q.y,z:q.r/R,o:sale?tramo(s/T,0,.3):1};});P.Q=Q;
   if(resto)mueve({x:A.x,y:A.y,e:resto.e},T,20,function(s){return {x:A.x,y:A.y,z:1+.05*c01(s/T/.4),o:1-tramo(s/T,.02,.36)};});
   lista.forEach(function(p){
+    if(p.t==='cara'){mueve(p,T,20,function(s){var q=Q(s);return {x:q.x,y:q.y,z:q.r/A.r,o:1-tramo(s/T,0,.34)};});return;}
     if(p.t==='eje'||p.t==='letra'){var t1=.63,w0=2*GIRO_G/.6,w1=26,ta=.2;
       mueve(p,D,72,function(s){var t=s/T,u=c01((t-.03)/.6),b=Math.max(0,t-t1),q=Q(s);
         return {x:q.x,y:q.y,z:1,g:sen*(GIRO_G*u*u+(b?w1*b+(w0-w1)*ta*(1-Math.exp(-b/ta)):0)),o:1-(p.t==='eje'?.62:1)*tramo(t,.1,.5)};});return;}
@@ -21418,8 +21430,10 @@ function artePortada(ids){
     puerta('','Ir al mapa','<circle cx="380" cy="380" r="366" fill="transparent"/><circle cx="380" cy="380" r="346" class="po-hilo"/><circle cx="380" cy="380" r="284" class="po-eje"/>'+
     '<g class="po-gira">'+est+bola(-30,346,21,az)+bola(155,346,17,az)+'</g>'+bola(205,284,19,az)+bola(335,284,19,az)+
     '<circle cx="380" cy="380" r="'+R+'" fill="url(#po-yo)" stroke="'+c('yo-borde')+'"/>')+
-    puerta('conocimiento','Conocimiento',bola(-90,R*.5,R*.29,c('conocimiento')))+puerta('estetica','Estética',bola(180,R*.5,R*.29,c('estetica')))+puerta('etica','Ética',bola(0,R*.5,R*.29,c('etica')))+puerta('metafisica','Metafísica',bola(90,R*.5,R*.29,c('metafisica')))+puerta('economia','Lo económico',bola(152,R,R*.145,c('economia')))+
-    puerta('quien-soy','¿Quién soy?',bola(0,0,rc,c('consciente'))+'<text class="po-letra" fill="var(--tinta)" font-size="25"><tspan x="380" y="374">¿Quién</tspan><tspan x="380" y="403">soy?</tspan></text>')+
+    '<g class="po-flor">'+puerta('conocimiento','Conocimiento',bola(-90,R*.5,R*.29,c('conocimiento')))+puerta('estetica','Estética',bola(180,R*.5,R*.29,c('estetica')))+puerta('etica','Ética',bola(0,R*.5,R*.29,c('etica')))+puerta('metafisica','Metafísica',bola(90,R*.5,R*.29,c('metafisica')))+
+    puerta('quien-soy','¿Quién soy?',bola(0,0,rc,c('consciente'))+'<text class="po-letra" fill="var(--tinta)" font-size="25"><tspan x="380" y="374">¿Quién</tspan><tspan x="380" y="403">soy?</tspan></text>')+'</g>'+
+    '<g class="po-mapa po-cara" data-va=""><title>Ir al mapa</title><circle cx="380" cy="380" r="'+R+'" class="po-borde"/><svg class="ojos-bivoo" x="'+(380-R)+'" y="'+(380-R)+'" width="'+2*R+'" height="'+2*R+'" viewBox="0 0 142.53 142.53"><g transform="translate(71.27 71.27) scale(.78) translate(-71.27 -71.27)">'+OJOS_BIVOO+'</g></svg></g>'+
+    puerta('economia','Lo económico',bola(152,R,R*.145,c('economia')))+
     ids.map(function(id,k){var T=TEMAS[id],q=p(165+(k+.5)*paso,R),s=T.icono&&icono(T.icono,f(rb*1.1)),d;
       if(s){s.setAttribute('x',f(q[0]-rb*.55));s.setAttribute('y',f(q[1]-rb*.55));d=s.outerHTML;}
       else d='<text x="'+f(q[0])+'" y="'+f(q[1]+rb*.36)+'" class="po-letra" fill="currentColor" font-size="'+f(rb*1.05)+'">'+esc1(T.simbolo||String(T.nombre||id).charAt(0))+'</text>';
@@ -21473,7 +21487,7 @@ function abrirPortada(ya){if(poAbierta||VM)return;ya=ya===true;cerrarOpciones(fa
   poAbierta=true;armarPortada();POC.innerHTML=$('fondo').innerHTML;PO.className='portada'+(reducir?'':' entra');PO.hidden=false;PO.scrollTop=0;barraPortada();
   [].forEach.call(PO.querySelectorAll('.po-tema'),function(b,i){b.style.setProperty('--d',(.52+.05*Math.min(i,8))+'s');});
   var c=PO.querySelector('.po-tema[aria-current]')||PO.querySelector('.po-tema');if(c)c.focus({preventScroll:true});
-  var C=viaja?campoAhora():null;POC.hidden=!!C;if(!C){if(viaja)acabarViaje();return;}
+  var C=viaja?campoAhora():null;POC.hidden=!!C;bvSaluda();if(!C){if(viaja)acabarViaje();return;}
   var B=C3,Y=yoPortada();PO.classList.add('viaja');Y.a.style.opacity='0';yoEn(Y,C);solEn(C,DT);
   moverViaje(durDe(Y.r/C.r)*1.15,function(t){var q=entre(C,Y,curvaAB(t,.5,0));solEn(q,DT);campoEn(B,C,q,Y);yoEn(Y,q);
     lienzo.style.opacity=(1-tramo(t,.12,.6)).toFixed(3);Y.a.style.opacity=tramo(t,.2,.7).toFixed(3);},function(){
@@ -21482,8 +21496,8 @@ function cerrarPortada(){if(!poAbierta||VM)return;poAbierta=false;
   var fin=function(){PO.hidden=true;cuLimpia();POC.hidden=true;PO.className='portada';VM=VM||{};acabarViaje();try{$('b-casa').focus();}catch(e){}};
   if(reducir||!C3||IX&&IX.on||heAbierta){fin();return;}
   empezarViaje();var B=C3,C=campoAhora();if(!C){fin();return;}
-  var Y=yoPortada();PO.classList.remove('entra');PO.classList.add('viaja','sale');solEn(Y,DT);lienzo.style.opacity='0';POC.hidden=true;
-  moverViaje(durDe(Y.r/C.r)*1.05,function(t){var q=entre(Y,C,curvaAB(t,.5,0));solEn(q,DT);campoEn(B,C,q,Y);yoEn(Y,q);
+  var Y=yoPortada(),ca=Y.a.querySelector('.po-cara');PO.classList.remove('entra');PO.classList.add('viaja','sale');PO.classList.toggle('al-yo',TEMA_ID==='yo');solEn(Y,DT);lienzo.style.opacity='0';POC.hidden=true;
+  moverViaje(durDe(Y.r/C.r)*1.05,function(t){var q=entre(Y,C,curvaAB(t,.5,0));solEn(q,DT);campoEn(B,C,q,Y);yoEn(Y,q);ca.style.opacity=(1-tramo(t,0,.4)).toFixed(3);
     Y.a.style.opacity=(1-tramo(t,.2,.7)).toFixed(3);lienzo.style.opacity=tramo(t,.3,.8).toFixed(3);},fin);}
 // Una materia elegida en la portada. Al Yo se llega con este mismo Yo; a las demás, girando, como desde el mapa
 function viajarPortada(id){if(VM)return;if(id===TEMA_ID){cerrarPortada();return;}
@@ -21511,6 +21525,28 @@ function mirarPortada(e){var b=e.target.closest&&e.target.closest('.po-tema,.po-
 PO.addEventListener('pointerover',function(e){if(e.pointerType!=='touch')mirarPortada(e);});
 PO.addEventListener('pointerleave',mirarPortada);
 PO.addEventListener('focusin',mirarPortada);
+/* La vida de Bivoo. En el inicio sigue con la mirada el cursor o el dedo, se alegra con la materia que se señala, cierra los ojos mientras se
+   escribe la contraseña (y espía con uno si se deja ver) y saluda al abrir. Si nadie mueve nada, mira a los lados de vez en cuando.
+   En las materias, su bolita parpadea y echa un vistazo. Con menos movimiento, quieto */
+var bvMovio=0,bvCuadro=0,bvXY=null;
+function bvCara(){return poAbierta&&!VM&&!reducir?PO.querySelector('.po-cara .ojos-bivoo'):mapa.querySelector('.ojos-bivoo');}
+function bvGesto(e,k,ms){if(!e)return;e.classList.add(k);setTimeout(function(){e.classList.remove(k);},ms);}
+function bvMira(e,x,y){var g=e&&e.querySelector('.bv-mira');if(g)g.style.transform=x||y?'translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px)':'';}
+function bvSigue(e){if(reducir||!poAbierta)return;bvXY=[e.clientX,e.clientY];bvMovio=Date.now();if(bvCuadro)return;
+  bvCuadro=requestAnimationFrame(function(){bvCuadro=0;var c=PO.querySelector('.po-cara');if(!c||VM)return;var r=c.getBoundingClientRect(),x=bvXY[0]-r.left-r.width/2,y=bvXY[1]-r.top-r.height/2,d=Math.hypot(x,y),k=d?11/(d+r.width*.45):0;bvMira(c,x*k,y*k);});}
+function bvAtento(){if(reducir)return;var c=PO.querySelector('.po-cara .ojos-bivoo');if(!c)return;var a=document.activeElement,cl=a&&a.id==='cu-clave';
+  c.classList.toggle('bv-tapa',!!cl);c.classList.toggle('bv-espia',!!cl&&a.type!=='password');
+  var si=!!PO.querySelector('.po-tema.es-mirada,.po-bola.es-mirada')&&!cl;c.classList.toggle('bv-rie',si);c.classList.toggle('bv-alza',si);}
+['pointermove','pointerdown'].forEach(function(t){PO.addEventListener(t,bvSigue);});
+['pointerover','pointerleave','focusin','click'].forEach(function(t){PO.addEventListener(t,bvAtento);});
+PO.addEventListener('focusout',function(){setTimeout(bvAtento,0);});
+function bvSaluda(){if(reducir)return;setTimeout(function(){var c=poAbierta&&bvCara();if(!c||c.classList.contains('bv-tapa'))return;bvGesto(c,'bv-alza',900);bvGesto(c,'bv-rie',900);setTimeout(function(){bvGesto(c,'bv-guino',220);},250);},1100);}
+(function vive(){setTimeout(function(){vive();if(reducir||VM||document.hidden)return;var c=bvCara();if(!c||c.style.display==='none')return;var q=Math.random();
+  bvGesto(c,'bv-cierra',130);if(q<.2)setTimeout(function(){bvGesto(c,'bv-cierra',130);},300);
+  if(poAbierta&&Date.now()-bvMovio<4000)return;
+  // Un vistazo a un lado, y vuelve al frente
+  if(q>.45){var a=Math.random()*2*Math.PI;bvMira(c,9*Math.cos(a),5*Math.sin(a));if(q>.8)bvGesto(c,'bv-alza',1100);setTimeout(function(){if(Date.now()-bvMovio>1500)bvMira(c,0,0);},1500);}
+  else bvMira(c,0,0);},3200+Math.random()*3600);})();
 $('b-casa').addEventListener('click',abrirPortada);
 // Con más de un tema listo y ninguno elegido todavía, se empieza por la portada
 function empezarPortada(){var q=null;try{q=new URLSearchParams(location.search).get('tema');}catch(e){}
