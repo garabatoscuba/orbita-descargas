@@ -19318,12 +19318,15 @@ function cieloEn(al){var c=VM.cubre;
 // El sol en q {x, y, r}, con los colores del tema T
 function solNuevo(q,T){var c=function(k){return colorDe(T,k);},d=document.createElement('div');d.className='sol';d.setAttribute('aria-hidden','true');
   d.style.background='radial-gradient(circle closest-side,'+c('yo-campo-centro')+','+c('yo-campo')+' 55%,'+c('yo-campo-orilla')+')';d.style.borderColor=c('yo-borde');solA(d,q);return d;}
-function solA(d,q){d.style.left=(q.x-q.r).toFixed(2)+'px';d.style.top=(q.y-q.r).toFixed(2)+'px';d.style.width=d.style.height=(2*q.r).toFixed(2)+'px';}
+// Medio píxel más de radio: el borde del campo dibujado va montado sobre su círculo, y sin eso el sol encogía un pelo al relevarlo
+function solA(d,q){var r=q.r+.5;d.style.left=(q.x-r).toFixed(2)+'px';d.style.top=(q.y-r).toFixed(2)+'px';d.style.width=d.style.height=(2*r).toFixed(2)+'px';}
 // Detrás del mapa
 function solEn(q,T){if(VM.sol){solA(VM.sol,q);return;}VM.sol=solNuevo(q,T);lienzo.parentNode.insertBefore(VM.sol,lienzo);}
-// Dónde está el sol de cada mapa, visto entero: se apunta al verlo, y el primer viaje va a donde suele estar
-function solDe(id){var L=window.ORBITA_SOLES||{};return L[id+' '+ancho+'x'+alto]||{x:ancho/2,y:alto/2,r:.234*Math.min(ancho,alto)};}
-function apuntarSol(C){(window.ORBITA_SOLES=window.ORBITA_SOLES||{})[TEMA_ID+' '+ancho+'x'+alto]={x:C.x,y:C.y,r:C.r};}
+// Dónde está el sol de cada mapa, visto entero: se apunta al verlo (orbita-soles, en este aparato). Si aún no se sabe, null: el sol
+// espera quieto donde está y se mueve cuando el otro mapa dice dónde va, en vez de salir hacia un sitio adivinado y corregir a medio camino
+function soles(){var L=window.ORBITA_SOLES;if(!L){try{L=JSON.parse(leer('orbita-soles')||'null');}catch(e){}L=window.ORBITA_SOLES=L&&typeof L==='object'?L:{};}return L;}
+function solDe(id){return soles()[id+' '+ancho+'x'+alto]||null;}
+function apuntarSol(C){var L=soles(),k=TEMA_ID+' '+ancho+'x'+alto,q=Object.keys(L);if(q.length>60)delete L[q[0]];L[k]={x:+C.x.toFixed(2),y:+C.y.toFixed(2),r:+C.r.toFixed(2)};guardar('orbita-soles',JSON.stringify(L));}
 function giroPausa(){return !!(VM&&VM.giro);}
 /* Un dibujo, partido en piezas: cada bola con su ícono y su nombre, y cada eje. grupos: los que llevan los dibujos; C: su sol, que va
    aparte. Devuelve [{t: 'dentro', 'eje' o 'letra', x, y (su centro), b (su caja), e (un svg con copias)}] */
@@ -19380,7 +19383,7 @@ function girarFuera(A,X,sen,lista,resto,sale,quita,sigue){
   var ci=P.cielo=document.createElement('div');ci.className='fondo';ci.innerHTML=$('fondo').innerHTML;o.appendChild(ci);an.push(ci.animate([{opacity:0},{opacity:1}],{duration:200,fill:'both'}));
   if(resto){resto.e.style.transformOrigin=A.x.toFixed(1)+'px '+A.y.toFixed(1)+'px';o.appendChild(resto.e);}
   o.appendChild(sol.e);lista.forEach(function(p){o.appendChild(p.e);});propias(o);document.documentElement.appendChild(o);
-  mueve(sol,T,24,function(s){var q=Q(s);return {x:q.x,y:q.y,z:q.r/R,o:sale?tramo(s/T,0,.3):1};});P.Q=Q;
+  mueve(sol,T,60,function(s){var q=Q(s);return {x:q.x,y:q.y,z:q.r/R,o:sale?tramo(s/T,0,.3):1};});P.Q=Q;P.X=X;P.asol=an[an.length-1];
   if(resto)mueve({x:A.x,y:A.y,e:resto.e},T,20,function(s){return {x:A.x,y:A.y,z:1+.05*c01(s/T/.4),o:1-tramo(s/T,.02,.36)};});
   lista.forEach(function(p){
     if(p.t==='cara'){mueve(p,T,20,function(s){var q=Q(s);return {x:q.x,y:q.y,z:q.r/A.r,o:1-tramo(s/T,0,.34)};});return;}
@@ -19405,18 +19408,22 @@ function girarDentro(C,sen,P,de,fin){
   o.className=mapa.className+' giro';o.style.cssText=document.documentElement.style.cssText;o.setAttribute('aria-hidden','true');
   L.forEach(function(q){o.appendChild(q.e);q.e.style.opacity='.012';});P.el.appendChild(o);VM.giro=o;VM.sol=P.sol.e;
   function va(){
-    var s0=(performance.now()-P.t0)/1000,p=P.Q(s0),p1=P.Q(s0+.02),v={},R=parseFloat(P.sol.e.style.width)/2;
-    ['x','y','r'].forEach(function(j){v[j]=(p1[j]-p[j])/.02*D;});
-    // El sol sigue a la velocidad que traía, hasta su sitio
-    function Q(s){var t=c01(s/D),h=t*t*t-2*t*t+t,e=3*t*t-2*t*t*t,q={};['x','y','r'].forEach(function(j){q[j]=p[j]+(C[j]-p[j])*e+v[j]*h;});return q;}
-    an.push(cuadros(P.sol,D,20,function(s){var q=Q(s);return {x:q.x,y:q.y,z:q.r/R,o:1};}));
+    // Todo va con el mismo reloj que el sol: st, cuándo salió; s0, cuánto lleva
+    var ya=document.timeline.currentTime,st=P.asol&&P.asol.startTime!==null?P.asol.startTime:ya-(performance.now()-P.t0),s0=(ya-st)/1000,R=parseFloat(P.sol.e.style.width)/2-.5,X=P.X||de,
+      dx=C.x-X.x,dy=C.y-X.y,dr=C.r-X.r;
+    D=Math.max(D,T-s0); // el sol y las piezas acaban a la vez
+    // El sol no cambia de movimiento a medio camino (daba un brinquito): sigue el suyo hasta el final. Solo si el sitio era otro, o no
+    // se sabía, se le suma lo que falta, saliendo despacio
+    function Q(s){var q=P.Q(s0+s),e=suave(c01(s/D));return {x:q.x+dx*e,y:q.y+dy*e,r:q.r+dr*e};}
+    function pon(a){a.startTime=ya;an.push(a);}
+    if(Math.abs(dx)+Math.abs(dy)+Math.abs(dr)>.3||!P.asol)pon(cuadros(P.sol,D,60,function(s){var q=Q(s);return {x:q.x,y:q.y,z:q.r/R,o:1};}));else an.push(P.asol);
     L.forEach(function(q){var i=q.t==='dentro'?.34:q.t==='eje'||q.t==='letra'?.32:.38,eje=i===.32;q.e.style.opacity='';
-      cuadros(q,D,24,function(s){var t=.32+.68*c01(s/D),w=1-c01((t-i)/(1-i)),u=w*w*w,O=Q(s),m=O.r/C.r,r=eje?[O.x,O.y]:girado({x:C.x+(q.x-C.x)*m,y:C.y+(q.y-C.y)*m},C,O,-sen*GIRO_G*u);return {x:r[0],y:r[1],z:m*(eje?1:1-.25*u),g:eje?-sen*GIRO_G*u:0,o:Math.max(.012,tramo(t,i,i+.34))};});});
+      pon(cuadros(q,D,36,function(s){var t=.32+.68*c01(s/D),w=1-c01((t-i)/(1-i)),u=w*w*w,O=Q(s),m=O.r/C.r,r=eje?[O.x,O.y]:girado({x:C.x+(q.x-C.x)*m,y:C.y+(q.y-C.y)*m},C,O,-sen*GIRO_G*u);return {x:r[0],y:r[1],z:m*(eje?1:1-.25*u),g:eje?-sen*GIRO_G*u:0,o:Math.max(.012,tramo(t,i,i+.34))};}));});
     // Lo de la ida que aún se vea acaba de irse
     P.L.forEach(function(q){if(q.t==='eje')q.e.animate([{opacity:getComputedStyle(q.e).opacity},{opacity:0}],{duration:260,fill:'forwards'});});
     moverViaje(D*1000,function(t){if(t>.55&&P.cielo){P.cielo.remove();P.cielo=null;document.documentElement.classList.remove('de-viaje','llega');}},function(){
       // La gráfica manda: se releva cuando ella ha acabado
-      var m=30;anim=requestAnimationFrame(function paso(){if(an[0].playState==='finished'||--m<0)fin();else anim=requestAnimationFrame(paso);});});}
+      var m=30;anim=requestAnimationFrame(function paso(){if(--m<0||an.every(function(a){return a.playState==='finished';}))fin();else anim=requestAnimationFrame(paso);});});}
   anim=requestAnimationFrame(function paso(now){if(!VM)return;k++;bien=u&&now-u<24?bien+1:0;u=now;
     if(k>14||k>3&&bien>1&&now-P.t0>=.32*GIRO_MS)va();else anim=requestAnimationFrame(paso);});
 }
@@ -19464,7 +19471,7 @@ function viajarA(id,H){
   if(!H)empezarViaje();else{VM={};soltarAP();document.documentElement.classList.add('de-viaje');}
   var ix=IX&&IX.on,n=ix?null:H?H.n:bolaQueLleva(id),C=campoAhora(),X=solDe(id),A,L=[],resto=null,sale=false,oculta=function(){lienzo.style.opacity='0';},ya=function(){cambiarMapa(id,X);};
   // Desde el índice no hay rueda que girar: el cielo lo tapa, y sale el sol
-  if(ix){var S={x:X.x,y:X.y,r:X.r*.8};moverViaje(260,function(t){cieloEn(tramo(t,0,1));},function(){girarFuera(S,X,1,[],null,true,oculta,ya);});return;}
+  if(ix){X=X||{x:ancho/2,y:alto/2,r:.234*Math.min(ancho,alto)};var S={x:X.x,y:X.y,r:X.r*.8};moverViaje(260,function(t){cieloEn(tramo(t,0,1));},function(){girarFuera(S,X,1,[],null,true,oculta,ya);});return;}
   if(ruedaEntera(C)){apuntarSol(C);A=C;L=partir([capaEst,capaNod,capaRot,frenteNod,frenteRot,capaEnc],C);}
   else{
     // Muy cerca: la bola en la que se está se hace sol, y lo demás se apaga en su sitio
@@ -19472,7 +19479,8 @@ function viajarA(id,H){
     [].forEach.call(resto.e.querySelectorAll('.o-prf'),function(x){x.remove();});
     if(n&&n._D>60)A={x:n._cx,y:n._cy,r:n._D/2};
     else if(C&&C.r<Math.max(ancho,alto)&&C.x>-C.r&&C.x<ancho+C.r&&C.y>-C.r&&C.y<alto+C.r)A=C;
-    else A={x:X.x,y:X.y,r:X.r*1.35};}
+    else A=X?{x:X.x,y:X.y,r:X.r*1.35}:{x:ancho/2,y:alto/2,r:.3*Math.min(ancho,alto)};}
+  X=X||A;
   girarFuera(A,X,sentido(id),L,resto,sale,oculta,ya);
 }
 function acabarViaje(){quitarPuente();if(!VM)return;['cubre','sol','giro'].forEach(function(k){if(VM[k]&&VM[k].remove)VM[k].remove();});VM=null;if(PRF)encenderPrf(0);if(anim){cancelAnimationFrame(anim);anim=0;}lienzo.style.opacity=lienzo.style.transform='';document.documentElement.classList.remove('de-viaje','llega');dibujar();}
@@ -21522,7 +21530,7 @@ function viajarPortada(id){if(VM)return;if(id===TEMA_ID){cerrarPortada();return;
   var b=PO.querySelector('.po-bola[data-tema="'+id+'"] .po-aro');if(reducir||!C3||!b&&id!=='yo'){elegirTemaPortada(id);return;}
   empezarViaje();PO.classList.remove('entra');PO.classList.add('viaja','sale');
   if(id==='yo'){moverViaje(240,function(){},function(){cambiarMapa(id,null);});return;}
-  var Y=yoPortada(),X=solDe(id);girarFuera({x:Y.x,y:Y.y,r:Y.r},X,1,partir([Y.a],Y),null,false,function(){Y.a.style.opacity='0';},function(){cambiarMapa(id,X);});}
+  var Y=yoPortada(),X=solDe(id)||{x:Y.x,y:Y.y,r:Y.r};girarFuera({x:Y.x,y:Y.y,r:Y.r},X,1,partir([Y.a],Y),null,false,function(){Y.a.style.opacity='0';},function(){cambiarMapa(id,X);});}
 // Otro tema se arma al empezar: se guarda y se arma aquí mismo (ver ORBITA_REARMAR). Si no se puede, la página se vuelve a abrir. En Android la vuelve a abrir la app
 // (OrbitaApp.recargar): la página bajada de GitHub se carga con la dirección de la que trae la app dentro, y
 // location.reload() abriría esa, más vieja (el 21-12-2026, física nuclear salía vacía porque la de dentro no la tenía)
