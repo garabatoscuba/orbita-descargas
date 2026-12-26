@@ -17538,6 +17538,7 @@ function poseDe(n,c){
 }
 // Lo social entero cabe en el cuadro aunque sus pisos estén a distinta altura. La cámara sigue encima del Yo:
 // se ajustan la distancia y el sitio de la pantalla donde cae el Yo
+var SOL_X=.16,SOL_Y=.565,SOL_R=.13; // dónde va el núcleo: a la derecha del medio (en veces el alto) y, en vertical, a qué altura y con qué radio
 function encajar(P,A){
   var pts=[],hs=hPiso('soc'),ho=hPiso('obj');
   ZONAS.forEach(function(z){z.pts.forEach(function(q){pts.push([q[0],q[1],hs]);});
@@ -17562,6 +17563,14 @@ function encajar(P,A){
     var mx=(x0+x1)/2,cs=pj(SJ.x,SJ.y,hs),sob=(A.w*(enVert?0.93:0.97)-(x1-x0)/f)/2*f;if(ESC_T.enMedio&&cs&&sob>0)mx+=Math.max(-sob,Math.min(sob,cs.x-mx));
     P.ox=A.x+A.w/2-(mx-P.ox)/f;P.oy=A.y+A.h/2-((y0+y1)/2-P.oy)/f;P.D*=f;colocar(P);
   }
+  // El núcleo, en el mismo sitio de la pantalla en todos los mapas (lo pidió la usuaria, 2026-12-26): al pasar de uno a otro se queda
+  // quieto. Si a un mapa no le cabe algo ahí, se corre lo justo
+  // En el teléfono, también del mismo tamaño: así lo de abajo no queda detrás del cuadro del camino
+  if(enVert&&ancho<700&&CAMPO){var rs=CAMPO.r*P.F/P.D/(SOL_R*A.h);if(rs>1){P.D*=rs;colocar(P);}}
+  var pf=proyectorDe(P),X0=1e9,X1=-1e9,Y0=1e9,Y1=-1e9;pts.forEach(function(p){var q=pf(p[0],p[1],p[2]);if(!q)return;X0=Math.min(X0,q.x);X1=Math.max(X1,q.x);Y0=Math.min(Y0,q.y);Y1=Math.max(Y1,q.y);});
+  var c0=pf(SJ.x,SJ.y,0);if(!c0||X1<X0)return;
+  function corre(d,a,b){return Math.max(Math.min(0,a),Math.min(Math.max(0,b),d));}
+  P.ox+=corre(A.x+A.w/2+(enVert?0:SOL_X*A.h)-c0.x,A.x+4-X0,A.x+A.w-4-X1);P.oy+=corre(A.y+A.h*(enVert?SOL_Y:.5)-c0.y,A.y+4-Y0,A.y+A.h-4-Y1);colocar(P);
 }
 // Un salto de varios niveles usa el juego de su primer paso: de Lo social a algo del Yo atraviesa los ejes; de Lo social a algo
 // de una perspectiva baja hacia el eje; del Yo a algo de dentro de una de sus bolas, primer plano. Y lo mismo al volver
@@ -19301,7 +19310,7 @@ function verTodo(){
 var TQ=null,DOBLE_MS=400;
 /* ---- El viaje de un mapa a otro, y a la portada ----
    Lo que une el Yo, cada materia y la portada es el sol: el campo amarillo del mapa. Nunca desaparece (lo pidió la usuaria, 2026-12-23).
-   Entre mapas, el Giro (lo eligió ella entre cuatro, 2026-12-24): el sol se queda, y lo de alrededor gira y se cambia, como una rueda.
+   Entre mapas, el Giro (lo eligió ella entre cuatro, 2026-12-24): el sol se queda quieto en su sitio, el mismo en todos los mapas (ver encajar), y lo de alrededor gira y se cambia, como una rueda.
    La vuelta gira al revés. Cada bola va por su arco sin torcerse, y giran los ejes con sus nombres.
    A la portada (la casita) y de vuelta: el campo del mapa va hasta el sitio del Yo de la portada, y uno se convierte en otro.
    Armar el otro mapa ocupa la página entre una décima y un segundo (ver elegirTemaPortada). Por eso el mapa se parte en piezas
@@ -19388,10 +19397,10 @@ function girarFuera(A,X,sen,lista,resto,sale,quita,sigue){
   lista.forEach(function(p){
     if(p.t==='cara'){mueve(p,T,20,function(s){var q=Q(s);return {x:q.x,y:q.y,z:q.r/A.r,o:1-tramo(s/T,0,.34)};});return;}
     if(p.t==='eje'||p.t==='letra'){var t1=.63,w0=2*GIRO_G/.6,w1=26,ta=.2;
-      mueve(p,D,72,function(s){var t=s/T,u=c01((t-.03)/.6),b=Math.max(0,t-t1),q=Q(s);
+      mueve(p,D,144,function(s){var t=s/T,u=c01((t-.03)/.6),b=Math.max(0,t-t1),q=Q(s);
         return {x:q.x,y:q.y,z:1,g:sen*(GIRO_G*u*u+(b?w1*b+(w0-w1)*ta*(1-Math.exp(-b/ta)):0)),o:1-(p.t==='eje'?.62:1)*tramo(t,.1,.5)};});return;}
     var i=p.t==='fuera'?0:.06;
-    mueve(p,T,20,function(s){var t=s/T,u=c01((t-i)/.6);u*=u;var q=girado(p,A,Q(s),sen*GIRO_G*u);return {x:q[0],y:q[1],z:1-.25*u,o:1-tramo(t,i+.1,i+.46)};});});
+    mueve(p,T,48,function(s){var t=s/T,u=c01((t-i)/.6);u*=u;var q=girado(p,A,Q(s),sen*GIRO_G*u);return {x:q[0],y:q[1],z:1-.25*u,o:1-tramo(t,i+.1,i+.46)};});});
   window.ORBITA_PUENTE=P;an.forEach(function(a){a.pause();});o.style.opacity='.012';
   // Parado y casi invisible hasta que la gráfica lo ha dibujado; entonces releva al mapa (quita) y echa a andar. Y antes de ocupar la
   // página, tiene que llevarlo ella
@@ -19418,7 +19427,7 @@ function girarDentro(C,sen,P,de,fin){
     function pon(a){a.startTime=ya;an.push(a);}
     if(Math.abs(dx)+Math.abs(dy)+Math.abs(dr)>.3||!P.asol)pon(cuadros(P.sol,D,60,function(s){var q=Q(s);return {x:q.x,y:q.y,z:q.r/R,o:1};}));else an.push(P.asol);
     L.forEach(function(q){var i=q.t==='dentro'?.34:q.t==='eje'||q.t==='letra'?.32:.38,eje=i===.32;q.e.style.opacity='';
-      pon(cuadros(q,D,36,function(s){var t=.32+.68*c01(s/D),w=1-c01((t-i)/(1-i)),u=w*w*w,O=Q(s),m=O.r/C.r,r=eje?[O.x,O.y]:girado({x:C.x+(q.x-C.x)*m,y:C.y+(q.y-C.y)*m},C,O,-sen*GIRO_G*u);return {x:r[0],y:r[1],z:m*(eje?1:1-.25*u),g:eje?-sen*GIRO_G*u:0,o:Math.max(.012,tramo(t,i,i+.34))};}));});
+      pon(cuadros(q,D,48,function(s){var t=.32+.68*c01(s/D),w=1-c01((t-i)/(1-i)),u=w*w*w,O=Q(s),m=O.r/C.r,r=eje?[O.x,O.y]:girado({x:C.x+(q.x-C.x)*m,y:C.y+(q.y-C.y)*m},C,O,-sen*GIRO_G*u);return {x:r[0],y:r[1],z:m*(eje?1:1-.25*u),g:eje?-sen*GIRO_G*u:0,o:Math.max(.012,tramo(t,i,i+.34))};}));});
     // Lo de la ida que aún se vea acaba de irse
     P.L.forEach(function(q){if(q.t==='eje')q.e.animate([{opacity:getComputedStyle(q.e).opacity},{opacity:0}],{duration:260,fill:'forwards'});});
     moverViaje(D*1000,function(t){if(t>.55&&P.cielo){P.cielo.remove();P.cielo=null;document.documentElement.classList.remove('de-viaje','llega');}},function(){
