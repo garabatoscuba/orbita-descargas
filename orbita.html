@@ -19584,7 +19584,7 @@ function colocarHoja(Lv){
   var n=alLado(hojaN||actual),L=Lv||(n===actual||n===RAIZ?vistaAbrir(n):vistaViva(n)),W=ancho,Hh=alto-bajoVistas(),tmin=Math.max(L.bb,DQBAJO)+12,T=hoja._tam,left,top,maxH,h,lado;
   var ai=L.aire||null,p0=Math.round(T?Math.max(200,Math.min(T.w,W-16)):L.pw),pw=p0;if(ai&&!T)pw=ai.w;else if(L.maxW)pw=Math.min(pw,Math.floor(L.maxW));
   // Al medirla se le quita el alto máximo: después hay que volver a ponérselo aunque no se mueva
-  var med=false;if(!Lv||hoja._h0==null||hoja._w!==pw){hoja.style.width=pw+'px';hoja.style.maxHeight='none';hoja._h0=hoja.offsetHeight;hoja._w=pw;med=true;}
+  var med=false,cu=$('h-cuerpo'),st=cu.scrollTop;if(!Lv||hoja._h0==null||hoja._w!==pw){hoja.style.width=pw+'px';hoja.style.maxHeight='none';hoja._h0=hoja.offsetHeight;hoja._w=pw;med=true;}
   var h0=hoja._h0,rb=L.D/2,R=L.R!=null?L.R:rb,k=0.7071;
   if(L.horiz){lado=L.lado;var sx=lado==='der'?1:-1;
     left=sx>0?L.cx+R+L.G:L.cx-R-L.G-pw;left=Math.min(Math.max(left,16),W-16-pw);
@@ -19617,6 +19617,8 @@ function colocarHoja(Lv){
   var l=Math.round(left),tp=Math.round(top),m=Math.round(maxH),p=hoja._pos;
   if(!med&&p&&p.l===l&&p.t===tp&&p.m===m)return;
   hoja._pos={l:l,t:tp,m:m};hoja.style.left=l+'px';hoja.style.top=tp+'px';hoja.style.maxHeight=m+'px';
+  // Sin alto máximo el texto volvía al principio (al llegar la letra de lectura, con la ficha ya abierta): se deja donde estaba
+  if(med&&cu.scrollTop!==st)cu.scrollTop=st;
 }
 /* ---- El sitio con más aire ----
    Al abrirse, la ficha busca dónde tapa menos mapa. La pantalla se reparte en cuadritos de AIRE.paso px y cada uno pesa lo que
@@ -21526,7 +21528,8 @@ function avisoMapa(tok,n){
   var a=$('aviso-mapa');a.textContent='';if(!tok){a.classList.remove('ver');return;}
   if(ESPECIAL[tok]){hx('span',null,a,tok+' no es una pieza: se ve en el vuelo.');var p=hx('button','btn mini',a);p.type='button';p.appendChild(ic('play',14));p.appendChild(document.createTextNode('Probar el vuelo'));p.addEventListener('click',probarVuelo);}
   else if(!n)hx('span',null,a,'Ninguna pieza de este mapa usa '+tok+'.');
-  else{hx('span',null,a,tok+' no se ve en esta vista.');var b=hx('button','btn mini',a);b.type='button';b.appendChild(ic('map-pin',14));b.appendChild(document.createTextNode('Llévame'));b.addEventListener('click',function(){llevar(tok);});}
+  else if(!vistaDePieza(tok))hx('span',null,a,porQueNo(tok));
+  else{hx('span',null,a,tok+' no se ve en esta vista.');var b=hx('button','btn mini',a);b.type='button';b.appendChild(ic('map-pin',14));b.appendChild(document.createTextNode('Llévame'));b.addEventListener('click',function(){llevarAPieza(tok);});}
   a.classList.add('ver');
 }
 function resaltarTemp(t){temp=t;pintarResalte(resActual());}
@@ -21556,14 +21559,43 @@ function visible(e,mr){
   if(e._a===0)return false;
   var r=e.getBoundingClientRect();if(!r.width&&!r.height)return false;
   if(r.right<mr.left||r.left>mr.right||r.bottom<mr.top||r.top>mr.bottom)return false;
+  // Dentro de la ficha, solo lo que no está escondido más arriba o más abajo
+  var hc=e.closest('.h-cuerpo');if(hc){var hr=hc.getBoundingClientRect();if(!r.height||Math.min(r.bottom,hr.bottom)-Math.max(r.top,hr.top)<Math.min(12,r.height))return false;}
   var cs=getComputedStyle(e);if(cs.visibility==='hidden'||cs.display==='none')return false;
   for(var p=e;p&&p!==mapa;p=p.parentNode){if(p._a===0)return false;if(p.style&&p.style.display==='none')return false;}
   return true;
 }
-function llevar(tok){
-  var els=qa('[data-t~="'+tok+'"]',mapa);
-  for(var i=0;i<els.length;i++){var p=pieza(els[i].getAttribute('data-id'));if(p&&p.escena&&NODOS[p.escena]){var dst=NODOS[p.escena];ir(dst,esDesc(dst,actual)?'entrar':'salir');return;}}
+// A dónde ir para ver una pieza que use el ajuste: {n: la bola, ficha: si se ve en su ficha}, o null si solo se ve al pasar el
+// cursor o con el teclado, o si esa pieza no se dibuja en esta vista (los anillos planos, con los ejes en 3D)
+function vistaDePieza(tok){
+  var els=qa('[data-t~="'+tok+'"]',mapa),lejos=null,fic=null;
+  for(var i=0;i<els.length;i++){
+    var e=els[i],id=e.getAttribute('data-id'),p=pieza(id);
+    if(!p||e.classList.contains('o-halo-nodo')||id==='foco'||id==='chip')continue;
+    if(p.forma==='Ficha'||p.forma==='Idea clave'){if(!fic)fic=id;continue;}
+    var n=NODOS[p.escena];if(!n||n===actual)continue;
+    // Una bolita vista de lejos solo asoma a ratos: antes, una bola de verdad
+    if(p.forma==='Satélite'){if(!lejos)lejos=n;continue;}
+    return {n:n};
+  }
+  if(fic){var vale=function(n){return n!==RAIZ&&!n.app&&!n._pte&&(fic==='idea'?!!n.idea:fic==='ficha'?!!n.ficha:!n.ficha);};
+    if(vale(actual))return {n:actual,ficha:true};
+    var f=LISTA.filter(function(n){return vale(n)&&n!==actual&&esDesc(n,actual);})[0]||LISTA.filter(vale)[0];if(f)return {n:f,ficha:true};}
+  return lejos?{n:lejos}:null;
 }
+function llevarAPieza(tok){
+  var d=vistaDePieza(tok);if(!d)return;
+  if(d.ficha&&d.n===actual){if(!hojaVisible)mostrarHoja(actual);alaVista(tok);return;}
+  ir(d.n,esDesc(d.n,actual)?'entrar':'salir',null,!d.ficha).then(function(){if(d.ficha&&actual===d.n)alaVista(tok);});
+}
+// Lo que está más abajo en la ficha se trae a la vista
+function alaVista(tok){
+  var e=qa('[data-t~="'+tok+'"]',hoja).filter(function(q){return q.getClientRects().length;})[0],c=$('h-cuerpo');
+  if(e&&c.contains(e)){var r=e.getBoundingClientRect(),k=c.getBoundingClientRect();if(r.top<k.top||Math.min(r.bottom,r.top+48)>k.bottom)c.scrollTop+=r.top-k.top-12;}
+  pintarResalte(resActual());if(fijado)rellenarExtra(fijado);
+}
+// Por qué no hay a dónde llevarte
+function porQueNo(tok){return tok==='foco'||tok==='trazo-foco'?AL_PASAR:qa('.o-halo-nodo[data-t~="'+tok+'"]',mapa).length?AL_HALO:tok+' no se ve suelto en este mapa.';}
 
 /* ---- Inspector ---- */
 function valorTxt(t){
@@ -21800,8 +21832,7 @@ function rellenarExtra(t){
     hx('p',null,x,'Se ven '+c.aqui+' de '+c.total+(c.total===1?' pieza':' piezas')+' en esta vista.');
     if(t==='foco'||t==='trazo-foco'||t==='espacio-1')hx('p',null,x,AL_PASAR);
     if(t==='tiempo-pasar'||t==='espacio-1'||t==='espacio-2')hx('p',null,x,AL_HALO);
-    if(!c.aqui){var tiene=c.els.some(function(e){var pz=pieza(e.getAttribute('data-id'));return pz&&pz.escena;});
-      if(tiene){var b=hx('button','btn mini',x);b.type='button';b.appendChild(ic('map-pin',14));b.appendChild(document.createTextNode('Llévame a donde se ve'));b.addEventListener('click',function(){llevar(t);});}}
+    if(!c.aqui){if(vistaDePieza(t)){var b=hx('button','btn mini',x);b.type='button';b.appendChild(ic('map-pin',14));b.appendChild(document.createTextNode('Llévame a donde se ve'));b.addEventListener('click',function(){llevarAPieza(t);});}}
   }else hx('p',null,x,'Ninguna pieza de este mapa lo usa todavía.');
   if(COL[t]){
     var cs=contrasteDe(t);
