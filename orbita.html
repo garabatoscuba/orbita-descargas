@@ -860,9 +860,16 @@ html.arrastrando,html.arrastrando *{cursor:grabbing!important;user-select:none!i
 .cam-n.luego text{fill:var(--tinta-suave)}
 .cam-detras{fill:var(--papel);pointer-events:none}
 .mapa.estrecho #v-camino svg{display:none}
-.mapa.estrecho .vistas:has(#v-camino:not([hidden])){left:min(50%,calc(100% - 186px))}
+/* Con Camino, los tres botones dejan sitio a la derecha a los de acercar y alejar (42 px, su margen y un hueco) */
+.mapa.estrecho .vistas:has(#v-camino:not([hidden])){left:max(149px,min(50%,calc(100% - 211px)))}
 .mapa.estrecho .cam-bar{bottom:calc(76px + env(safe-area-inset-bottom,0px));width:calc(100% - 24px);max-width:none;flex-wrap:wrap;padding:12px 14px}
 .mapa.estrecho .cam-bt{flex:1 1 100%;margin:0}
+/* Dentro de una bola, la barra es de una fila, para no taparla al cerrar su ficha: el mapa no se mueve. La parada se lee en «Paradas» */
+.mapa.estrecho:not(.en-todo) .cam-bt{display:none}
+.mapa.estrecho:not(.en-todo) .cam-bar{padding:8px 10px}
+.mapa.estrecho:not(.en-todo) .cam-bar:not(:has(.cam-quien)){flex-wrap:nowrap}
+.mapa.estrecho:not(.en-todo) .cam-bar .btn{flex:none}
+.mapa.estrecho:not(.en-todo) .cam-bar .btn.primario{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;display:block}
 .mapa.estrecho .cam-lis{left:12px;right:12px;width:auto;top:auto;bottom:calc(76px + env(safe-area-inset-bottom,0px));max-height:60%}
 .mapa.estrecho:has(.cam-bar:not([hidden]),.cam-lis:not([hidden])) .zoom{visibility:hidden}
 /* El índice: todo el contenido en una lista, cada bola dentro de la suya. Tapa el mapa, que se queda quieto debajo; la ficha
