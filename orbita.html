@@ -326,6 +326,7 @@ svg:focus:not(:focus-visible){outline:none}
 button.mi-b{cursor:pointer}button.mi-b:hover{color:var(--po-aqui)}
 .mi-b small{display:block;margin-top:1px;font-size:13px;line-height:18px;font-weight:400;letter-spacing:0;color:var(--tinta-suave)}
 .mi-t{margin:0;padding:0 4px;font-size:13px;line-height:18px;color:var(--tinta-suave)}
+.mi-mat{display:none}
 .mi-t.es-error{color:var(--ui-aviso)}.mi-t:empty{display:none}
 .mi-s{padding:6px 4px;border:0;border-radius:8px;background:none;color:var(--tinta-suave);font:inherit;font-size:13px;line-height:18px;cursor:pointer}
 .mi-s:hover{color:var(--tinta)}
@@ -444,6 +445,7 @@ button.mi-b{cursor:pointer}button.mi-b:hover{color:var(--po-aqui)}
   .mi-tabs .con-punto::before{content:"";position:absolute;right:-5px;top:8px;width:6px;height:6px;border-radius:50%;background:#F9C846}
   .po-cuerpo,.po-mio{order:4;width:100%;height:auto;min-height:0;padding:14px 16px 24px;overflow:visible}
   .po-cuerpo .po-elige{display:none}.portada[data-tab="mio"] .po-cuerpo,.portada:not([data-tab="mio"]) .po-mio{display:none}
+  .po-mio .mi-mat{display:block;margin-top:14px}
   .mi-pie{order:5;margin-top:auto;padding:0 16px calc(16px + env(safe-area-inset-bottom,0px))}
   .po-temas{max-height:none}
   .po-tema{padding:8px 4px}.mi-b{padding:8px 4px}
@@ -23932,7 +23934,7 @@ function miChico(par,t,f){var b=hx('button','mi-s',par,t);b.type='button';b.addE
 function cuPinta(volver){cuVez++;cuEl.textContent='';CU.scrollTop=0;miOtros();miEl.hidden=!!volver||!miEl.firstChild;
   if(volver){var v=hx('button','mi-s cu-volver',cuEl);v.type='button';v.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>';hx('span',null,v,volver.t||'Mis grupos');v.addEventListener('click',volver.f||function(){cuVer(true);});v.focus({preventScroll:true});}}
 function cuCampo(par,id,txt,tipo,auto){var l=hx('label','cu-et',par,txt);l.htmlFor=id;var i=hx('input','cu-campo',par);i.id=id;i.type=tipo;i.autocomplete=auto;i.required=true;i.spellcheck=false;i.setAttribute('autocapitalize','none');return i;}
-function cuEntrar(aviso,profe){if(AL&&!aviso&&!profe){cuElige();return;}cuPinta(AL?{t:'Entrar',f:cuElige}:false);hx('h3','po-elige',cuEl,'Entrar');hx('p','mi-t',cuEl,'Para profesores, con tu cuenta de Exa.');
+function cuEntrar(aviso,profe){if(AL&&!aviso&&!profe){cuElige();return;}cuPinta(AL?{t:'Entrar',f:cuElige}:false);hx('h3','po-elige',cuEl,'Entrar');hx('p','mi-t',cuEl,'Para profesores, con tu cuenta de Exa. Las materias se ven sin cuenta.');
   var f=hx('form','cu-form',cuEl);f.noValidate=true;f.style.marginTop='10px';var co=cuCampo(f,'cu-correo','Correo','email','username'),cl=cuCampo(f,'cu-clave','Contraseña','password','current-password');
   // El ojito: enseña lo escrito mientras está abierto. Solo sale si hay algo escrito (el hueco del placeholder lo dice, ver .cu-ojo)
   var cv=hx('div','cu-clave-c'),oj=hx('button','cu-ojo',cv);f.insertBefore(cv,cl);cv.insertBefore(cl,oj);oj.type='button';
@@ -23942,16 +23944,17 @@ function cuEntrar(aviso,profe){if(AL&&!aviso&&!profe){cuElige();return;}cuPinta(
   var r=hx('label','cu-rec',f),ck=hx('input',null,r);ck.type='checkbox';ck.checked=true;hx('span',null,r,'Recordarme en este aparato');
   var es=hx('p','mi-t',f,aviso||'');es.setAttribute('role','status');if(aviso)es.classList.add('es-error');
   var b=hx('button','mi-b',f,'Entrar');b.type='submit';
-  var o=hx('a',null,f,'¿Olvidaste la contraseña?');o.href='https://exa.estudiogarabatos.com/acceso';o.target='_blank';o.rel='noopener';
+  var o=hx('a',null,f,'¿Olvidaste la contraseña?');o.href='https://exa.estudiogarabatos.com/acceso';o.target='_blank';o.rel='noopener';miMaterias();
   f.addEventListener('submit',function(e){e.preventDefault();if(b.disabled)return;es.classList.add('es-error');
     if(!co.value.trim()||co.validity.typeMismatch){es.textContent='Escribe tu correo.';co.focus();return;}if(!cl.value){es.textContent='Escribe tu contraseña.';cl.focus();return;}
     var vez=cuVez;ojo(false);b.disabled=true;b.textContent='Entrando…';es.textContent='';
-    exaEntra(co.value.trim(),cl.value,ck.checked).then(function(){cl.value='';cuOtra=false;if(BIVOO&&BIVOO.cambia())return;if(poAbierta){cuVer();CU.focus({preventScroll:true});}},
+    exaEntra(co.value.trim(),cl.value,ck.checked).then(function(){cl.value='';cuOtra=false;cuRecien=true;if(BIVOO&&BIVOO.cambia())return;if(poAbierta){cuVer();CU.focus({preventScroll:true});}},
       function(x){if(cuVez!==vez)return;b.disabled=false;b.textContent='Entrar';es.textContent=cuFallo(x);cl.focus();cl.select();});});}
 // Si no llega: se dice y se puede volver a intentar
 // Sesión cerrada: si aun así hay una cuenta guardada (cambió mientras se buscaba), se prueba una vez con ella; si no, se borra. Nunca a la vez
 // tu nombre y el formulario
-var cuOtra=false;
+// cuRecien: acaba de entrar. Si no tiene cursos, en el teléfono se le enseñan las materias en vez de dejarle donde estaba el formulario
+var cuOtra=false,cuRecien=false;
 function cuFuera(e){if(cuentaLee()&&!cuOtra){cuOtra=true;cuVer();return;}cuOtra=false;cuentaPone(null);cuEntrar(cuFallo(e));}
 function cuNoLlega(es,e,otra){if(e.cod==='fuera'){cuFuera(e);return;}es.textContent=cuFallo(e);es.classList.add('es-error');miChico(es.parentNode,'Reintentar',otra);}
 // Los profesores vinculados a quien entra: los de su equipo y los que comparten un examen con él. Nunca todos los de la plataforma:
@@ -23977,7 +23980,7 @@ function cuVer(quieta){var c=cuentaLee();if(!c){if(esAlumno())alVer();else cuEnt
   if(D){D.cursos.forEach(function(k){var a=k.asignatura||{},t=a.nombre||k.nombre,G=D.grupos.filter(function(g){return g.curso_id===k.id;}),eq=k.profesor_id!==D.id?' · eres del equipo':'';
       G.forEach(function(g){miBoton(cuEl,t,g.nombre+' · '+cuN(D.n[g.id]||0,'alumno','alumnos')+eq,function(){cuGrupo(g,t);});});
       if(!G.length)miBoton(cuEl,t,'Todavía no tiene grupos'+eq);});
-    if(!D.cursos.length)hx('p','mi-t',cuEl,'Todavía no tienes cursos. Se crean en Exa.');
+    if(!D.cursos.length){hx('p','mi-t',cuEl,'Ya estás dentro y puedes ver todas las materias. Todavía no tienes cursos: se crean en Exa y salen aquí.');miMaterias();if(cuRecien)poTab('');}cuRecien=false;
     if(D.con.length)miChico(cuEl,cuN(D.con.length,'profesor contigo','profesores contigo'),function(){cuPinta(true);hx('h3','po-elige',cuEl,'Profesores contigo');D.con.forEach(function(p){miBoton(cuEl,p.nombre||'Sin nombre',p.por.join(' · '));});});
     if(quieta||Math.abs(Date.now()-D.t)<36e5)return;
     cuPide().then(function(){if(cuVez===vez&&poAbierta)cuVer(true);},function(e){if(cuVez===vez&&e.cod==='fuera')cuFuera(e);});return;}
@@ -24087,7 +24090,7 @@ function bvMensaje(e,a,C){var m=C.map(function(x){return TEMAS[x.t].nombre;}),t=
   return 'Hola, '+e.nombre+'. Este es tu Bivoo'+(t?', con '+t:'')+':\n'+bvEnlace(a)+'\n\nSe abre al tocarlo, sin instalar nada. Es solo tuyo, no lo compartas.';}
 function alDeEnlace(t){var m=/#(soy=)?([A-Za-z0-9]{5})-?([A-Za-z0-9]{5})$/.exec(t||'');return m?{si:!!m[1],c:(m[2]+m[3]).toUpperCase()}:null;}
 // Se abrió con el enlace de un alumno. si: ya dijo «soy yo» en la página de Bivoo
-function alEnlace(){if(location.hash==='#profe'){try{history.replaceState(history.state,'',location.pathname+location.search);}catch(e){}abrirPortada(true);if(!cuentaLee()&&!esAlumno())cuEntrar('',true);return;}
+function alEnlace(){if(location.hash==='#profe'){try{history.replaceState(history.state,'',location.pathname+location.search);}catch(e){}abrirPortada(true);poTab('mio');if(!cuentaLee()&&!esAlumno())cuEntrar('',true);return;}
   var x=AL&&alDeEnlace(location.hash);if(!x)return;try{history.replaceState(history.state,'',location.pathname+location.search);}catch(e){}
   if(esAlumno()&&AL.estado().codigo===x.c){abrirPortada(true);cuVer(true);return;}
   abrirPortada(true);var c=cuentaLee();
@@ -24135,6 +24138,10 @@ CU.addEventListener('scroll',miBorde);if(window.ResizeObserver){var miRO=new Res
 // En el teléfono no caben los dos lados: se elige con dos palabras bajo el Yo. El punto, si hay algo nuevo
 function miTabs(){var T=PO.querySelectorAll('.mi-tabs button');if(!T.length)return;var m=PO.getAttribute('data-tab')==='mio';
   T[1].textContent=cuentaLee()||esAlumno()||miEl.firstChild?'Mi espacio':'Entrar';T[1].classList.toggle('con-punto',hayNueva);T[0].setAttribute('aria-pressed',m?'false':'true');T[1].setAttribute('aria-pressed',m?'true':'false');}
+
+function poTab(v){PO.classList.remove('entra');PO.setAttribute('data-tab',v);miTabs();}
+// Solo se ve en el teléfono, que es donde las materias quedan en la otra pestaña
+function miMaterias(){miBoton(cuEl,'Ver las materias','',function(){poTab('');PO.scrollTop=0;}).classList.add('mi-mat');}
 
 /* ---- Lo que pide la app de Android ---- */
 var avisoEl=null,tAviso=0;
@@ -24624,7 +24631,7 @@ PO.addEventListener('click',function(e){if(e.target.closest('#po-volver')){cerra
   if(e.target.closest('#mi-salir')){if(esAlumno()){alSale();return;}exaSale();if(BIVOO&&BIVOO.cambia())return;cuEntrar();return;}
   if(e.target.closest('#mi-acerca')){abrirAcerca();return;}
   if(e.target.closest('#mi-modo')){ponerTema(tema==='dark'?'light':'dark');PO.classList.remove('entra');armarPortada();barraPortada();POC.innerHTML=$('fondo').innerHTML;$('mi-modo').focus();return;}
-  var tb=e.target.closest('.mi-tabs button');if(tb){PO.classList.remove('entra');PO.setAttribute('data-tab',tb.getAttribute('data-tab'));miTabs();return;}
+  var tb=e.target.closest('.mi-tabs button');if(tb){poTab(tb.getAttribute('data-tab'));return;}
   var pm=e.target.closest('.po-mapa');if(pm){var va=pm.getAttribute('data-va');if(!TEMAS.yo||!TEMAS.yo.listo)cerrarPortada();else if(va)miVa({a:'yo',b:va});else viajarPortada('yo');return;}
   // Tocar su bola en el Yo entra igual que tocar su nombre
   var b=e.target.closest('.po-tema,.po-bola'),id=b&&b.getAttribute('data-tema');if(id&&TEMAS[id].listo)viajarPortada(id);});
