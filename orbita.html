@@ -11709,7 +11709,7 @@ function abrir(caja,M){
     if(V&&V.uni)V.uni(gen()).forEach(function(v,i){if(v)gl.uniform4fv(u['P'+(i+1)],v);});
     gl.drawArrays(gl.TRIANGLES,0,3);return true;}
   /* ---- El sitio de cada cosa ---- */
-  function geo(){var W=F.W,Hh=F.H,an=W>=640&&W>Hh*1.05,g={W:W,H:Hh,an:an};if(an){var D=Math.min(Hh-104,W*0.655);g.D=D;g.x=Math.max(D/2+22,(W*0.70-D)/2+D/2);g.y=D/2+22;g.ru={x:g.x-Math.min(D*0.40,190),y:g.y+D/2+20,w:Math.min(D*0.80,380),h:44};var x0=g.x+D/2+22,w=W-x0-14,ha=Math.min(w*1.36,Hh*0.62);g.ap={x:x0,y:14,w:w,h:ha};g.la={x:x0+Math.max(0,(w-230)/2),y:14+ha+34,w:Math.min(w,230),h:Math.min(Hh-ha-34-14-26,Math.min(w,230)*1.15)};}
+  function geo(){var W=F.W,Hh=F.H,qs=M.sitio&&M.sitio(W,Hh);if(qs){qs.esc=OBJ[S.o].campo/S.zoom/qs.D;return G=qs;}var an=W>=640&&W>Hh*1.05,g={W:W,H:Hh,an:an};if(an){var D=Math.min(Hh-104,W*0.655);g.D=D;g.x=Math.max(D/2+22,(W*0.70-D)/2+D/2);g.y=D/2+22;g.ru={x:g.x-Math.min(D*0.40,190),y:g.y+D/2+20,w:Math.min(D*0.80,380),h:44};var x0=g.x+D/2+22,w=W-x0-14,ha=Math.min(w*1.36,Hh*0.62);g.ap={x:x0,y:14,w:w,h:ha};g.la={x:x0+Math.max(0,(w-230)/2),y:14+ha+34,w:Math.min(w,230),h:Math.min(Hh-ha-34-14-26,Math.min(w,230)*1.15)};}
     else{var D2=Math.min(W-26,Hh-136);g.D=D2;g.x=W/2;g.y=D2/2+13;var y=g.y+D2/2+18,lw=Math.min(96,W*0.24);g.la={x:14,y:y,w:lw,h:Hh-y-12};g.bo={x:14+lw+12,y:y,w:W-lw-40,h:42};g.ru={x:14+lw+12,y:y+52,w:W-lw-40,h:Math.max(34,Hh-y-52-14)};}
     g.esc=OBJ[S.o].campo/S.zoom/g.D;return G=g;}
   function mundo(x,y){return [S.x+(x-G.x)*G.esc,S.y-(y-G.y)*G.esc];}function pant(x,y){return [G.x+(x-S.x)/G.esc,G.y-(y-S.y)/G.esc];}
@@ -11868,7 +11868,7 @@ function abrir(caja,M){
   function dibujar(){
     var g=geo(),fs=F.fs,fp=F.fp;campo(g);rueda(g.ru);lado(g.la);
     if(g.an){aparato(g.ap);F.txt('Enfocar',g.ru.x-10,g.ru.y+g.ru.h/2+fs*0.35,{px:fs,al:'right',col:F.C.suave,halo:false});F.txt('La muestra, de lado',g.la.x,g.la.y-9,{px:fp,col:F.C.suave,halo:false});}
-    else{var w=(g.bo.w-18)/4,i=S.cam?S.cam.a:S.o;LO.forEach(function(o,j){var x=g.bo.x+j*(w+6),on=o===i;F.caja(x,g.bo.y,w,g.bo.h,9);c.fillStyle=on?F.C.tinta:F.C.alto;c.fill();if(!on){c.strokeStyle=F.C.hilo;c.lineWidth=1;c.stroke();}c.fillStyle=OBJ[o].col;F.caja(x+w/2-11,g.bo.y+7,22,4,2);c.fill();if(o===100){c.strokeStyle='rgba(120,130,136,.8)';c.lineWidth=0.8;c.stroke();}F.txt(o+'×',x+w/2,g.bo.y+30,{al:'center',px:15,peso:650,col:on?F.C.papel:F.C.tinta,halo:false});});}
+    else{if(g.ap)aparato(g.ap);if(g.bo){var w=(g.bo.w-18)/4,i=S.cam?S.cam.a:S.o;LO.forEach(function(o,j){var x=g.bo.x+j*(w+6),on=o===i;F.caja(x,g.bo.y,w,g.bo.h,9);c.fillStyle=on?F.C.tinta:F.C.alto;c.fill();if(!on){c.strokeStyle=F.C.hilo;c.lineWidth=1;c.stroke();}c.fillStyle=OBJ[o].col;F.caja(x+w/2-11,g.bo.y+7,22,4,2);c.fill();if(o===100){c.strokeStyle='rgba(120,130,136,.8)';c.lineWidth=0.8;c.stroke();}F.txt(o+'×',x+w/2,g.bo.y+30,{al:'center',px:15,peso:650,col:on?F.C.papel:F.C.tinta,halo:false});});}}
     etiqueta(g);}
   cuaderno();pone('cebolla');F.principal(dZ.w,mO.d);F.aviso('Toca lo que veas para saber qué es. Con la rueda subes y bajas por dentro.','orbita-microscopio-visto',7000);
   return F.empezar(mM1.B[0]);
@@ -14670,7 +14670,10 @@ function abrir(caja,M){
   /* ---- Dónde va cada cosa ---- */
   function geo(){var w=F.W,h=F.H,g=w>640,a=Math.round(h*0.40),b=Math.round(h*0.65),n=a*1.3;return {g:g,a:a,b:b,n:n,x0:n*0.58,x1:w*(g?0.88:0.86),y:a*0.55,r:Math.max(5,n*0.026),gx0:g?58:40,gx1:w-(g?20:10),gy0:b+F.fs*3.1,gy1:h-F.fs*2.4};}
   function X(g,i){return g.x0+(i+0.5)/N*(g.x1-g.x0);}
-  function Yo(g,u){return g.y+Math.sin(Math.max(0,u-0.16)*6)*g.a*0.03;}
+  // Recto mientras dura la foto del cuerpo; la curva empieza después, poco a poco
+  function Yo(g,u){var s=Math.max(0,u-Math.max(0.16,0.24*g.n/(g.x1-g.x0)));return g.y+Math.sin(s*6)*Math.min(1,s/0.14)*g.a*0.03;}
+  // La foto se desvanece por la derecha: el axón dibujado la sigue sin escalón
+  var fun=null;function fundida(im){if(!fun){fun=document.createElement('canvas');var n=fun.width=fun.height=im.naturalWidth,x=fun.getContext('2d'),d=x.createLinearGradient(n*0.88,0,n*0.985,0);x.drawImage(im,0,0,n,n);d.addColorStop(0,'rgba(0,0,0,0)');d.addColorStop(1,'#000');x.globalCompositeOperation='destination-out';x.fillStyle=d;x.fillRect(n*0.88,0,n*0.12+1,n);}return fun;}
   function toca(x,y,f){var g=geo(),i=Math.round((x-g.x0)/(g.x1-g.x0)*N);
     if(intro||vista!=='axon'||md!=='libre'&&!(Math.abs(x-X(g,S.e))<24))return;if(f==='baja'){if(y>g.a)ag=y>g.b?null:null;else ag=Math.abs(x-X(g,S.e))<24&&y<g.y+g.r?'e':'g';if(ag==='g'&&x>g.x0-g.a*0.35){mio();dale(Math.max(3,Math.min(N-4,i)));}}
     if(ag==='e'){S.e=Math.max(2,Math.min(N-3,i));lee();F.pedir();}if(f==='sube')ag=null;}
@@ -14693,11 +14696,11 @@ function abrir(caja,M){
     for(i=0;i<N;i+=3){var v=A.V[i],b=Math.max(0,Math.min(1,(v+48)/85));if(b<0.03)continue;var rr=g.r*(2.6+2.4*b),xx=X(g,i),yy=Yo(g,i/N),gg=l.createRadialGradient(xx,yy,0,xx,yy,rr),k3=(g.x1-g.x0)/N*3/rr*1.1;gg.addColorStop(0,rgb(osc?[255,170,80]:[255,150,40],Math.min(1,b*k3).toFixed(3)));gg.addColorStop(1,'rgba(255,140,50,0)');l.fillStyle=gg;l.fillRect(xx-rr,yy-rr,2*rr,2*rr);}
     c.drawImage(luz,0,0,luz.width*E4,luz.height*E4);
     // El cuerpo y las ramas: la ilustración, que se enciende con el voltaje del principio del axón
-    var im=IM.neurona,ni=g.n,ix=g.x0-ni*0.78,iy=Yo(g,0)-ni*0.502,enc=Math.max(0,Math.min(1,(vs+48)/80));if(im.naturalWidth){c.save();c.beginPath();c.rect(0,0,ix+ni*0.985,g.a);c.clip();c.drawImage(im,ix,iy,ni,ni);c.restore();if(enc>0.02){var cx=ix+ni*0.61,gl=c.createRadialGradient(cx,g.y,0,cx,g.y,ni*0.3);gl.addColorStop(0,'rgba(255,190,90,'+(0.55*enc)+')');gl.addColorStop(1,'rgba(255,150,50,0)');c.fillStyle=gl;c.fillRect(0,0,cx+ni*0.3,g.a);}}
+    var im=IM.neurona,ni=g.n,ix=g.x0-ni*0.78,iy=Yo(g,0)-ni*0.502,enc=Math.max(0,Math.min(1,(vs+48)/80));if(im.naturalWidth){c.drawImage(fundida(im),ix,iy,ni,ni);if(enc>0.02){var cx=ix+ni*0.61,gl=c.createRadialGradient(cx,g.y,0,cx,g.y,ni*0.3);gl.addColorStop(0,'rgba(255,190,90,'+(0.55*enc)+')');gl.addColorStop(1,'rgba(255,150,50,0)');c.fillStyle=gl;c.fillRect(0,0,cx+ni*0.3,g.a);}}
     // Los terminales, al final del axón
     var ve=A.V[N-1],ce=col(ve),FI=[];[-0.62,-0.3,0,0.32,0.64].forEach(function(a,j){var L=(w-g.x1)*(0.62+az(j+40)*0.2),H=[];rama(g.x1,Yo(g,1),a,L,g.r*0.9,j+50,function(Z){H=Z;});FI.push(H);trazo(H,rgb(osx(ce,0.55)),0.12,1.12);trazo(H,rgb(ce),0,0.92);trazo(H,rgb(osx(ce,1.4),0.7),-0.2,0.25);});
     // El axón: una tira de color por trozo y encima la luz, para que parezca un cable
-    for(i=0;i<N;i++){u=i/N;var x=X(g,i),y=Yo(g,u),fu=Math.min(1,(x-g.x0)/(g.n*0.2)),r=(g.n*0.0165+(g.r-g.n*0.0165)*Math.min(1,i/40))*(i>N-4?Math.sqrt(1-Math.pow((i-N+4)/4.4,2)):1),wi=(g.x1-g.x0)/N+1.2,ca=col(A.V[i]),z=c.createLinearGradient(0,y-r,0,y+r);z.addColorStop(0,rgb(osx(ca,0.72)));z.addColorStop(0.28,rgb(osx(ca,1.38)));z.addColorStop(0.55,rgb(ca));z.addColorStop(1,rgb(osx(ca,0.4)));c.fillStyle=z;c.globalAlpha=Math.max(0,fu);c.fillRect(x-wi/2,y-r,fu<1?wi-1.2+0.3:wi,2*r);c.globalAlpha=1;}
+    for(i=0;i<N;i++){u=i/N;var x=X(g,i),y=Yo(g,u),fu=Math.min(1,(x-g.x0)/(g.n*0.11)),r=(g.n*0.0165+(g.r-g.n*0.0165)*Math.min(1,i/40))*(i>N-4?Math.sqrt(1-Math.pow((i-N+4)/4.4,2)):1),wi=(g.x1-g.x0)/N+1.2,ca=col(A.V[i]),z=c.createLinearGradient(0,y-r,0,y+r);z.addColorStop(0,rgb(osx(ca,0.72)));z.addColorStop(0.28,rgb(osx(ca,1.38)));z.addColorStop(0.55,rgb(ca));z.addColorStop(1,rgb(osx(ca,0.4)));c.fillStyle=z;c.globalAlpha=Math.max(0,fu);c.fillRect(x-wi/2,y-r,fu<1?wi-1.2+0.3:wi,2*r);c.globalAlpha=1;}
     FI.forEach(function(H,j){var p=H[H.length-1],rb=g.r*0.8,gt=c.createRadialGradient(p[0]-rb*0.3,p[1]-rb*0.4,0,p[0],p[1],rb);gt.addColorStop(0,rgb(osx(ce,1.6)));gt.addColorStop(1,rgb(osx(ce,0.55)));F.bola(p[0],p[1],rb,gt);
       suelta.forEach(function(s){if(s.b!==j||s.t<0)return;var d=rb+s.t*s.v*(w-g.x1)*0.5;c.globalAlpha=1-s.t;F.bola(p[0]+Math.cos(s.a)*d,p[1]+Math.sin(s.a)*d,2.4,osc?'#8ff0d0':'#1d9a78');c.globalAlpha=1;});});
     golpes.forEach(function(q){var xx=X(g,q.i),yy=Yo(g,q.i/N),f=q.t/0.6;c.strokeStyle='rgba(255,'+(osc?'255,255':'120,40')+','+(1-f)+')';c.lineWidth=3*(1-f)+0.5;c.beginPath();c.arc(xx,yy,g.r+f*g.r*3,0,7);c.stroke();});
@@ -16713,7 +16716,7 @@ function abrir(caja,M){
   return F.empezar(bC);
 }
 })();
-/* Tabla periódica viva: los 118 elementos, coloreados por bloque o por una propiedad, con sus electrones por capas.
+/* Tabla periódica viva: los 118 elementos, coloreados por familia, por bloque o por una propiedad, con sus electrones por capas.
    Electronegatividad de Pauling; radio covalente de Cordero y otros (2008), en pm; primera ionización en kJ/mol. La masa atómica se calcula con los
    isótopos naturales de AME2026 y NUBASE2026, los datos de Física nuclear. Usa su base de simuladores (T.simulador). Borrador por revisar */
 (function(){
@@ -16737,11 +16740,31 @@ function sitio(Z){var i=[0,2,10,18,36,54,86,118],p=1;while(Z>i[p])p++;var d=Z-i[
   if(p===1)col=Z===1?1:18;else if(p<4)col=d<=2?d:18-q;else if(p<6)col=d;else if(d<=2)col=d;else if(d<=16)return {fila:p+2,col:d,per:p,grupo:null,bloque:'f'};else col=d-14;
   return {fila:p,col:col,per:p,grupo:col,bloque:Z===2||col<=2?'s':col>12?'p':'d'};}
 var L=SIM.map(function(s,i){var o=sitio(i+1);o.Z=i+1;o.s=s;o.en=EN[i]==null?null:EN[i];o.ra=RA[i]==null?null:RA[i];o.io=IO[i]==null?null:IO[i];return o;});
+// Las familias, con los colores de las tablas de clase. [color, en la leyenda, de uno solo, clase, qué son]
+var FAM={
+  al:['#1f4f91','alcalinos','Metal alcalino','metal','Tienen un electrón en la última capa y lo pierden con facilidad, así que reaccionan mucho. El hidrógeno va encima, pero no es un metal.'],
+  at:['#fdb913','alcalinotérreos','Metal alcalinotérreo','metal','Tienen dos electrones en la última capa y suelen perder los dos. Reaccionan bastante, algo menos que los alcalinos.'],
+  tr:['#0a86cc','de transición','Metal de transición','metal','Los del centro de la tabla, como el hierro, el cobre, la plata y el oro. Muchos dan compuestos de colores.'],
+  la:['#c9d691','lantánidos','Lantánido, un metal','metal','Se parecen mucho entre sí. Van abajo para que la tabla no salga tan ancha: su sitio es detrás del bario.'],
+  ac:['#5fa68a','actínidos','Actínido, un metal','metal','Todos son radiactivos. Van abajo para que la tabla no salga tan ancha: su sitio es detrás del radio.'],
+  ot:['#7b2a8f','otros metales','Metal','metal','Como el aluminio, el estaño y el plomo. Suelen ser más blandos que los de transición y fundirse antes.'],
+  me:['#e31b43','Metaloides','Metaloide','me','También se llaman semimetales. Quedan entre los metales y los no metales. Con silicio, por ejemplo, se hacen los chips.'],
+  nm:['#f47b20','otros no metales','No metal','no','Hidrógeno, carbono, nitrógeno, oxígeno, fósforo, azufre y selenio. Casi todo lo vivo está hecho de ellos.'],
+  ha:['#a5b01f','halógenos','Halógeno, un no metal','no','Les falta un electrón para completar la última capa, así que reaccionan con facilidad. Con los metales forman sales: cloro y sodio, la sal de cocina.'],
+  ga:['#0b7a43','gases nobles','Gas noble, un no metal','no','Tienen completa la última capa, y por eso casi no reaccionan.']};
+function familia(e){var z=e.Z;if(z===1||[6,7,8,15,16,34].indexOf(z)>=0)return 'nm';if([5,14,32,33,51,52,84].indexOf(z)>=0)return 'me';if(e.bloque==='f')return z<80?'la':'ac';
+  return e.grupo===1?'al':e.grupo===2?'at':e.grupo===17?'ha':e.grupo===18?'ga':e.grupo<13?'tr':'ot';}
+L.forEach(function(e){e.fam=familia(e);e.cla=FAM[e.fam][3];});
+var DICE={familia:'Cada color es una familia: elementos que se parecen en cómo reaccionan. La línea gruesa separa los metales, los metaloides y los no metales.',
+  metal:'Conducen bien la electricidad y el calor, casi todos brillan y se pueden doblar, y suelen perder electrones. Son la mayor parte de la tabla.',
+  no:'Suelen conducir mal, y atraen o comparten electrones. Están a la derecha, menos el hidrógeno.',
+  bloque:'El bloque dice en qué clase de orbital entra el último electrón al ir llenando el átomo: s, p, d o f. Un orbital es la zona donde es más probable encontrar al electrón. En los s caben 2 electrones; en los p, 6; en los d, 10, y en los f, 14. Por eso cada bloque tiene ese número de columnas.',
+  ra:'Lo grande que es el átomo cuando está unido a otro.',io:'La energía que cuesta quitarle un electrón al átomo.',en:'La fuerza con que un átomo atrae los electrones de un enlace.'};
 var PROP={en:['Electronegatividad','',2],ra:['Radio covalente','pm',0],io:['Primera ionización','kJ/mol',0]};
-(T.herramientas=T.herramientas||{}).tabla={nombre:'Tabla periódica viva',boton:'Abrir la tabla periódica',abrir:abrir,idea:'Tocas un elemento y ves sus electrones; la coloreas por tamaño o por lo que atrae',
-  mini:'<g fill="var(--inorganica)"><rect x="12" y="8" width="8" height="8"/><rect x="12" y="18" width="8" height="8"/><rect x="22" y="18" width="8" height="8"/><rect x="12" y="28" width="18" height="8"/><rect x="12" y="38" width="18" height="8"/></g><g fill="var(--fisica)"><rect x="32" y="28" width="46" height="18"/></g><g fill="var(--organica)"><rect x="118" y="8" width="8" height="8"/><rect x="80" y="18" width="46" height="28"/></g><rect x="32" y="52" width="74" height="10" fill="var(--analitica)"/>',fisica:{lista:L,config:config,capas:capas}};
+(T.herramientas=T.herramientas||{}).tabla={nombre:'Tabla periódica viva',boton:'Abrir la tabla periódica',abrir:abrir,idea:'Tocas un elemento y ves sus electrones; la coloreas por familia, por tamaño o por lo que atrae',
+  mini:'<g fill="var(--inorganica)"><rect x="12" y="8" width="8" height="8"/><rect x="12" y="18" width="8" height="8"/><rect x="22" y="18" width="8" height="8"/><rect x="12" y="28" width="18" height="8"/><rect x="12" y="38" width="18" height="8"/></g><g fill="var(--fisica)"><rect x="32" y="28" width="46" height="18"/></g><g fill="var(--organica)"><rect x="118" y="8" width="8" height="8"/><rect x="80" y="18" width="46" height="28"/></g><rect x="32" y="52" width="74" height="10" fill="var(--analitica)"/>',fisica:{lista:L,familias:FAM,config:config,capas:capas}};
 function abrir(caja,M){
-  var FN=window.ORBITA_TEMAS['fisica-nuclear'],F=FN.simulador(caja,M,{dibujar:dibujar,toca:toca,paso:paso,cursor:'pointer'}),C=F.C,fmt=F.fmt,modo='bloque',Z=8,reto=null,bien=0,van=0,cw=1,ch=1,ox=0,oy=0,giro=0,Zb=null,elige=false,vis=[];
+  var FN=window.ORBITA_TEMAS['fisica-nuclear'],F=FN.simulador(caja,M,{dibujar:dibujar,toca:toca,paso:paso,cursor:'pointer'}),C=F.C,fmt=F.fmt,modo='familia',ver=null,ley=[],Z=8,reto=null,bien=0,van=0,cw=1,ch=1,ox=0,oy=0,giro=0,Zb=null,elige=false,vis=[];
   var COL={s:C.beta,p:C.verde,d:C.naranja,f:C.rosa};
   function nom(z){return FN.elementos[z];}
   // Media de los isótopos naturales con su masa atómica; null si no hay una composición natural
@@ -16749,14 +16772,15 @@ function abrir(caja,M){
   T.lab.estilos();var s0=F.sec('Busca'),lb=F.el('label','lb-num',s0),bu=F.el('input',null,lb);bu.type='text';bu.placeholder='oro, Au o 79';bu.style.width='100%';bu.setAttribute('aria-label','Buscar un elemento');
   function pl(t){return t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();}
   bu.addEventListener('input',function(){var x=pl(bu.value),i,z=0;if(!x)return;for(i=1;i<=118&&!z;i++)if(String(i)===x||SIM[i-1].toLowerCase()===x)z=i;for(i=1;i<=118&&!z;i++)if(x.length>1&&pl(nom(i)).indexOf(x)===0)z=i;if(z&&z!==Z){Z=z;pon();}});
-  var s1=F.sec('El color'),mM=F.elegir(s1,[['Bloques','bloque'],['Radio','ra'],['Ionización','io'],['Electronegatividad','en']],function(v){modo=v;pon();});F.principal(mM.d);
-  var s2=F.sec('El elemento'),q=F.titulo(s2),d=F.datos(s2),q1=d('Configuración'),q2=d('Electrones por capa'),q3=d('Masa atómica'),q4=d('Radio covalente'),q5=d('Primera ionización'),q6=d('Electronegatividad');
+  var s1=F.sec('El color'),mM=F.elegir(s1,[['Familias','familia'],['Bloques','bloque'],['Radio','ra'],['Ionización','io'],['Electronegatividad','en']],function(v){modo=v;ver=null;pon();});F.principal(mM.d);
+  var mV=F.elegir(s1,[['Todos',null],['Metales','metal'],['Metaloides','me'],['No metales','no'],['Gases nobles','ga']],function(v){ver=v;pon();}),dV=F.mensaje(s1);
+  var s2=F.sec('El elemento'),q=F.titulo(s2),qF=F.el('p','tu-sub',s2),d=F.datos(s2),q1=d('Configuración'),q2=d('Electrones por capa'),q3=d('Masa atómica'),q4=d('Radio covalente'),q5=d('Primera ionización'),q6=d('Electronegatividad');
   F.el('p','tu-eti',s2,'Sus electrones, en cajas');var cj=F.el('div',null,s2);cj.style.cssText='display:flex;flex-wrap:wrap;gap:8px 12px;margin:0 0 12px';
   var aC=F.acciones(s2),bC=F.boton('tu-btn',aC,'Comparar con otro',function(){if(Zb||elige){Zb=null;elige=false;}else{elige=true;F.di('Toca el otro elemento.');}pon();}),mC=F.mensaje(s2);
   // Un cuadro por orbital: primero uno en cada caja y luego las parejas (regla de Hund)
   function cajas(){var o=sub(Z),g=NOB.filter(function(x){return x<Z;})[0],b=g?sub(g):{};cj.textContent='';Object.keys(o).filter(function(k){return !b[k];}).sort(function(a,b){return a[0]-b[0]||LET.indexOf(a[1])-LET.indexOf(b[1]);}).forEach(function(k){var w=F.el('div',null,cj),f=F.el('div',null,w),N=2*LET.indexOf(k[1])+1,i;f.style.cssText='display:flex;gap:2px';for(i=0;i<N;i++){var q=F.el('span',null,f,(o[k]>i?'↑':'')+(o[k]>N+i?'↓':''));q.style.cssText='width:22px;height:26px;display:grid;place-items:center;border:1.5px solid '+COL[k[1]]+';border-radius:5px;font-size:14px;letter-spacing:-2px';}var t=F.el('span',null,w,k+sup(o[k]));t.style.cssText='font-size:13px;color:var(--tinta-suave)';});}
   var s3=F.sec('¿Cuál gana?'),ms=F.mensaje(s3),cR=F.el('div','tu-sug si-sep',s3),a3=F.acciones(s3);var bO=F.boton('tu-btn',a3,'Pregúntame',otra);
-  F.nota('Lutecio y lawrencio van en el grupo 3; en otras tablas verás ahí el lantano y el actinio. Un hueco sin color es un valor que no se ha medido o que varía según la fuente. Electronegatividad en la escala de Pauling; radios de Cordero y otros (2008), en Mn, Fe y Co los de bajo espín; masas, de los isótopos naturales.');
+  F.nota('Lutecio y lawrencio van en el grupo 3; en otras tablas verás ahí el lantano y el actinio. Un hueco sin color es un valor que no se ha medido o que varía según la fuente. Electronegatividad en la escala de Pauling; radios de Cordero y otros (2008), en Mn, Fe y Co los de bajo espín; masas, de los isótopos naturales. Las familias cambian algo de una tabla a otra: a veces el polonio cuenta como metal, el astato como metaloide, y el cinc, el cadmio y el mercurio quedan fuera de los de transición. Del 109 en adelante la familia es la prevista, porque apenas se han podido estudiar.');
   F.leer([['tabla-periodica','La tabla periódica'],['configuracion','Configuración electrónica'],['radio-atomico','Radio atómico'],['energia-de-ionizacion','Energía de ionización'],['electronegatividad','Electronegatividad']]);
   function val(e,p){return e[p]==null?'sin dato':fmt(e[p],PROP[p][2])+(PROP[p][1]?' '+PROP[p][1]:'');}
   function otra(){var ps=['ra','io','en'],p=ps[Math.floor(Math.random()*3)],R=L.filter(function(e){return e.grupo&&(e.bloque==='s'||e.bloque==='p')&&e.per<6&&e[p]!=null;}),a,b,i=0;
@@ -16764,24 +16788,37 @@ function abrir(caja,M){
     bO.textContent='Otra pregunta';ms.textContent='¿Cuál tiene '+{ra:'el radio más grande',io:'la ionización más alta',en:'más electronegatividad'}[p]+'?';cR.textContent='';[a,b].forEach(function(e){F.boton('tu-chip',cR,e.s+', '+nom(e.Z),function(){responde(e);});});F.pedir();}
   function responde(e){if(!reto)return;var r=reto,o=e===r.a?r.b:r.a,ok=e[r.p]>o[r.p],g=ok?e:o,x=ok?o:e;van++;if(ok)bien++;cR.textContent='';reto=null;
     ms.textContent=(ok?'Bien. ':'No. ')+'Gana '+g.s+': '+val(g,r.p)+' frente a '+val(x,r.p)+'. '+(g.per===x.per?(r.p==='ra'?'En una fila, el tamaño baja hacia la derecha.':'En una fila, sube hacia la derecha, con algún escalón.'):(r.p==='ra'?'En una columna, el tamaño crece hacia abajo.':'En una columna, baja hacia abajo, con alguna excepción.'))+' Llevas '+bien+' de '+van+'.';F.di(ms.textContent);Z=g.Z;modo=r.p;pon();}
-  function pon(){mM(modo);var e=L[Z-1],n=nom(Z),m=masa(Z);q.h.textContent=n.charAt(0).toUpperCase()+n.slice(1)+', '+e.s;q.p.textContent='Z = '+Z+', período '+e.per+(e.grupo?', grupo '+e.grupo:'')+', bloque '+e.bloque;
+  function pon(){mM(modo);mV(ver);mV.d.hidden=modo!=='familia';dV.textContent=modo==='familia'&&ver?(FAM[ver]?FAM[ver][4]:DICE[ver]):DICE[modo];var e=L[Z-1],n=nom(Z),m=masa(Z);q.h.textContent=n.charAt(0).toUpperCase()+n.slice(1)+', '+e.s;q.p.textContent='Z = '+Z+', período '+e.per+(e.grupo?', grupo '+e.grupo:'')+', bloque '+e.bloque;qF.textContent=FAM[e.fam][2]+(Z>108?' (previsto)':'');
     q1.d.textContent=config(Z)+(Z>103?' (prevista)':'');q2.d.textContent=capas(Z).join(', ');q3.d.textContent=m?fmt(m,m<10?3:2)+' u':'sin isótopos naturales de referencia';q4.d.textContent=val(e,'ra');q5.d.textContent=val(e,'io');q6.d.textContent=val(e,'en');
     cajas();bC.textContent=Zb||elige?'Dejar de comparar':'Comparar con otro';var o2=Zb&&L[Zb-1];mC.textContent=elige?'Toca el otro elemento en la tabla.':o2?e.s+' y '+o2.s+'. '+['ra','io','en'].map(function(p){return PROP[p][0]+': '+val(e,p)+' y '+val(o2,p);}).join('. ')+'.':'';
-    if(F.quieto)paso(9);F.alt('Tabla periódica coloreada por '+(modo==='bloque'?'bloques':PROP[modo][0].toLowerCase())+'. Elegido: '+n+'.');F.di(q.h.textContent+'. '+q.p.textContent);F.pedir();}
+    if(F.quieto)paso(9);F.alt('Tabla periódica coloreada por '+(modo==='familia'?'familias':modo==='bloque'?'bloques':PROP[modo][0].toLowerCase())+'. Elegido: '+n+'.');F.di(q.h.textContent+'. '+qF.textContent+'. '+q.p.textContent);F.pedir();}
   // El color de cada casilla va poco a poco hacia el que le toca
-  function meta(e){if(modo==='bloque')return .42;if(e[modo]==null)return 0;var A=L.map(function(x){return x[modo];}).filter(function(x){return x!=null;}),lo=Math.min.apply(0,A),hi=Math.max.apply(0,A);return .08+.8*(e[modo]-lo)/(hi-lo);}
-  function paso(dt){giro+=dt;var k=1-Math.exp(-dt*7),m=modo==='bloque'?1:0,A=paso.m===modo?paso.A:(paso.m=modo,paso.A=L.map(meta));L.forEach(function(e,i){var q=vis[i]||(vis[i]=[A[i],m]);q[0]+=(A[i]-q[0])*k;q[1]+=(m-q[1])*k;});}
-  function mide(){var fs=F.fs;cw=(F.W-16)/18;ch=Math.min(cw*1.25,(F.H-fs*2.6)/9.5);ox=8;oy=Math.max(6,(F.H-fs*2.2-ch*9.5)/2);}
+  var RGB={};function rgb(x){if(!RGB[x]){F.c.fillStyle=x;var h=F.c.fillStyle;RGB[x]=[1,3,5].map(function(i){return parseInt(h.substr(i,2),16);});}return RGB[x];}
+  function va(e){return !ver||e.fam===ver||e.cla===ver;}
+  function metas(){var A=L.map(function(x){return x[modo];}).filter(function(x){return x!=null;}),lo=Math.min.apply(0,A),hi=Math.max.apply(0,A);
+    return L.map(function(e){return modo==='familia'?rgb(FAM[e.fam][0]).concat(va(e)?1:.13):modo==='bloque'?rgb(COL[e.bloque]).concat(.42):rgb(C.gamma).concat(e[modo]==null?0:.08+.8*(e[modo]-lo)/(hi-lo));});}
+  function paso(dt){giro+=dt;var k=1-Math.exp(-dt*7),m=modo+ver,A=paso.m===m?paso.A:(paso.m=m,paso.A=metas());A.forEach(function(q,i){var u=vis[i]||(vis[i]=q.slice());for(var j=0;j<4;j++)u[j]+=(q[j]-u[j])*k;});}
+  // Claro u oscuro, lo que mejor se lea encima del color que tiene ahora la casilla
+  function letra(u,fo){var l=[0,1,2].map(function(j){var x=(fo[j]+(u[j]-fo[j])*u[3])/255;return x<.04?x/12.92:Math.pow((x+.055)/1.055,2.4);});return .2126*l[0]+.7152*l[1]+.0722*l[2]>.27?'#101418':'#ffffff';}
+  // La leyenda, que también se toca: en Familias deja encendido solo lo que se elige
+  function leyenda(modo){var fs=F.W>620?Math.max(14,F.fs):F.fs,al=Math.max(21,fs*1.75),x=0,n=0,W=F.W-16,R=[];function mete(t,k,col,b,junto){var w=F.mide(t,fs-1,b?700:400)+(col?fs+6:0);if(x&&x+w+(junto||0)>W){x=0;n++;}R.push({t:t,k:k,col:col,b:b,x:x,n:n,w:w});x+=w+(b&&!col?8:16);}
+    if(modo==='familia'){mete('Metales','metal',null,1);['al','at','tr','la','ac','ot'].forEach(function(k){mete(FAM[k][1],k,FAM[k][0]);});x=0;n++;mete('Metaloides','me',FAM.me[0],1);mete('No metales','no',null,1,fs*9);['nm','ha','ga'].forEach(function(k){mete(FAM[k][1],k,FAM[k][0]);});}
+    else if(modo==='bloque'){mete('Último electrón en un orbital:',null,null,1);['s','p','d','f'].forEach(function(k,i){mete(k+' (caben '+[2,6,10,14][i]+')',null,COL[k]);});}
+    return {R:R,al:al,fs:fs,h:al*(n+1)};}
+  function mide(){var fs=F.fs,Q=ley=leyenda(modo),pie=leyenda('familia').h+8;cw=(F.W-16)/18;ch=Math.min(cw*1.25,(F.H-pie-8)/9.5);ox=8;oy=Math.max(6,(F.H-pie-ch*9.5)/2);Q.y=Math.min(F.H-pie+4,oy+ch*9.5+fs);}
   function xy(e){return [ox+(e.col-1)*cw,oy+(e.fila-1)*ch+(e.fila>7?ch*.5:0)];}
-  function toca(x,y,f){if(f!=='baja')return;for(var i=0;i<118;i++){var p=xy(L[i]);if(x>=p[0]&&x<p[0]+cw&&y>=p[1]&&y<p[1]+ch){if(elige){if(i+1===Z)return;Zb=i+1;elige=false;pon();return;}Z=i+1;if(reto&&(reto.a===L[i]||reto.b===L[i])){responde(L[i]);return;}pon();return;}}}
-  function dibujar(F,c){mide();var K0=T.lab.tono(F.oscuro);c.fillStyle=K0.fondo;c.fillRect(0,0,F.W,F.H);var fs=F.fs,lo=1e9,hi=-1e9,px=Math.max(9,Math.min(cw*.42,ch*.45,20));if(modo!=='bloque')L.forEach(function(e){var v=e[modo];if(v!=null){lo=Math.min(lo,v);hi=Math.max(hi,v);}});
-    L.forEach(function(e){var p=xy(e),vi=vis[e.Z-1]||[meta(e),modo==='bloque'?1:0],v=vi[0],rt=reto&&(reto.a===e||reto.b===e),on=rt||e.Z===Zb||(!reto&&e.Z===Z);F.caja(p[0]+1,p[1]+1,cw-2,ch-2,Math.min(5,cw*.14));c.globalAlpha=v*vi[1];c.fillStyle=COL[e.bloque];c.fill();c.globalAlpha=v*(1-vi[1]);c.fillStyle=C.gamma;c.fill();c.globalAlpha=1;c.strokeStyle=rt?C.naranja:on?C.tinta:C.hilo;c.lineWidth=on?2.5:1;c.stroke();
-      var claro=!F.oscuro&&modo!=='bloque'&&v>.55;F.txt(e.s,p[0]+cw/2,p[1]+ch*(ch>30?.68:.5)+(ch>30?0:px*.35),{al:'center',px:px,peso:600,halo:false,col:claro?'#fff':C.tinta});if(ch>30&&cw>26)F.txt(String(e.Z),p[0]+cw*.12,p[1]+ch*.3,{px:Math.max(9,px*.55),halo:false,col:claro?'#fff':C.suave});});
+  function toca(x,y,f){if(f!=='baja')return;var g=ley.y!=null&&modo==='familia'&&ley.R.filter(function(o){return x>=ox+o.x-6&&x<ox+o.x+o.w+8&&y>=ley.y+o.n*ley.al&&y<ley.y+(o.n+1)*ley.al;})[0];if(g){ver=ver===g.k?null:g.k;pon();return;}for(var i=0;i<118;i++){var p=xy(L[i]);if(x>=p[0]&&x<p[0]+cw&&y>=p[1]&&y<p[1]+ch){if(elige){if(i+1===Z)return;Zb=i+1;elige=false;pon();return;}Z=i+1;if(reto&&(reto.a===L[i]||reto.b===L[i])){responde(L[i]);return;}pon();return;}}}
+  function dibujar(F,c){mide();var K0=T.lab.tono(F.oscuro),fo=rgb(K0.fondo),fam=modo==='familia',mt=metas();c.fillStyle=K0.fondo;c.fillRect(0,0,F.W,F.H);var fs=F.fs,lo=1e9,hi=-1e9,marca=[],px=Math.max(9,Math.min(cw*.42,ch*.45,20));if(PROP[modo])L.forEach(function(e){var v=e[modo];if(v!=null){lo=Math.min(lo,v);hi=Math.max(hi,v);}});
+    L.forEach(function(e){var p=xy(e),vi=vis[e.Z-1]||mt[e.Z-1],rt=reto&&(reto.a===e||reto.b===e),on=rt||e.Z===Zb||(!reto&&e.Z===Z);F.caja(p[0]+1,p[1]+1,cw-2,ch-2,Math.min(5,cw*.14));c.fillStyle=T.lab.rgba(vi);c.fill();if(!fam){c.strokeStyle=C.hilo;c.lineWidth=1;c.stroke();}if(on)marca.push([p,rt]);
+      var le=letra(vi,fo),ap=fam&&!va(e);c.globalAlpha=ap?.45:1;F.txt(e.s,p[0]+cw/2,p[1]+ch*(ch>30?.68:.5)+(ch>30?0:px*.35),{al:'center',px:px,peso:600,halo:false,col:le});if(ch>30&&cw>26)F.txt(String(e.Z),p[0]+cw*.12,p[1]+ch*.3,{px:Math.max(9,px*.55),halo:false,col:le});c.globalAlpha=1;});
+    if(fam)frontera(c);marca.forEach(function(m){var p=m[0];F.caja(p[0]+1,p[1]+1,cw-2,ch-2,Math.min(5,cw*.14));c.strokeStyle=K0.fondo;c.lineWidth=6;c.stroke();c.strokeStyle=m[1]?C.naranja:C.tinta;c.lineWidth=3;c.stroke();});
     // Los electrones por capas, en el hueco de arriba
     var K=capas(Z),x0=ox+cw*3,w=cw*8.6,h=ch*2.8,r=Math.min(h/2,w*.32),cx=x0+r+4,cy=oy+ch*.1+r,n=K.length,e=L[Z-1];F.bola(cx,cy,r*1.04,K0.bola);K.forEach(function(k,i){var a=r*(.3+.68*(i+1)/n),j;c.strokeStyle=C.hilo;c.lineWidth=1;c.beginPath();c.arc(cx,cy,a,0,2*Math.PI);c.stroke();for(j=0;j<k;j++){var g=2*Math.PI*j/k-Math.PI/2+giro*(i%2?-1:1)*.9/(1+i*.45);F.bola(cx+a*Math.cos(g),cy+a*Math.sin(g),Math.max(1.3,Math.min(3.2,a*2.4/k)),i===n-1?C.naranja:C.suave);}});
-    F.bola(cx,cy,r*.22,COL[e.bloque]);c.strokeStyle=K0.tra;c.lineWidth=2;c.beginPath();c.arc(cx,cy,r*.22,0,7);c.stroke();var tx=cx+r+cw*.35,g=Math.max(13,Math.min(ch*.8,34));F.txt(e.s,tx,oy+ch*1.05,{px:g,peso:600});F.txt(nom(Z),tx,oy+ch*1.05+fs+5,{px:fs});if(ch>26)F.txt(modo==='bloque'?'bloque '+e.bloque:val(e,modo),tx,oy+ch*1.05+2*fs+10,{px:fs,col:C.suave});
-    var y=F.H-fs*.6;if(modo==='bloque'){var u=ox;['s','p','d','f'].forEach(function(k){c.globalAlpha=.6;c.fillStyle=COL[k];c.fillRect(u,y-fs*.8,fs,fs);c.globalAlpha=1;F.txt('bloque '+k,u+fs+5,y,{px:F.fp,col:C.suave,halo:false});u+=fs+16+F.mide('bloque '+k,F.fp);});}
-    else F.txt(PROP[modo][0]+': más color es más. De '+fmt(lo,PROP[modo][2])+' a '+fmt(hi,PROP[modo][2])+' '+PROP[modo][1],ox,y,{px:F.fp,col:C.suave,halo:false});}
+    F.bola(cx,cy,r*.22,fam?FAM[e.fam][0]:COL[e.bloque]);c.strokeStyle=K0.tra;c.lineWidth=2;c.beginPath();c.arc(cx,cy,r*.22,0,7);c.stroke();var tx=cx+r+cw*.35,g=Math.max(13,Math.min(ch*.8,34));F.txt(e.s,tx,oy+ch*1.05,{px:g,peso:600});F.txt(nom(Z),tx,oy+ch*1.05+fs+5,{px:fs});if(ch>26){var de=fam?FAM[e.fam][2]:modo==='bloque'?'bloque '+e.bloque:val(e,modo);F.txt(de,tx,oy+ch*1.05+2*fs+10,{px:Math.max(9,Math.min(fs,fs*(ox+12*cw-tx-4)/F.mide(de,fs))),col:C.suave});}
+    var y=ley.y+ley.al*.7;ley.R.forEach(function(o){var x=ox+o.x,yy=y+o.n*ley.al,on=ver&&(ver===o.k||(FAM[o.k]&&FAM[o.k][3]===ver));c.globalAlpha=ver&&!on?.45:1;if(o.col){F.caja(x,yy-ley.fs*.82,ley.fs,ley.fs,3);c.globalAlpha*=fam?1:.6;c.fillStyle=o.col;c.fill();c.globalAlpha=ver&&!on?.45:1;x+=ley.fs+6;}F.txt(o.t,x,yy,{px:ley.fs-1,peso:o.b?700:400,col:o.b||on?C.tinta:C.suave,halo:false});c.globalAlpha=1;});
+    if(PROP[modo])F.txt(PROP[modo][0]+': más color es más. De '+fmt(lo,PROP[modo][2])+' a '+fmt(hi,PROP[modo][2])+' '+PROP[modo][1],ox,y,{px:F.fp,col:C.suave,halo:false});}
+  // Donde se tocan dos clases distintas: metal, metaloide y no metal
+  function frontera(c){c.strokeStyle=C.tinta;c.lineWidth=Math.max(2,Math.min(4,cw*.06));c.lineCap='round';c.beginPath();L.forEach(function(e){if(e.fila>7)return;var p=xy(e);L.forEach(function(o){if(o.fila>7||o.cla===e.cla)return;if(o.fila===e.fila&&o.col===e.col+1){c.moveTo(p[0]+cw,p[1]);c.lineTo(p[0]+cw,p[1]+ch);}if(o.col===e.col&&o.fila===e.fila+1){c.moveTo(p[0],p[1]+ch);c.lineTo(p[0]+cw,p[1]+ch);}});});c.stroke();}
   if(M.caso){for(var i=1;i<=118;i++)if(nom(i)===M.caso||SIM[i-1]===M.caso)Z=i;}pon();ms.textContent='Dos elementos y una pregunta: adivina antes de mirar.';F.aviso('Toca un elemento.','orbita-quimica-tabla');return F.empezar(mM.B[0]);
 }
 })();
